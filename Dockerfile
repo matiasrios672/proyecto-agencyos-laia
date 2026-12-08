@@ -57,7 +57,8 @@ RUN apk add --no-cache brotli \
 # ---------------------------------------------------------------------------
 # 3) production: PHP 8.3-FPM (alpine) + nginx + Supervisor
 # ---------------------------------------------------------------------------
-FROM php:8.3-fpm-alpine AS production
+# Alpine fijo: las versiones más nuevas ya no traen postgresql16-client.
+FROM php:8.3-fpm-alpine3.22 AS production
 
 ENV TZ=America/Argentina/Buenos_Aires \
     APP_ENV=production \

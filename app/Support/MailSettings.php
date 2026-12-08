@@ -30,8 +30,8 @@ class MailSettings
             'mail.mailers.smtp.username' => $stored['smtp.username'] ?? null,
             'mail.mailers.smtp.password' => $stored['smtp.password'] ?? null,
             'mail.mailers.smtp.scheme' => ($stored['smtp.encryption'] ?? 'tls') === 'ssl' ? 'smtps' : 'smtp',
-            'mail.from.address' => Settings::get('smtp.from_address'),
-            'mail.from.name' => Settings::get('smtp.from_name'),
+            'mail.from.address' => Settings::get('smtp.from_address') ?: config('mail.from.address'),
+            'mail.from.name' => Settings::get('smtp.from_name') ?: config('mail.from.name'),
         ]);
 
         Mail::purge('smtp'); // fuerza a recrear el transporte con la nueva configuración

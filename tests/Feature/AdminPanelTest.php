@@ -36,6 +36,28 @@ describe('configuración del sistema', function () {
         expect(Settings::get('bank.alias'))->toBe('laia.estudio');
     });
 
+    it('guardar el formulario sin cargar SMTP no pisa el correo del entorno', function () {
+        config(['mail.mailers.smtp.host' => 'smtp.resend.com', 'mail.from.address' => 'hola@entorno.test']);
+        // Lo que manda la pantalla: todos los campos, con su valor por defecto.
+        $values = collect(Settings::definitions())->map(fn ($d) => $d['secret'] ? '' : ($d['default'] ?? ''))->all();
+
+        $this->actingAs(userWithRole('sysadmin'))->put('/admin/configuracion', ['values' => $values])->assertRedirect();
+        App\Support\MailSettings::apply();
+
+        expect(config('mail.mailers.smtp.host'))->toBe('smtp.resend.com')
+            ->and(config('mail.from.address'))->toBe('hola@entorno.test');
+    });
+
+    it('un SMTP sin remitente propio conserva el del entorno', function () {
+        config(['mail.from.address' => 'hola@entorno.test']);
+        Settings::set('smtp.host', 'smtp.propio.test');
+
+        App\Support\MailSettings::apply();
+
+        expect(config('mail.mailers.smtp.host'))->toBe('smtp.propio.test')
+            ->and(config('mail.from.address'))->toBe('hola@entorno.test');
+    });
+
     it('cifra los secretos en la base de datos', function () {
         Settings::set('laiatime.api_key', 'sk_live_secreta');
 

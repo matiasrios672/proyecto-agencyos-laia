@@ -186,6 +186,9 @@ services:
     mem_limit: 128m
     cpus: 0.5
     init: true
+    # No sirve HTTP: sin esto hereda el healthcheck web de la imagen y queda "unhealthy".
+    healthcheck:
+      disable: true
     depends_on:
       app:
         condition: service_healthy

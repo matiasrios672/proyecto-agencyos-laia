@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 
 it('redirige a login a los invitados', function () {
@@ -49,6 +50,13 @@ it('cierra sesión', function () {
     $this->assertGuest();
 });
 
+it('calcula las fechas en horario argentino', function () {
+    // 23:30 en Buenos Aires ya es el día siguiente en UTC: la app tiene que seguir en el mismo día.
+    $this->travelTo(Illuminate\Support\Carbon::parse('2026-12-09 02:30:00', 'UTC'));
+
+    expect(today()->toDateString())->toBe('2026-12-08');
+});
+
 describe('invitación de empleados', function () {
     it('rechaza enlaces sin firma válida', function () {
         $user = User::factory()->create(['password' => null]);
@@ -71,6 +79,27 @@ describe('invitación de empleados', function () {
         $this->assertAuthenticatedAs($user);
         expect($user->fresh()->password)->not->toBeNull()
             ->and($user->fresh()->email_verified_at)->not->toBeNull();
+    });
+
+    it('el enlace deja de servir una vez usado: no permite cambiar la contraseña ni entrar', function () {
+        $user = userWithRole('dueno', ['password' => 'Clave-original-2026']);
+        $url = URL::temporarySignedRoute('invitation.show', now()->addDay(), ['user' => $user->id]);
+
+        $this->get($url)->assertForbidden();
+        $this->post($url, ['password' => 'Otra-clave-2026', 'password_confirmation' => 'Otra-clave-2026'])->assertForbidden();
+
+        $this->assertGuest();
+        expect(Hash::check('Clave-original-2026', $user->fresh()->password))->toBeTrue();
+    });
+
+    it('rechaza la invitación de una persona dada de baja', function () {
+        $user = User::factory()->create(['password' => null, 'is_active' => false]);
+        $url = URL::temporarySignedRoute('invitation.show', now()->addDay(), ['user' => $user->id]);
+
+        $this->get($url)->assertForbidden();
+        $this->post($url, ['password' => 'Otra-clave-2026', 'password_confirmation' => 'Otra-clave-2026'])->assertForbidden();
+
+        expect($user->fresh()->password)->toBeNull();
     });
 
     it('rechaza contraseñas débiles', function () {

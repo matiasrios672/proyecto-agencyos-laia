@@ -18,7 +18,7 @@ class InvitationController extends Controller
 {
     public function show(Request $request, User $user): Response
     {
-        abort_unless($request->hasValidSignature(), 403, 'El enlace de invitación venció o no es válido.');
+        $this->ensureUsable($request, $user);
 
         return Inertia::render('Auth/AcceptInvitation', [
             'user' => ['name' => $user->name, 'email' => $user->email],
@@ -28,7 +28,7 @@ class InvitationController extends Controller
 
     public function store(Request $request, User $user): RedirectResponse
     {
-        abort_unless($request->hasValidSignature(), 403, 'El enlace de invitación venció o no es válido.');
+        $this->ensureUsable($request, $user);
 
         $data = $request->validate([
             'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
@@ -43,5 +43,12 @@ class InvitationController extends Controller
         $request->session()->regenerate();
 
         return redirect('/')->with('success', '¡Contraseña configurada! Bienvenido a Agency OS.');
+    }
+
+    /** El enlace sirve una sola vez: con contraseña ya definida (o la cuenta de baja) deja de valer aunque la firma siga vigente. */
+    private function ensureUsable(Request $request, User $user): void
+    {
+        abort_unless($request->hasValidSignature(), 403, 'El enlace de invitación venció o no es válido.');
+        abort_unless($user->is_active && $user->password === null, 403, 'Esta invitación ya fue usada o ya no está disponible.');
     }
 }

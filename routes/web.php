@@ -31,8 +31,10 @@ Route::middleware('guest')->group(function () {
 });
 
 // Invitación de empleados (URL firmada). No requiere sesión.
-Route::get('/invitacion/{user}', [InvitationController::class, 'show'])->name('invitation.show');
-Route::post('/invitacion/{user}', [InvitationController::class, 'store'])->name('invitation.store');
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/invitacion/{user}', [InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('/invitacion/{user}', [InvitationController::class, 'store'])->name('invitation.store');
+});
 
 // PDF público de un presupuesto: solo con URL firmada y vigente (se comparte por email / WhatsApp).
 Route::get('/p/presupuesto/{quote}/pdf', [QuoteController::class, 'publicPdf'])

@@ -59,13 +59,13 @@ return [
 
     'settings' => [
         'Correo (SMTP)' => [
-            'smtp.host' => ['label' => 'Servidor SMTP', 'type' => 'text', 'default' => 'smtp.example.com'],
+            'smtp.host' => ['label' => 'Servidor SMTP', 'type' => 'text', 'default' => ''],
             'smtp.port' => ['label' => 'Puerto', 'type' => 'number', 'default' => '587'],
             'smtp.username' => ['label' => 'Usuario', 'type' => 'text', 'default' => ''],
             'smtp.password' => ['label' => 'Contraseña', 'type' => 'password', 'secret' => true, 'default' => ''],
             'smtp.encryption' => ['label' => 'Cifrado (tls / ssl)', 'type' => 'text', 'default' => 'tls'],
-            'smtp.from_address' => ['label' => 'Remitente (email)', 'type' => 'text', 'default' => 'hola@laia.studio'],
-            'smtp.from_name' => ['label' => 'Remitente (nombre)', 'type' => 'text', 'default' => 'Laia Estudio Creativo Digital'],
+            'smtp.from_address' => ['label' => 'Remitente (email)', 'type' => 'text', 'default' => ''],
+            'smtp.from_name' => ['label' => 'Remitente (nombre)', 'type' => 'text', 'default' => ''],
         ],
         'Marca y contacto (correos)' => [
             'brand.company' => ['label' => 'Nombre de la empresa', 'type' => 'text', 'default' => 'Laia Estudio Creativo Digital'],
