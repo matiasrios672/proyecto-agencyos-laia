@@ -48,6 +48,18 @@ class SettingsController extends Controller
             throw ValidationException::withMessages(['values.laiatime.base_url' => 'La URL de LaiaTime tiene que empezar con https://']);
         }
 
+        foreach (['brand.email', 'smtp.from_address'] as $key) {
+            $email = trim((string) ($data['values'][$key] ?? ''));
+            if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw ValidationException::withMessages(["values.{$key}" => 'Escribí un email válido.']);
+            }
+        }
+
+        $meeting = trim((string) ($data['values']['leads.meeting_url'] ?? ''));
+        if ($meeting !== '' && ! preg_match('#^https://[^\s\[\]|]+$#i', $meeting)) {
+            throw ValidationException::withMessages(['values.leads.meeting_url' => 'El enlace tiene que empezar con https://']);
+        }
+
         foreach ($data['values'] as $key => $value) {
             if (! isset($definitions[$key])) {
                 continue;

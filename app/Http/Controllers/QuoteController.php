@@ -16,6 +16,7 @@ use App\Models\CatalogService;
 use App\Models\Client;
 use App\Models\Quote;
 use App\Models\User;
+use App\Support\Brand;
 use App\Services\QuotePdf;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
@@ -148,7 +149,7 @@ class QuoteController extends Controller
             ],
             'share' => [
                 'whatsapp_url' => $phone !== '' ? 'https://wa.me/'.$phone.'?text='.rawurlencode(
-                    "¡Hola {$quote->recipientName()}! Te comparto el presupuesto {$quote->number} de Laia Estudio Creativo Digital: "
+                    "Estimado/a {$quote->recipientName()}: le compartimos el presupuesto {$quote->number} de ".Brand::company().". Quedamos a su disposición ante cualquier consulta. Puede verlo aquí: "
                     .URL::temporarySignedRoute('quotes.public_pdf', now()->addDays(30), ['quote' => $quote->id])
                 ) : null,
             ],

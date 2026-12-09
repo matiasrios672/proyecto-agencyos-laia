@@ -1,4 +1,4 @@
-@props(['motive' => null, 'hero' => null])
+@props(['motive' => null, 'hero' => null, 'unsubscribeUrl' => null])
 <x-mail::layout :preheader="$hero['subtitle'] ?? null">
 {{-- Header --}}
 <x-slot:header>
@@ -27,6 +27,6 @@
 
 {{-- Footer --}}
 <x-slot:footer>
-<x-mail::footer />
+<x-mail::footer :unsubscribe-url="$unsubscribeUrl" />
 </x-slot:footer>
 </x-mail::layout>

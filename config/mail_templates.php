@@ -13,6 +13,7 @@
  *   <x-portada etiqueta="Categoría">Titular (1ª línea) y bajada</x-portada>   → cabecera y vista previa de la bandeja
  *   <x-destacado etiqueta="Total">Cifra (1ª línea) y aclaración</x-destacado>
  *   <x-detalle>Etiqueta: valor (una por línea)</x-detalle> · <x-pasos>un paso por línea</x-pasos> · <x-panel>…</x-panel>
+ *   <x-servicios>Servicio | descripción (uno por línea)</x-servicios>
  *   [[boton: Texto | {url}]]
  */
 
@@ -25,25 +26,69 @@ return [
         'telefono' => 'Teléfono',
     ],
 
-    'groups' => ['Clientes', 'Finanzas', 'Equipo', 'Seguridad y accesos', 'Sistema', 'Personalizadas'],
+    'groups' => ['Leads', 'Clientes', 'Finanzas', 'Equipo', 'Seguridad y accesos', 'Sistema', 'Personalizadas'],
 
     // Texto con el que arranca una plantilla nueva (variables: {nombre}, {asunto}, {mensaje} + las comunes).
     'custom_starter' => [
         'subject' => '{asunto}',
         'body' => <<<'MD'
-<x-portada etiqueta="Novedades de {empresa}">
+<x-portada etiqueta="Comunicado de {empresa}">
 {asunto}
-Hola, {nombre}. Esto es lo que queremos contarte.
+Información importante para nuestros clientes.
 </x-portada>
+
+Estimado/a {nombre}:
+
+Esperamos que se encuentre muy bien. Nos comunicamos para informarle lo siguiente:
 
 {mensaje}
 
-Un abrazo,<br>
-**El equipo de {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
     ],
 
     'templates' => [
+        // ---------------------------------------------------------------- Leads
+        'lead.outreach' => [
+            'group' => 'Leads',
+            'label' => 'Correo a un lead',
+            'description' => 'Estructura de los correos que mandás desde Leads. El asunto y los textos se escriben al enviar.',
+            'audience' => 'cliente',
+            'motive' => 'lead',
+            'locked' => false,
+            'enabled' => true,
+            'subject' => '{asunto}',
+            'body' => <<<'MD'
+<x-portada etiqueta="{empresa}">
+{titulo}
+{bajada}
+</x-portada>
+
+{mensaje}
+
+{servicios}
+
+{reunion}
+
+Quedamos a su disposición para ampliar la información que necesite.
+
+Cordialmente,<br>
+**{empresa}**
+MD,
+            'variables' => [
+                'nombre' => ['label' => 'Nombre del lead', 'sample' => 'Estudio Rivera'],
+                'asunto' => ['label' => 'Asunto escrito al enviar', 'sample' => 'Estudio Rivera: presentación de Laia'],
+                'titulo' => ['label' => 'Titular escrito al enviar', 'sample' => 'Una comunicación a la altura de su trabajo'],
+                'bajada' => ['label' => 'Bajada escrita al enviar', 'sample' => 'Un estudio creativo digital a su servicio.'],
+                'mensaje' => ['label' => 'Mensaje escrito al enviar', 'sample' => "Estimado/a Estudio Rivera:\n\nLe compartimos algunos de nuestros servicios:"],
+                'servicios' => ['label' => 'Servicios elegidos del catálogo', 'sample' => "<x-servicios>\nRedes sociales | Contenido y gestión mensual.\nIdentidad visual | Logo, colores y piezas.\n</x-servicios>", 'raw' => true],
+                'reunion' => ['label' => 'Botón para coordinar una reunión', 'sample' => '[[boton: Coordinar una reunión | https://agencyos.example.com/agenda]]', 'raw' => true],
+            ],
+        ],
+
         // ---------------------------------------------------------------- Clientes
         'quote.sent' => [
             'group' => 'Clientes',
@@ -53,34 +98,42 @@ MD,
             'motive' => 'sales',
             'locked' => false,
             'enabled' => true,
-            'subject' => '{nombre}, tu propuesta está lista · {numero}',
+            'subject' => 'Presupuesto {numero} para {nombre} · {empresa}',
             'body' => <<<'MD'
-<x-portada etiqueta="Tu propuesta">
-{nombre}, ya está lista
-La armamos a la medida de lo que necesitás. Mirala con calma.
+<x-portada etiqueta="Propuesta comercial">
+Su propuesta ya está disponible
+Presupuesto {numero}, preparado especialmente para usted.
 </x-portada>
 
-<x-destacado etiqueta="Presupuesto {numero}">
+Estimado/a {nombre}:
+
+Gracias por su interés en **{empresa}**. Tenemos el agrado de acercarle la propuesta que preparamos a partir de sus necesidades.
+
+<x-destacado etiqueta="Total del presupuesto {numero}">
 {total}
 {vigencia_texto}
 </x-destacado>
 
-En la propuesta vas a encontrar qué incluye cada servicio, cuánto cuesta y en qué condiciones. Te la adjuntamos en PDF y también la podés ver online:
-
-[[boton: Ver mi propuesta | {url}]]
-
-## Cómo seguimos
+En el documento encontrará:
 
 <x-pasos>
-Revisá la propuesta y anotá cualquier duda.
-Respondé este correo si querés ajustar algo: la adaptamos juntos.
-Cuando nos des el OK, coordinamos el arranque.
+El detalle de cada servicio, con su cantidad y valor.
+La distinción entre los importes mensuales y los pagos únicos.
+Las condiciones y observaciones de la propuesta.
 </x-pasos>
 
-Gracias por pensar en **{empresa}** para tu proyecto.
+Se la enviamos adjunta en PDF y también puede consultarla en línea:
 
-Un abrazo,<br>
-**El equipo de {empresa}**
+[[boton: Ver la propuesta | {url}]]
+
+## Próximos pasos
+
+Si desea aprobarla, basta con que responda este correo con su confirmación y coordinaremos el inicio. Si prefiere modificar algún punto, indíquenos cuál y la revisamos juntos.
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del destinatario', 'sample' => 'Camila Fernández'],
@@ -101,20 +154,26 @@ MD,
             'enabled' => true,
             'subject' => '{asunto}',
             'body' => <<<'MD'
-<x-portada etiqueta="Novedades de {empresa}">
+<x-portada etiqueta="Comunicado de {empresa}">
 {asunto}
-Hola, {nombre}. Esto es lo que queremos contarte.
+Información importante para nuestros clientes.
 </x-portada>
+
+Estimado/a {nombre}:
+
+Esperamos que se encuentre muy bien. Nos comunicamos para informarle lo siguiente:
 
 {mensaje}
 
-Un abrazo,<br>
-**El equipo de {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del cliente', 'sample' => 'Estudio Rivera'],
                 'asunto' => ['label' => 'Asunto cargado en el comunicado', 'sample' => 'Novedades de diciembre'],
-                'mensaje' => ['label' => 'Texto cargado en el comunicado', 'sample' => "Les contamos que el 24 y 31 de diciembre no habrá atención.\nRetomamos el 2 de enero."],
+                'mensaje' => ['label' => 'Texto cargado en el comunicado', 'sample' => "Les informamos que el 24 y 31 de diciembre no habrá atención.\nRetomamos el 2 de enero."],
             ],
         ],
 
@@ -127,12 +186,16 @@ MD,
             'motive' => 'billing',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Tu cobro {numero} {plazo} · {importe}',
+            'subject' => 'Recordatorio: su cobro {numero} {plazo} · {importe}',
             'body' => <<<'MD'
 <x-portada etiqueta="Recordatorio de pago">
-Tu pago {plazo}
-Hola, {nombre}. Te dejamos todo a mano para que lo resuelvas en un minuto.
+Su pago {plazo}
+Le acercamos el detalle y los datos para abonarlo.
 </x-portada>
+
+Estimado/a {nombre}:
+
+Esperamos que se encuentre muy bien. Le recordamos, con anticipación, que se acerca el vencimiento del siguiente cobro:
 
 <x-detalle>
 Concepto: {concepto}
@@ -145,18 +208,21 @@ Importe: {importe}
 {datos_bancarios}
 </x-panel>
 
-## Cómo informar tu pago
+## Cómo informar su pago
 
 <x-pasos>
-Transferí el importe a los datos que figuran arriba.
-Respondé este correo con el comprobante, o enviánoslo por WhatsApp.
-Lo registramos y te confirmamos que lo recibimos.
+Transfiera el importe indicado a los datos que figuran arriba.
+Si su banco lo permite, anote el número de cobro como referencia.
+Envíenos el comprobante respondiendo este correo o por WhatsApp.
+Registraremos el pago y le confirmaremos su recepción.
 </x-pasos>
 
-Si ya abonaste, con el comprobante lo dejamos al día. ¡Gracias por confiar en nosotros!
+Si ya realizó el pago, le agradecemos que nos envíe el comprobante para mantener su cuenta al día.
 
-Un abrazo,<br>
-**El equipo de {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'plazo' => ['label' => 'Plazo del cobro (vence hoy / mañana / en N días)', 'sample' => 'vence en 3 días'],
@@ -178,12 +244,16 @@ MD,
             'motive' => 'billing',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Tu cobro {numero} {plazo} · {importe}',
+            'subject' => 'Cobro {numero} pendiente: {plazo} · {importe}',
             'body' => <<<'MD'
 <x-portada etiqueta="Pago pendiente">
-{nombre}, quedó un pago por registrar
-El cobro {numero} {plazo}. Si ya lo abonaste, solo necesitamos el comprobante.
+Tenemos un pago pendiente de registrar
+El cobro {numero} {plazo}.
 </x-portada>
+
+Estimado/a {nombre}:
+
+Esperamos que se encuentre muy bien. Según nuestros registros, el siguiente cobro todavía no figura acreditado:
 
 <x-detalle>
 Concepto: {concepto}
@@ -196,17 +266,18 @@ Importe: {importe}
 {datos_bancarios}
 </x-panel>
 
-## ¿Ya lo pagaste?
+## Si ya realizó el pago
 
-<x-pasos>
-Respondé este correo con el comprobante, o enviánoslo por WhatsApp.
-Lo registramos y te confirmamos que lo recibimos.
-</x-pasos>
+Le pedimos disculpas por la molestia. Envíenos el comprobante respondiendo este correo o por WhatsApp, y lo registraremos.
 
-Si todavía no pudiste abonarlo, escribinos y buscamos juntos la mejor forma de ponerlo al día.
+## Si aún está pendiente
 
-Un abrazo,<br>
-**El equipo de {empresa}**
+Puede abonarlo con los datos indicados. Si necesita coordinar otra fecha o forma de pago, comuníquese con nosotros y buscaremos juntos una alternativa.
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'plazo' => ['label' => 'Plazo del cobro (venció hace N días)', 'sample' => 'venció hace 3 días'],
@@ -227,22 +298,30 @@ MD,
             'motive' => null,
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Se generó una liquidación a tu favor · {empresa}',
+            'subject' => 'Liquidación registrada a su favor · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Liquidaciones">
-Tenés una liquidación a favor
-{nombre}, se cobró {cliente} y ya está registrada tu parte.
+Se registró una liquidación a su favor
+Corresponde al cobro de {cliente}.
 </x-portada>
 
-<x-destacado etiqueta="Te corresponden">
+Estimado/a {nombre}:
+
+Le informamos que se registró el cobro del cliente **{cliente}** y, en consecuencia, se generó la liquidación que le corresponde.
+
+<x-destacado etiqueta="Importe a su favor">
 {importe}
 Cliente: {cliente}
 </x-destacado>
 
+Puede consultar el detalle y el estado en su panel. Cuando se efectúe el pago recibirá un nuevo aviso.
+
 [[boton: Ver mis liquidaciones | {url}]]
 
-Saludos,<br>
-**Equipo {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -260,21 +339,29 @@ MD,
             'motive' => null,
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Te liquidaron {importe} · {empresa}',
+            'subject' => 'Pago de su liquidación: {importe} · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Liquidaciones">
-¡Pago enviado!
-{nombre}, ya te liquidamos. Gracias por tu trabajo.
+Su liquidación fue pagada
+Muchas gracias por su trabajo.
 </x-portada>
 
-<x-destacado etiqueta="Te liquidamos">
+Estimado/a {nombre}:
+
+Le informamos que se registró el pago de su liquidación.
+
+<x-destacado etiqueta="Importe liquidado">
 {importe}
 </x-destacado>
 
+El detalle queda disponible en su panel. Si el importe no figura acreditado en su cuenta, comuníquese con Dirección.
+
 [[boton: Ver el detalle | {url}]]
 
-Saludos,<br>
-**Equipo {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -292,19 +379,31 @@ MD,
             'motive' => null,
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Te asignaron un cliente: {cliente}',
+            'subject' => 'Nuevo cliente asignado: {cliente}',
             'body' => <<<'MD'
-<x-portada etiqueta="Nuevo cliente">
-Sumaste un cliente: {cliente}
-{nombre}, {asignado_por} te asignó para trabajar con esta cuenta.
+<x-portada etiqueta="Asignación">
+Tiene un nuevo cliente asignado
+{cliente}
 </x-portada>
 
-En la ficha tenés los datos de contacto, el equipo y los accesos que necesitás para empezar.
+Estimado/a {nombre}:
 
-[[boton: Abrir el cliente | {url}]]
+Le informamos que **{asignado_por}** le asignó el cliente **{cliente}**.
 
-Saludos,<br>
-**Equipo {empresa}**
+En la ficha encontrará la información disponible para comenzar a trabajar. Le sugerimos:
+
+<x-pasos>
+Revisar los datos de contacto y las notas del cliente.
+Ver las grillas de contenido y las tareas pendientes.
+Consultar con quien le hizo la asignación cualquier duda sobre el alcance.
+</x-pasos>
+
+[[boton: Abrir la ficha del cliente | {url}]]
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
@@ -322,17 +421,25 @@ MD,
             'motive' => null,
             'locked' => false,
             'enabled' => false,
-            'subject' => 'Te asignaron una tarjeta en {cliente}',
+            'subject' => 'Nueva tarea asignada en {cliente}',
             'body' => <<<'MD'
-<x-portada etiqueta="Nueva tarea">
+<x-portada etiqueta="Tareas">
+Tiene una nueva tarea asignada
 {tarjeta}
-{nombre}, {asignado_por} te asignó esta tarjeta en el tablero de {cliente}.
 </x-portada>
+
+Estimado/a {nombre}:
+
+**{asignado_por}** le asignó la tarea **«{tarjeta}»** en el tablero del cliente **{cliente}**.
+
+En el tablero puede ver su descripción, prioridad y fecha, y actualizar su avance.
 
 [[boton: Abrir el tablero | {url}]]
 
-Saludos,<br>
-**Equipo {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
@@ -351,19 +458,27 @@ MD,
             'motive' => null,
             'locked' => false,
             'enabled' => false,
-            'subject' => '{autor} te mencionó en un mensaje',
+            'subject' => 'Mención de {autor} en un mensaje',
             'body' => <<<'MD'
 <x-portada etiqueta="Mensajes">
-{autor} te mencionó
-{nombre}, te están esperando en la conversación.
+Tiene una mención pendiente
+{autor} mencionó su nombre en una conversación.
 </x-portada>
+
+Estimado/a {nombre}:
+
+**{autor}** escribió:
 
 > {vista_previa}
 
-[[boton: Responder | {url}]]
+Puede leer la conversación completa y responder desde Agency OS.
 
-Saludos,<br>
-**Equipo {empresa}**
+[[boton: Abrir la conversación | {url}]]
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona mencionada', 'sample' => 'Julián Pérez'],
@@ -382,29 +497,33 @@ MD,
             'motive' => 'support',
             'locked' => true,
             'enabled' => true,
-            'subject' => '{nombre}, tu acceso a Agency OS está listo · {empresa}',
+            'subject' => 'Su acceso a Agency OS · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Bienvenida al equipo">
-¡Hola, {nombre}! Tu lugar ya está listo
-Te dieron de alta en Agency OS, el espacio de trabajo de {empresa}.
+Su cuenta ya está creada
+Agency OS, el espacio de trabajo de {empresa}.
 </x-portada>
 
-Solo falta que elijas tu contraseña:
+Estimado/a {nombre}:
+
+Le damos la bienvenida. Creamos su cuenta en **Agency OS**, el sistema donde organizamos clientes, contenidos, tareas y mensajes del equipo.
+
+## Para ingresar por primera vez
+
+<x-pasos>
+Presione el botón y elija una contraseña personal.
+Inicie sesión con este mismo correo electrónico.
+Desde su perfil, active la verificación en dos pasos para proteger su cuenta.
+</x-pasos>
 
 [[boton: Crear mi contraseña | {url}]]
 
-## Qué vas a encontrar
+El enlace es personal, sirve una sola vez y vence en {horas} horas. Si venciera, solicite a Dirección que le reenvíe la invitación.
 
-<x-pasos>
-Tus clientes asignados, con sus datos y accesos.
-Las grillas de contenido y los tableros de tareas.
-Los mensajes del equipo y tus liquidaciones.
-</x-pasos>
+Quedamos a su disposición ante cualquier consulta.
 
-El enlace es personal, sirve una sola vez y vence en {horas} horas. Si vence, pedile a Dirección que te reenvíe la invitación.
-
-Saludos,<br>
-**Equipo {empresa}**
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -421,23 +540,29 @@ MD,
             'motive' => 'support',
             'locked' => true,
             'enabled' => true,
-            'subject' => 'Restablecé tu contraseña · {empresa}',
+            'subject' => 'Restablecimiento de contraseña · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Seguridad">
-Elegí una contraseña nueva
-{nombre}, en un minuto volvés a entrar.
+Restablezca su contraseña
+Siga el enlace para elegir una nueva.
 </x-portada>
 
-Recibimos un pedido para restablecer la contraseña de tu cuenta en Agency OS.
+Estimado/a {nombre}:
+
+Recibimos un pedido para restablecer la contraseña de su cuenta en Agency OS.
 
 [[boton: Elegir una contraseña nueva | {url}]]
 
 El enlace es personal, se puede usar una sola vez y vence en {minutos} minutos.
 
-Si no lo pediste vos, ignorá este correo: tu contraseña actual sigue siendo la misma.
+## Si usted no lo solicitó
 
-Saludos,<br>
-**Equipo {empresa}**
+Puede ignorar este correo: su contraseña actual sigue siendo la misma. Recuerde que nunca le pediremos su contraseña por correo, teléfono ni mensaje.
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -454,25 +579,35 @@ MD,
             'motive' => 'support',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Ingresaste con un código de recuperación · {empresa}',
+            'subject' => 'Se usó un código de recuperación en su cuenta · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Alerta de seguridad">
-Se usó un código de recuperación
-{nombre}, alguien ingresó a tu cuenta con uno de tus códigos.
+Ingreso con código de recuperación
+Verifique que haya sido usted.
 </x-portada>
 
-Cada código se usa una sola vez. {restantes_texto}
+Estimado/a {nombre}:
 
-**Si no fuiste vos, cambiá tu contraseña ahora.**
+Le informamos que se ingresó a su cuenta de Agency OS utilizando un código de recuperación. Cada código sirve una única vez. {restantes_texto}
+
+## Si no fue usted
+
+<x-pasos>
+Cambie su contraseña de inmediato.
+Genere nuevos códigos de recuperación desde su perfil.
+Avise a la administración de {empresa}.
+</x-pasos>
 
 [[boton: Revisar mi cuenta | {url}]]
 
-Saludos,<br>
-**Equipo {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
-                'restantes_texto' => ['label' => 'Cuántos códigos quedan', 'sample' => 'Te quedan 7.'],
+                'restantes_texto' => ['label' => 'Cuántos códigos quedan', 'sample' => 'Le quedan 7.'],
                 'url' => ['label' => 'Enlace al perfil', 'sample' => 'https://agencyos.example.com/perfil'],
             ],
         ],
@@ -485,21 +620,27 @@ MD,
             'motive' => 'support',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Restablecieron tu verificación en dos pasos · {empresa}',
+            'subject' => 'Se restableció su verificación en dos pasos · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Alerta de seguridad">
-Tu verificación en dos pasos se desactivó
-{nombre}, hay un cambio de seguridad en tu cuenta.
+Su verificación en dos pasos fue desactivada
+Le recomendamos activarla nuevamente.
 </x-portada>
 
-**{quien}** la restableció (por ejemplo, por un dispositivo perdido). Volvé a activarla desde tu perfil para que tu cuenta siga protegida.
+Estimado/a {nombre}:
 
-[[boton: Activarla de nuevo | {url}]]
+Le informamos que **{quien}** restableció la verificación en dos pasos de su cuenta (por ejemplo, ante la pérdida o el cambio de un dispositivo).
 
-Si no esperabas este cambio, avisanos.
+Hasta que la active nuevamente, su cuenta queda protegida solo por la contraseña. Puede hacerlo desde su perfil.
 
-Saludos,<br>
-**Equipo {empresa}**
+[[boton: Activar la verificación | {url}]]
+
+Si no esperaba este cambio, comuníquese con la administración de inmediato.
+
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -516,21 +657,27 @@ MD,
             'motive' => 'support',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Cambiaron tu contraseña · {empresa}',
+            'subject' => 'Se cambió la contraseña de su cuenta · {empresa}',
             'body' => <<<'MD'
 <x-portada etiqueta="Alerta de seguridad">
-Cambiaron tu contraseña
-{nombre}, hay un cambio de seguridad en tu cuenta.
+Su contraseña fue modificada
+Un administrador actualizó su acceso.
 </x-portada>
 
-**{quien}** actualizó la contraseña de tu cuenta. Te la va a pasar por un medio seguro. Cuando ingreses, te recomendamos cambiarla desde tu perfil.
+Estimado/a {nombre}:
+
+Le informamos que **{quien}** cambió la contraseña de su cuenta. Se la comunicará por un medio seguro: por su protección, nunca la incluimos en un correo.
+
+Al ingresar, le recomendamos reemplazarla desde su perfil por una que solo usted conozca.
 
 [[boton: Ir a mi perfil | {url}]]
 
-Si no esperabas este cambio, avisanos de inmediato.
+Si no esperaba este cambio, comuníquese con la administración de inmediato.
 
-Saludos,<br>
-**Equipo {empresa}**
+Quedamos a su disposición ante cualquier consulta.
+
+Cordialmente,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -552,12 +699,19 @@ MD,
             'body' => <<<'MD'
 <x-portada etiqueta="LaiaTime">
 {titulo}
-{nombre}, hay una novedad en la integración.
+Aviso de la integración con LaiaTime.
 </x-portada>
+
+Estimado/a {nombre}:
 
 {detalle}
 
+Puede revisar el estado de la integración desde el panel.
+
 [[boton: Abrir LaiaTime | {url}]]
+
+Saludos cordiales,<br>
+**{empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Matías Ríos'],

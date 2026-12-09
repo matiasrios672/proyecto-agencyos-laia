@@ -188,7 +188,7 @@ describe('portada, destacado y respuestas', function () {
         $rendered = MailTemplates::render('announcement.sent', ['nombre' => 'Ana', 'asunto' => '<b>Hola</b>', 'mensaje' => 'm']);
 
         expect($rendered['hero']['title'])->toBe('&lt;b&gt;Hola&lt;/b&gt;')
-            ->and($rendered['hero']['subtitle'])->toContain('Ana')
+            ->and($rendered['body'])->toContain('Estimado/a Ana')
             ->and($rendered['body'])->not->toContain('x-portada');
     });
 

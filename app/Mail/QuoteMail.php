@@ -25,7 +25,7 @@ class QuoteMail extends TemplateMail
             'nombre' => $this->quote->recipientName(),
             'numero' => $this->quote->number,
             'total' => Money::format($this->quote->total, $this->quote->currency),
-            'vigencia_texto' => $validUntil ? "La propuesta es válida hasta el {$validUntil}." : '',
+            'vigencia_texto' => $validUntil ? "Propuesta válida hasta el {$validUntil}." : '',
             'url' => URL::temporarySignedRoute('quotes.public_pdf', now()->addDays(30), ['quote' => $this->quote->id]),
         ];
     }

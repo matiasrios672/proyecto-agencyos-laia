@@ -20,6 +20,8 @@ use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ClientTeamController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadUnsubscribeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\VaultItemController;
@@ -39,6 +41,12 @@ Route::middleware('throttle:20,1,invitation')->group(function () {
 // PDF público de un presupuesto: solo con URL firmada y vigente (se comparte por email / WhatsApp).
 Route::get('/p/presupuesto/{quote}/pdf', [QuoteController::class, 'publicPdf'])
     ->middleware(['signed', 'throttle:60,1'])->name('quotes.public_pdf');
+
+// Baja de correos comerciales: pública, solo con el enlace firmado que va en cada correo.
+Route::middleware(['signed', 'throttle:30,1'])->group(function () {
+    Route::get('/baja/{lead}', [LeadUnsubscribeController::class, 'show'])->whereNumber('lead')->name('leads.unsubscribe');
+    Route::post('/baja/{lead}', [LeadUnsubscribeController::class, 'store'])->whereNumber('lead');
+});
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
@@ -90,6 +98,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/clientes/{client}/servicios', [ClientServiceController::class, 'store'])->name('client-services.store');
     Route::put('/clientes/{client}/servicios/{service}', [ClientServiceController::class, 'update'])->name('client-services.update');
     Route::delete('/clientes/{client}/servicios/{service}', [ClientServiceController::class, 'destroy'])->name('client-services.destroy');
+
+    // Leads: posibles clientes.
+    Route::get('/leads', [LeadController::class, 'index'])->middleware('can:leads.view')->name('leads.index');
+    Route::middleware('can:leads.manage')->prefix('/leads')->name('leads.')->group(function () {
+        Route::post('/', [LeadController::class, 'store'])->name('store');
+        Route::get('/plantilla.csv', [LeadController::class, 'sample'])->name('sample');
+        Route::post('/importar', [LeadController::class, 'import'])->middleware('throttle:10,1')->name('import');
+        Route::post('/vista-previa', [LeadController::class, 'preview'])->middleware('throttle:120,1')->name('preview');
+        Route::post('/enviar', [LeadController::class, 'send'])->middleware('throttle:10,1')->name('send');
+        Route::put('/{lead}', [LeadController::class, 'update'])->name('update');
+        Route::post('/{lead}/estado', [LeadController::class, 'status'])->name('status');
+        Route::post('/{lead}/whatsapp', [LeadController::class, 'whatsapp'])->name('whatsapp');
+        Route::delete('/{lead}', [LeadController::class, 'destroy'])->name('destroy');
+    });
 
     // Catálogo de servicios y presupuestos.
     Route::prefix('/catalogo')->name('catalog.')->group(function () {

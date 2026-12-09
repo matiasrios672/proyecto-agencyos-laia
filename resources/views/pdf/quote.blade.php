@@ -76,7 +76,7 @@
             </tr>
         </table>
         <div class="title">Propuesta para {{ $recipient['name'] }}</div>
-        <div class="subtitle">Lo que vamos a hacer, cuánto cuesta y cómo seguimos.</div>
+        <div class="subtitle">Detalle de los servicios propuestos, sus valores y los pasos a seguir.</div>
     </div>
     <table class="stripe"><tr><td style="width:45%;background:#f5a773">&nbsp;</td><td style="background:#6ab9cf">&nbsp;</td></tr></table>
 
@@ -139,12 +139,12 @@
         @endif
 
         <div class="block">
-            <div class="label">Cómo seguimos</div>
+            <div class="label">Próximos pasos</div>
             <table class="steps">
                 <tr>
-                    <td><div class="step-num">1</div>Revisá la propuesta y anotá cualquier duda.</td>
-                    <td><div class="step-num">2</div>Contanos si querés ajustar algo: la adaptamos juntos.</td>
-                    <td><div class="step-num">3</div>Cuando nos des el OK, coordinamos el arranque.</td>
+                    <td><div class="step-num">1</div>Revise la propuesta y tome nota de sus consultas.</td>
+                    <td><div class="step-num">2</div>Indíquenos si desea ajustar algún punto y lo revisamos juntos.</td>
+                    <td><div class="step-num">3</div>Con su confirmación, coordinamos el inicio del trabajo.</td>
                 </tr>
             </table>
         </div>
@@ -162,8 +162,8 @@
 
         @if($wa || $contact['email'])
             <div class="cta">
-                <div class="cta-title">¿Avanzamos?</div>
-                @if($wa)<a href="{{ $wa['url'] }}">Escribinos por WhatsApp</a>@endif
+                <div class="cta-title">Quedamos a su disposición</div>
+                @if($wa)<a href="{{ $wa['url'] }}">Escríbanos por WhatsApp</a>@endif
                 @if($wa && $contact['email']) &nbsp;·&nbsp; @endif
                 @if($contact['email'])<a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a>@endif
             </div>

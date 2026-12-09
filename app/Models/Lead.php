@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\LeadStatus;
+use App\Support\Phone;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\URL;
+
+/** Posible cliente: se carga a mano o por CSV y se lo contacta por email o WhatsApp. */
+class Lead extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by'];
+
+    protected $attributes = ['status' => 'nuevo'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => LeadStatus::class,
+            'last_contacted_at' => 'datetime',
+            'unsubscribed_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Lead $lead) {
+            $lead->name = self::clean($lead->name) ?? '';
+            $lead->industry = self::clean($lead->industry);
+            $lead->email = $lead->email ? mb_strtolower(trim($lead->email)) : null;
+            $lead->whatsapp = Phone::whatsapp($lead->phone);
+        });
+    }
+
+    /**
+     * Nombre y rubro terminan dentro de correos y suelen venir de listas ajenas: se quitan los signos con los
+     * que se podría colar un enlace o un botón.
+     */
+    public static function clean(?string $value): ?string
+    {
+        $value = trim((string) preg_replace('/\s+/u', ' ', str_replace(['[', ']', '<', '>', '{', '}', '`', '|'], ' ', (string) $value)));
+
+        return $value !== '' ? $value : null;
+    }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(LeadContact::class);
+    }
+
+    /** Enlace de baja: firmado y sin vencimiento (tiene que funcionar aunque abran el correo meses después). */
+    public function unsubscribeUrl(): string
+    {
+        return URL::signedRoute('leads.unsubscribe', ['lead' => $this->id]);
+    }
+}

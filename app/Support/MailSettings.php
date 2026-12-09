@@ -18,6 +18,12 @@ class MailSettings
             return; // Redis/DB aún no disponibles (p. ej. durante migraciones): se usa el .env.
         }
 
+        // El remitente del panel vale aunque el servidor SMTP venga de las variables de entorno.
+        config([
+            'mail.from.address' => ($stored['smtp.from_address'] ?? null) ?: config('mail.from.address'),
+            'mail.from.name' => ($stored['smtp.from_name'] ?? null) ?: config('mail.from.name'),
+        ]);
+
         $host = $stored['smtp.host'] ?? null;
         if ($host === null || $host === '') {
             return;
@@ -30,8 +36,6 @@ class MailSettings
             'mail.mailers.smtp.username' => $stored['smtp.username'] ?? null,
             'mail.mailers.smtp.password' => $stored['smtp.password'] ?? null,
             'mail.mailers.smtp.scheme' => ($stored['smtp.encryption'] ?? 'tls') === 'ssl' ? 'smtps' : 'smtp',
-            'mail.from.address' => Settings::get('smtp.from_address') ?: config('mail.from.address'),
-            'mail.from.name' => Settings::get('smtp.from_name') ?: config('mail.from.name'),
         ]);
 
         Mail::purge('smtp'); // fuerza a recrear el transporte con la nueva configuración

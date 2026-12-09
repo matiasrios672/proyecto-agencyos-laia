@@ -31,6 +31,7 @@ class TemplatePreviewMail extends Mailable
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
             'hero' => $rendered['hero'],
+            'unsubscribeUrl' => $this->key === 'lead.outreach' ? '#' : null,
         ]);
     }
 }

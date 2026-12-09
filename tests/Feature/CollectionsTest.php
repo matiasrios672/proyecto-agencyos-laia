@@ -94,7 +94,7 @@ describe('panel de cobranzas', function () {
 
         $this->actingAs(userWithRole('dueno'))->getJson("/cobranzas/avisos/{$invoice->id}/antes/vista-previa")->assertOk()
             ->assertJsonPath('to', $invoice->client->email)
-            ->assertJsonFragment(['subject' => "Tu cobro {$invoice->number} vence en 2 días · \$ 280.000,00"])
+            ->assertJsonFragment(['subject' => "Recordatorio: su cobro {$invoice->number} vence en 2 días · \$ 280.000,00"])
             ->assertJsonStructure(['html']);
 
         $this->actingAs(userWithRole('dueno'))->getJson("/cobranzas/avisos/{$invoice->id}/otro/vista-previa")->assertNotFound();

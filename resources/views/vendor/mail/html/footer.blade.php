@@ -1,3 +1,4 @@
+@props(['unsubscribeUrl' => null])
 @php
     $brand = \App\Support\Brand::class;
     $contact = $brand::contact();
@@ -38,7 +39,13 @@
 @if ($contact['address'])
 <p class="footer-address">{{ $contact['address'] }}</p>
 @endif
-<p class="footer-legal">Te escribimos porque tenés una consulta, un servicio o una cuenta con {{ $brand::shortName() }}.<br>© {{ date('Y') }} {{ $brand::company() }}</p>
+<p class="footer-legal">
+@if ($unsubscribeUrl)
+Le escribimos porque creemos que nuestro trabajo puede ser de utilidad para su negocio.<br><a href="{{ $unsubscribeUrl }}" style="color:#6f7894;">No deseo recibir más correos</a>.<br>
+@else
+Recibe este correo porque tiene una consulta, un servicio o una cuenta con {{ $brand::shortName() }}.<br>
+@endif
+© {{ date('Y') }} {{ $brand::company() }}</p>
 </td>
 </tr>
 </table>

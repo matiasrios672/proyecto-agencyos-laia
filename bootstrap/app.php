@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // AuthenticateSession: al cambiar la contraseña (perfil o restablecimiento) se cierran todas las demás sesiones.
         // EnsureTwoFactorSetup: si la política lo exige, Superadmin y Dirección sin 2FA solo acceden al Perfil.
+        // La baja de correos llega desde el cliente de correo (un clic), sin sesión: la protege el enlace firmado.
+        $middleware->validateCsrfTokens(except: ['baja/*']);
+
         $middleware->web(append: [
             \App\Http\Middleware\AuthenticateSessionForUser::class,
             EnsureUserIsActive::class,

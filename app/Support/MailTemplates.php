@@ -158,6 +158,8 @@ class MailTemplates
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
             'hero' => $rendered['hero'],
+            // Vista previa: el correo a leads se muestra con su pie de baja, como llega de verdad.
+            'unsubscribeUrl' => $key === 'lead.outreach' ? '#' : null,
         ]);
     }
 
@@ -264,6 +266,21 @@ class MailTemplates
                 .'<div class="stat-value" style="'.$font.'font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1.2;color:#162660;margin-top:6px;">'.$value.'</div>'
                 .($note !== '' ? '<div style="'.$font.'font-size:13px;color:#5b6489;margin-top:6px;">'.$note.'</div>' : '')
                 .'</td></tr></table>'."\n\n";
+        }, $text);
+
+        // <x-servicios>Nombre | descripción (uno por línea)</x-servicios> → tarjetas de servicios.
+        $text = preg_replace_callback('/<x-servicios>(.*?)<\/x-servicios>/s', function ($m) use ($font) {
+            $rows = collect(preg_split('/\R/', trim($m[1])))->map(fn ($line) => trim($line))->filter()->values()
+                ->map(function ($line) use ($font) {
+                    [$name, $about] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+
+                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border:1px solid #e6e9f3;border-left:4px solid #f5a773;border-radius:10px;padding:14px 18px;">'
+                        .'<div style="'.$font.'font-size:15px;font-weight:700;color:#162660;">'.$name.'</div>'
+                        .($about !== '' ? '<div style="'.$font.'font-size:13px;line-height:1.55;color:#5b6489;margin-top:3px;">'.$about.'</div>' : '')
+                        .'</td></tr></table></td></tr>';
+                })->implode('');
+
+            return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px;">'.$rows.'</table>'."\n\n";
         }, $text);
 
         $text = preg_replace_callback('/<x-detalle>(.*?)<\/x-detalle>/s', function ($m) use ($font) {

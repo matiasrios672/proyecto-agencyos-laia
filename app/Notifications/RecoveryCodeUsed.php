@@ -22,8 +22,8 @@ class RecoveryCodeUsed extends Notification implements ShouldQueue
     public function toArray(object $notifiable): array
     {
         $left = $this->remaining === 0
-            ? 'No te quedan códigos: generá nuevos desde tu perfil.'
-            : "Te quedan {$this->remaining}.";
+            ? 'No le quedan códigos: genere nuevos desde su perfil.'
+            : "Le quedan {$this->remaining}.";
 
         return [
             'icon' => 'bell',
@@ -43,8 +43,8 @@ class RecoveryCodeUsed extends Notification implements ShouldQueue
         return [
             'nombre' => $notifiable->name,
             'restantes_texto' => $this->remaining === 0
-                ? 'No te quedan códigos: generá nuevos desde tu perfil.'
-                : "Te quedan {$this->remaining}.",
+                ? 'No le quedan códigos: genere nuevos desde su perfil.'
+                : "Le quedan {$this->remaining}.",
             'url' => url('/perfil'),
         ];
     }

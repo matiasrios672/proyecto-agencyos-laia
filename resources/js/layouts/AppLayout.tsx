@@ -20,6 +20,7 @@ import {
     Receipt,
     ShieldCheck,
     SlidersHorizontal,
+    Target,
     UsersRound,
     X,
     type LucideIcon,
@@ -68,6 +69,7 @@ const groups: NavGroup[] = [
         id: 'sales',
         label: 'Ventas y equipo',
         items: [
+            { label: 'Leads', href: '/leads', icon: Target, permission: 'leads.view' },
             { label: 'Presupuestos', href: '/presupuestos', icon: FileText, permission: 'quotes.view' },
             { label: 'Catálogo', href: '/catalogo', icon: Package, permission: 'quotes.view' },
             { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.manage' },

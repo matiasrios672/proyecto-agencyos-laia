@@ -15,7 +15,7 @@ interface Template {
     label: string;
     description: string;
     audience: 'cliente' | 'equipo';
-    motive: 'sales' | 'billing' | 'support' | null;
+    motive: 'sales' | 'billing' | 'support' | 'lead' | null;
     locked: boolean;
     custom: boolean;
     enabled: boolean;
@@ -28,7 +28,7 @@ interface Template {
     whatsappReady: boolean | null;
 }
 
-const motiveLabel: Record<string, string> = { sales: 'Comercial', billing: 'Cobranzas', support: 'Soporte' };
+const motiveLabel: Record<string, string> = { sales: 'Comercial', billing: 'Cobranzas', support: 'Soporte', lead: 'Comercial' };
 
 export default function MailTemplateEdit({ template: t }: { template: Template }) {
     const errors = (usePage().props.errors ?? {}) as Record<string, string>;

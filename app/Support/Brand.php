@@ -13,18 +13,23 @@ class Brand
     /** Motivos de contacto: título del bloque, texto del botón y mensaje precargado por defecto. */
     public const MOTIVES = [
         'sales' => [
-            'title' => '¿Querés avanzar o ajustar la propuesta?',
-            'text' => 'Escribinos y lo vemos juntos, sin vueltas.',
+            'title' => '¿Desea avanzar o ajustar la propuesta?',
+            'text' => 'Escríbanos y lo revisamos juntos.',
             'message' => 'Hola Laia, quiero consultar por el presupuesto que me enviaron.',
         ],
         'billing' => [
-            'title' => '¿Dudas con tu pago o ya transferiste?',
-            'text' => 'Escribinos y lo resolvemos. Si ya pagaste, mandanos el comprobante.',
+            'title' => '¿Tiene dudas sobre su pago o ya transfirió?',
+            'text' => 'Escríbanos y lo resolvemos. Si ya abonó, puede enviarnos el comprobante.',
             'message' => 'Hola Laia, les escribo por un pago.',
         ],
+        'lead' => [
+            'title' => '¿Prefiere conversarlo por WhatsApp?',
+            'text' => 'Escríbanos y le contamos cómo trabajamos.',
+            'message' => 'Hola Laia, me llegó su correo y quiero saber más.',
+        ],
         'support' => [
-            'title' => '¿Necesitás ayuda con tu acceso?',
-            'text' => 'Nuestro equipo te da una mano.',
+            'title' => '¿Necesita ayuda con su acceso?',
+            'text' => 'Nuestro equipo está para asistirle.',
             'message' => 'Hola Laia, necesito ayuda con mi acceso a Agency OS.',
         ],
     ];
@@ -75,7 +80,9 @@ class Brand
             return null;
         }
 
-        $number = self::digits(self::value("brand.whatsapp_{$motive}") ?? self::value('brand.whatsapp'));
+        // Los leads van al WhatsApp comercial.
+        $line = $motive === 'lead' ? 'sales' : $motive;
+        $number = self::digits(self::value("brand.whatsapp_{$line}") ?? self::value('brand.whatsapp'));
         if ($number === null) {
             return null;
         }

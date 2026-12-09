@@ -75,8 +75,8 @@ services:
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-resend}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hola@laia.studio}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Agency OS}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hola@laiaestudiocreativo.com.ar}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Laia Estudio Creativo Digital}
       # --- Tiempo real (Reverb, detrás del proxy por WSS 443) ---
       BROADCAST_CONNECTION: ${BROADCAST_CONNECTION:-reverb}
       REVERB_APP_ID: ${REVERB_APP_ID:-}

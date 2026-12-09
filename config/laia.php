@@ -40,6 +40,10 @@ return [
         'Equipo' => [
             'employees.manage' => 'Alta / baja de empleados',
         ],
+        'Leads' => [
+            'leads.view' => 'Ver leads',
+            'leads.manage' => 'Cargar y contactar leads',
+        ],
         'Mensajería' => [
             'messages.use' => 'Usar mensajería y notificaciones',
         ],
@@ -51,6 +55,7 @@ return [
             'clients.view', 'clients.view_all', 'clients.manage', 'vault.view', 'vault.manage',
             'content.view', 'content.manage', 'quotes.view', 'quotes.manage',
             'finance.view', 'finance.manage', 'payouts.view_own', 'employees.manage', 'messages.use',
+            'leads.view', 'leads.manage',
         ],
         'empleado' => [
             'clients.view', 'vault.view', 'content.view', 'content.manage', 'payouts.view_own', 'messages.use',
@@ -64,7 +69,7 @@ return [
             'smtp.username' => ['label' => 'Usuario', 'type' => 'text', 'default' => ''],
             'smtp.password' => ['label' => 'Contraseña', 'type' => 'password', 'secret' => true, 'default' => ''],
             'smtp.encryption' => ['label' => 'Cifrado (tls / ssl)', 'type' => 'text', 'default' => 'tls'],
-            'smtp.from_address' => ['label' => 'Remitente (email)', 'type' => 'text', 'default' => ''],
+            'smtp.from_address' => ['label' => 'Email de Laia que figura como remitente (de un dominio verificado en tu proveedor)', 'type' => 'text', 'default' => ''],
             'smtp.from_name' => ['label' => 'Remitente (nombre)', 'type' => 'text', 'default' => ''],
         ],
         'Marca y contacto (correos)' => [
@@ -72,7 +77,7 @@ return [
             'brand.tagline' => ['label' => 'Bajada de la marca (uso interno; los correos ya no la repiten bajo el logo)', 'type' => 'text', 'default' => 'Estudio creativo digital'],
             'brand.logo_url' => ['label' => 'URL pública del logo blanco (vacío = logo oficial incluido)', 'type' => 'text', 'default' => ''],
             'brand.website' => ['label' => 'Sitio web (con https://)', 'type' => 'text', 'default' => ''],
-            'brand.email' => ['label' => 'Email de contacto', 'type' => 'text', 'default' => ''],
+            'brand.email' => ['label' => 'Email de contacto de Laia (se muestra en los correos y recibe las respuestas)', 'type' => 'text', 'default' => ''],
             'brand.phone' => ['label' => 'Teléfono (como querés que se vea)', 'type' => 'text', 'default' => ''],
             'brand.instagram' => ['label' => 'Instagram (URL completa)', 'type' => 'text', 'default' => ''],
             'brand.address' => ['label' => 'Dirección / ciudad', 'type' => 'text', 'default' => ''],
@@ -87,6 +92,10 @@ return [
         'LaiaTime' => [
             'laiatime.base_url' => ['label' => 'URL de la API', 'type' => 'text', 'default' => ''],
             'laiatime.api_key' => ['label' => 'API Key', 'type' => 'password', 'secret' => true, 'default' => ''],
+        ],
+        'Leads (captación)' => [
+            'leads.meeting_url' => ['label' => 'Enlace para agendar reuniones (https://, ej. tu agenda de Google o Calendly)', 'type' => 'text', 'default' => ''],
+            'leads.daily_email_limit' => ['label' => 'Máximo de correos a leads por día', 'type' => 'number', 'default' => '50'],
         ],
         'Mora y suspensión' => [
             'dunning.auto_suspend' => ['label' => 'Suspender automáticamente por mora', 'type' => 'boolean', 'default' => '0'],
