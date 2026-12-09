@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\PushSubscription;
+use App\Support\Push;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -36,6 +38,13 @@ class SystemStatusController extends Controller
                     'failed_at' => $j->failed_at,
                     'error' => str($j->exception)->before("\n")->limit(180)->toString(),
                 ]),
+            'push' => [
+                'configured' => Push::enabled(),
+                'problem' => Push::keyProblem(),
+                'devices' => PushSubscription::count(),
+                'people' => PushSubscription::distinct()->count('user_id'),
+                'queue' => config('queue.default'),
+            ],
             'logLines' => $this->tailLog(80),
             'activity' => Activity::with('causer:id,name')->latest()->limit(15)->get()
                 ->map(fn (Activity $a) => [

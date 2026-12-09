@@ -169,8 +169,8 @@ it('el inicio muestra solo lo pendiente de la persona', function () {
     $client->users()->attach($this->emp);
     $board = KanbanBoard::create(['client_id' => $client->id, 'name' => 'Tablero']);
     $col = KanbanColumn::create(['board_id' => $board->id, 'key' => 'hacer', 'name' => 'Hacer', 'position' => 0]);
-    KanbanCard::create(['board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Entregar logo', 'assigned_user_id' => $this->emp->id, 'due_date' => today()->subDay(), 'priority' => 'media', 'position' => 0]);
-    KanbanCard::create(['board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Futura', 'assigned_user_id' => $this->emp->id, 'due_date' => today()->addDays(9), 'priority' => 'media', 'position' => 1]);
+    KanbanCard::create(['board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Entregar logo', 'due_date' => today()->subDay(), 'priority' => 'media', 'position' => 0])->assignees()->attach($this->emp);
+    KanbanCard::create(['board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Futura', 'due_date' => today()->addDays(9), 'priority' => 'media', 'position' => 1])->assignees()->attach($this->emp);
 
     $this->actingAs($this->emp)->get('/')->assertOk()->assertInertia(fn ($p) => $p
         ->has('today', 1)
@@ -239,4 +239,19 @@ it('al llegar una notificación interna el listener intenta el push sin romper l
     $this->emp->notify(new CardAssigned($card, $client, 'Ana'));
 
     expect($this->emp->notifications()->count())->toBe(1);
+});
+
+it('avisa por qué los push no funcionan cuando las claves faltan o están mal copiadas', function () {
+    config(['push.public_key' => null, 'push.private_key' => null]);
+    expect(Push::keyProblem())->toContain('Faltan');
+
+    config(['push.public_key' => 'corta', 'push.private_key' => 'corta']);
+    expect(Push::keyProblem())->toContain('pública');
+
+    $keys = VAPID::createVapidKeys();
+    config(['push.public_key' => $keys['publicKey'], 'push.private_key' => $keys['privateKey']]);
+    expect(Push::keyProblem())->toBeNull();
+
+    $this->actingAs($this->emp)->postJson('/push/prueba')->assertOk()
+        ->assertJsonPath('sent', 0)->assertJsonPath('problems.0', fn ($m) => str_contains($m, 'ningún dispositivo'));
 });

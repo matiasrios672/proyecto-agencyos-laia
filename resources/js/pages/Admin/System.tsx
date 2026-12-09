@@ -9,6 +9,7 @@ interface Props {
     health: Record<'database' | 'redis' | 'cache', boolean>;
     queues: { pending: number; failed: number };
     failedJobs: { id: number; queue: string; failed_at: string; error: string }[];
+    push: { configured: boolean; problem: string | null; devices: number; people: number; queue: string };
     logLines: string[];
     activity: { id: number; log: string | null; description: string; causer: string | null; at: string }[];
     versions: { php: string; laravel: string };
@@ -16,7 +17,7 @@ interface Props {
 
 const healthLabels = { database: 'PostgreSQL', redis: 'Redis', cache: 'Caché' } as const;
 
-export default function System({ health, queues, failedJobs, logLines, activity, versions }: Props) {
+export default function System({ health, queues, push, failedJobs, logLines, activity, versions }: Props) {
     return (
         <AppLayout title="Estado del sistema">
             <div className="mb-5 flex items-center justify-between">
@@ -27,6 +28,18 @@ export default function System({ health, queues, failedJobs, logLines, activity,
                     <RefreshCw /> Actualizar
                 </Button>
             </div>
+
+            <Card className="mb-6">
+                <CardContent className="flex flex-wrap items-center gap-3 p-4 text-sm">
+                    {push.configured && !push.problem ? <CheckCircle2 className="size-5 text-success" /> : <XCircle className="size-5 text-danger" />}
+                    <div className="min-w-0 flex-1">
+                        <p className="font-medium">Avisos push: {push.configured && !push.problem ? 'configurados' : 'no funcionan'}</p>
+                        <p className="text-xs text-muted-foreground">
+                            {push.problem ?? `${push.devices} dispositivo(s) de ${push.people} persona(s) activados · cola: ${push.queue}`}
+                        </p>
+                    </div>
+                </CardContent>
+            </Card>
 
             <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {(Object.keys(healthLabels) as (keyof typeof healthLabels)[]).map((k) => (

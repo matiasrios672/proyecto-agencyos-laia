@@ -17,6 +17,7 @@ class PushController extends Controller
 
         return response()->json([
             'enabled' => Push::enabled(),
+            'problem' => Push::keyProblem(),
             'public_key' => Push::enabled() ? config('push.public_key') : null,
             'devices' => $user->pushSubscriptions()->count(),
             'categories' => collect(config('push.categories'))->map(fn (string $label, string $key) => [
@@ -74,13 +75,21 @@ class PushController extends Controller
 
     public function test(Request $request): JsonResponse
     {
+        $problem = Push::keyProblem();
+        if ($problem !== null) {
+            return response()->json(['sent' => 0, 'problems' => [$problem]]);
+        }
+        if (! $request->user()->pushSubscriptions()->exists()) {
+            return response()->json(['sent' => 0, 'problems' => ['Este usuario no tiene ningún dispositivo activado. Tocá «Activar» primero.']]);
+        }
+
         $sent = Push::send($request->user(), [
             'title' => 'Avisos activados',
             'body' => 'Si ves esto, las notificaciones llegan a este dispositivo.',
             'url' => '/perfil',
             'tag' => 'push-test',
-        ]);
+        ], null, $problems);
 
-        return response()->json(['sent' => $sent]);
+        return response()->json(['sent' => $sent, 'problems' => $problems]);
     }
 }

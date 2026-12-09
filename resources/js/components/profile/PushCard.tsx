@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 
 interface PushState {
     enabled: boolean;
+    problem: string | null;
     public_key: string | null;
     devices: number;
     categories: { key: string; label: string; on: boolean }[];
@@ -66,8 +67,10 @@ export function PushCard() {
             await axios.post('/push/suscribir', sub.toJSON());
             toast.success('Avisos activados en este dispositivo.');
             await refresh();
-        } catch {
-            toast.error('No se pudieron activar los avisos en este dispositivo.');
+        } catch (e) {
+            const status = (e as { response?: { status?: number } }).response?.status;
+            const why = status === 503 ? 'El servidor no tiene las claves de avisos.' : e instanceof Error ? `${e.name}: ${e.message}` : 'Error desconocido.';
+            toast.error(`No se pudieron activar los avisos en este dispositivo. ${why}`);
         } finally {
             setBusy(false);
         }
@@ -92,8 +95,8 @@ export function PushCard() {
     const test = async () => {
         setBusy(true);
         try {
-            const { data } = await axios.post<{ sent: number }>('/push/prueba');
-            if (data.sent === 0) toast.error('No llegó ningún aviso. Probá desactivar y volver a activar.');
+            const { data } = await axios.post<{ sent: number; problems?: string[] }>('/push/prueba');
+            if (data.sent === 0) toast.error(`No llegó ningún aviso. ${data.problems?.length ? data.problems.join(' · ') : 'Probá desactivar y volver a activar.'}`);
         } finally {
             setBusy(false);
         }
@@ -113,8 +116,8 @@ export function PushCard() {
             <CardContent className="flex flex-col gap-5">
                 {!state ? (
                     <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                ) : !state.enabled ? (
-                    <p className="text-sm text-muted-foreground">Los avisos push todavía no están configurados en este servidor. Consultá con quien administra el sistema.</p>
+                ) : !state.enabled || state.problem ? (
+                    <p className="text-sm text-muted-foreground">{state.problem ?? 'Los avisos push todavía no están configurados en este servidor.'} Quien administra el sistema puede cargarlas en las variables del servidor.</p>
                 ) : !supported || needsInstall ? (
                     <p className="flex items-start gap-2 text-sm text-muted-foreground">
                         <Smartphone className="mt-0.5 size-4 shrink-0" />

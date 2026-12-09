@@ -16,6 +16,25 @@ class Push
         return filled(config('push.public_key')) && filled(config('push.private_key'));
     }
 
+    /** Si las claves están cargadas pero mal copiadas, dice qué les pasa; null = están bien. */
+    public static function keyProblem(): ?string
+    {
+        if (! self::enabled()) {
+            return 'Faltan VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY en las variables del servidor.';
+        }
+        $decode = fn (string $k) => base64_decode(strtr(trim($k), '-_', '+/').str_repeat('=', (4 - strlen(trim($k)) % 4) % 4), true);
+        $pub = $decode((string) config('push.public_key'));
+        $priv = $decode((string) config('push.private_key'));
+        if ($pub === false || strlen($pub) !== 65) {
+            return 'La clave pública VAPID está mal copiada (debe tener 87 caracteres, sin espacios ni comillas).';
+        }
+        if ($priv === false || strlen($priv) !== 32) {
+            return 'La clave privada VAPID está mal copiada (debe tener 43 caracteres, sin espacios ni comillas).';
+        }
+
+        return null;
+    }
+
     /** Categoría de un aviso según su clase; null = seguridad (siempre se envía). */
     public static function categoryFor(object $notification): ?string
     {
@@ -41,8 +60,9 @@ class Push
      *
      * @param  array{title: string, body?: string, url?: string|null, tag?: string|null}  $payload
      */
-    public static function send(User $user, array $payload, ?string $category = null): int
+    public static function send(User $user, array $payload, ?string $category = null, ?array &$problems = null): int
     {
+        $problems = [];
         if (! self::enabled() || ! self::wants($user, $category)) {
             return 0;
         }
@@ -68,6 +88,7 @@ class Push
             ]], ['TTL' => 86400, 'urgency' => 'normal'], 10);
         } catch (\Throwable $e) {
             Log::warning('Push: claves VAPID inválidas: '.$e->getMessage());
+            $problems[] = 'Las claves VAPID no son válidas: '.$e->getMessage();
 
             return 0;
         }
@@ -91,6 +112,7 @@ class Push
                 $sub?->delete(); // el navegador ya no la acepta (desinstalaron o revocaron el permiso)
             } else {
                 Log::info('Push no enviado: '.$report->getReason());
+                $problems[] = mb_substr($report->getReason(), 0, 200);
             }
         }
 
