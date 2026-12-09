@@ -29,6 +29,10 @@ class Audit
     public static function shouldLog(Request $request): bool
     {
         $route = $request->route()?->getName();
+        // La autorización de Echo (/broadcasting/auth) no tiene nombre de ruta y se repite sin parar: no es una acción de la persona.
+        if ($request->is('broadcasting/auth')) {
+            return false;
+        }
         if ($route !== null && $request->routeIs(...self::SKIP)) {
             return false;
         }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Audit;
+use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
 
 it('el latido marca a la persona en línea y la lista distingue quién no latió hace poco', function () {
@@ -96,4 +98,8 @@ it('rechaza ubicaciones inválidas', function () {
     $emp = userWithRole('empleado');
     $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => 200, 'lng' => 0, 'timezone' => 'America/Argentina/Mendoza'])->assertUnprocessable();
     $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => 1, 'lng' => 1, 'timezone' => 'Marte/Olympus'])->assertUnprocessable();
+});
+
+it('la autorización de canales en tiempo real no llena la auditoría', function () {
+    expect(Audit::shouldLog(Request::create('/broadcasting/auth', 'POST')))->toBeFalse();
 });
