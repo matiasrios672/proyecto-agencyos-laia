@@ -8,11 +8,13 @@ use App\Models\KanbanCard;
 use App\Models\Lead;
 use App\Models\Quote;
 use App\Models\TeamPayout;
+use App\Models\User;
 use App\Notifications\CardAssigned;
 use App\Notifications\ClientAssigned;
 use App\Notifications\LeadFollowUpDue;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Recorrido completo del negocio, paso a paso y con las pantallas reales (HTTP):
@@ -116,4 +118,53 @@ it('un empleado dado de baja no puede entrar ni usar la sesión que tenía', fun
     $emp->update(['is_active' => false]);
 
     $this->actingAs($emp->fresh())->get('/clientes')->assertRedirect();
+});
+
+// ─── Cuentas con contraseña temporal (sin correo) ────────────────────────────
+
+it('el superadmin crea una cuenta con contraseña temporal: sin correo, obligada a cambiarla', function () {
+    Mail::fake();
+    Notification::fake();
+    $admin = userWithRole('sysadmin');
+
+    $res = $this->actingAs($admin)->postJson('/equipo/cuenta-temporal', ['name' => 'Tomás Nuevo', 'email' => 'tomas@laia.test', 'job_title' => 'Diseño', 'role' => 'empleado'])
+        ->assertOk()->assertHeader('Cache-Control');
+    $plain = $res->json('password');
+    expect($plain)->toHaveLength(14);
+
+    Notification::assertNothingSent();
+    Mail::assertNothingSent();
+
+    $new = User::where('email', 'tomas@laia.test')->firstOrFail();
+    expect($new->must_change_password)->toBeTrue()->and($new->accountState())->toBe('active')->and($new->hasRole('empleado'))->toBeTrue();
+
+    // Entra con la temporal, pero solo puede ir al perfil hasta cambiarla.
+    auth()->logout();
+    $this->post('/login', ['email' => 'tomas@laia.test', 'password' => $plain])->assertRedirect();
+    $this->get('/clientes')->assertRedirect('/perfil');
+    $this->get('/perfil')->assertOk();
+
+    $this->put('/perfil/contrasena', ['current_password' => $plain, 'password' => 'Nueva-clave-2026x', 'password_confirmation' => 'Nueva-clave-2026x'])->assertRedirect();
+    expect($new->fresh()->must_change_password)->toBeFalse();
+    $this->get('/clientes')->assertOk();
+});
+
+it('solo quien gestiona seguridad puede crear cuentas temporales, y los roles se respetan', function () {
+    $emp = userWithRole('empleado');
+    $this->actingAs($emp)->postJson('/equipo/cuenta-temporal', ['name' => 'X', 'email' => 'x@laia.test', 'role' => 'empleado'])->assertForbidden();
+
+    // Dirección no puede crear otro dueño ni sysadmin.
+    $this->actingAs(userWithRole('dueno'))->postJson('/equipo/cuenta-temporal', ['name' => 'X', 'email' => 'x@laia.test', 'role' => 'sysadmin'])->assertUnprocessable();
+    $this->actingAs(userWithRole('sysadmin'))->postJson('/equipo/cuenta-temporal', ['name' => 'X', 'email' => $emp->email, 'role' => 'empleado'])->assertUnprocessable();
+});
+
+it('al cambiar la contraseña de alguien se puede exigir que la cambie al ingresar', function () {
+    $admin = userWithRole('sysadmin');
+    $emp = userWithRole('empleado');
+
+    $this->actingAs($admin)->postJson("/equipo/{$emp->id}/clave", ['mode' => 'generate', 'temporary' => true])->assertOk();
+    expect($emp->fresh()->must_change_password)->toBeTrue();
+
+    $this->actingAs($admin)->postJson("/equipo/{$emp->id}/clave", ['mode' => 'generate', 'temporary' => false])->assertOk();
+    expect($emp->fresh()->must_change_password)->toBeFalse();
 });

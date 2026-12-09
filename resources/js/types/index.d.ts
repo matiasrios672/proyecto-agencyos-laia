@@ -8,6 +8,7 @@ export interface AuthUser {
     role: Role | null;
     role_label: string | null;
     is_sysadmin: boolean;
+    must_change_password?: boolean;
 }
 
 export interface SharedProps {

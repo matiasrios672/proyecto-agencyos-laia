@@ -1,7 +1,8 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { Briefcase, Building2, CalendarDays, Landmark, Loader2, Mail } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Avatar } from '@/components/avatar';
+import type { SharedProps } from '@/types';
 import { BankDetailsForm, type BankData } from '@/components/profile/BankDetailsForm';
 import { PushCard } from '@/components/profile/PushCard';
 import { TwoFactorCard, type TwoFactorState } from '@/components/profile/TwoFactorCard';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function Edit({ profile, twoFactor, recoveryCodes, bank }: Props) {
+    const mustChange = !!usePage<SharedProps>().props.auth?.user.must_change_password;
     const info = useForm({ name: profile.name, job_title: profile.job_title ?? '' });
     const pass = useForm({ current_password: '', password: '', password_confirmation: '' });
 
@@ -34,6 +36,11 @@ export default function Edit({ profile, twoFactor, recoveryCodes, bank }: Props)
 
     return (
         <AppLayout title="Mi perfil">
+            {mustChange && (
+                <div role="alert" className="mb-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+                    <strong>Tu contraseña es temporal.</strong> Elegí una nueva en «Contraseña» (la actual es la que te pasaron). Hasta entonces no podés usar el resto del sistema.
+                </div>
+            )}
             <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
                 <Card className="h-fit">
                     <CardContent className="flex flex-col items-center gap-4 p-7 text-center">

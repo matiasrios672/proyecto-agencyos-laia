@@ -27,6 +27,7 @@ interface Employee {
     two_factor: boolean;
     clients_count: number;
     invited_at: string | null;
+    temp_password: boolean;
     editable: boolean;
     bank: BankData | null;
     bank_loaded: boolean;
@@ -71,6 +72,9 @@ export default function Index({ employees, assignableRoles, invitationHours, can
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className={`font-medium ${e.state === 'inactive' ? 'text-muted-foreground line-through' : ''}`}>{e.name}</span>
                                         <Badge variant="primary">{e.role_label}</Badge>
+                                        {e.temp_password && (
+                                            <Badge variant="warning" title="Todavía no cambió la contraseña temporal">Contraseña temporal</Badge>
+                                        )}
                                         {can.security && e.two_factor && (
                                             <Badge variant="success" title="Tiene verificación en dos pasos activa">
                                                 <ShieldCheck className="size-3" /> 2FA
@@ -134,7 +138,7 @@ export default function Index({ employees, assignableRoles, invitationHours, can
                 )}
             </Card>
 
-            <EmployeeDialog target={dialog} roles={assignableRoles} onClose={() => setDialog(null)} />
+            <EmployeeDialog target={dialog} roles={assignableRoles} canTemporary={can.security} onClose={() => setDialog(null)} />
             <PasswordDialog target={passwordFor} onClose={() => setPasswordFor(null)} />
 
             <ConfirmDialog
@@ -203,12 +207,19 @@ function BankDialog({ target, onClose }: { target: Employee | null; onClose: () 
     );
 }
 
-function EmployeeDialog({ target, roles, onClose }: { target: Employee | 'new' | null; roles: Options; onClose: () => void }) {
+function EmployeeDialog({ target, roles, canTemporary, onClose }: { target: Employee | 'new' | null; roles: Options; canTemporary: boolean; onClose: () => void }) {
     const employee = target && target !== 'new' ? target : null;
     const form = useForm({ name: '', email: '', job_title: '', role: 'empleado' });
+    const [access, setAccess] = useState<'invite' | 'temporary'>('invite');
+    const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+    const [copied, setCopied] = useState(false);
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
         if (target === null) return;
+        setAccess('invite');
+        setCreated(null);
+        setCopied(false);
         form.clearErrors();
         form.setData({ name: employee?.name ?? '', email: employee?.email ?? '', job_title: employee?.job_title ?? '', role: employee?.role ?? 'empleado' });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -218,7 +229,39 @@ function EmployeeDialog({ target, roles, onClose }: { target: Employee | 'new' |
         e.preventDefault();
         const opts = { preserveScroll: true, onSuccess: () => onClose() };
         if (employee) form.put(`/equipo/${employee.id}`, opts);
+        else if (access === 'temporary') createTemporary();
         else form.post('/equipo', opts);
+    };
+
+    // Alta sin correo: la contraseña temporal vuelve por JSON y se muestra una sola vez.
+    const createTemporary = async () => {
+        setBusy(true);
+        form.clearErrors();
+        try {
+            const { data } = await axios.post<{ password: string; email: string }>('/equipo/cuenta-temporal', form.data);
+            setCreated(data);
+            router.reload({ only: ['employees'] });
+        } catch (err) {
+            if (axios.isAxiosError(err) && err.response?.status === 422) {
+                const errs = (err.response.data as { errors?: Record<string, string[]> }).errors ?? {};
+                Object.entries(errs).forEach(([k, v]) => form.setError(k as 'name' | 'email' | 'job_title' | 'role', v[0]));
+            } else {
+                toast.error('No se pudo crear la cuenta. Probá de nuevo.');
+            }
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const copyAccess = async () => {
+        if (!created) return;
+        try {
+            await navigator.clipboard.writeText(`Email: ${created.email}\nContraseña temporal: ${created.password}`);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch {
+            toast.error('No se pudo copiar: seleccionala y copiala a mano.');
+        }
     };
 
     return (
@@ -226,10 +269,32 @@ function EmployeeDialog({ target, roles, onClose }: { target: Employee | 'new' |
             <DialogContent>
                 <form onSubmit={submit} className="flex min-h-0 flex-col">
                     <DialogHeader>
-                        <DialogTitle>{employee ? 'Editar empleado' : 'Invitar empleado'}</DialogTitle>
-                        <DialogDescription>{employee ? 'Cambiá sus datos o su rol.' : 'Le enviaremos un correo para que configure su contraseña.'}</DialogDescription>
+                        <DialogTitle>{employee ? 'Editar empleado' : created ? 'Cuenta creada' : access === 'temporary' ? 'Crear cuenta' : 'Invitar empleado'}</DialogTitle>
+                        <DialogDescription>
+                            {employee ? 'Cambiá sus datos o su rol.' : access === 'temporary' ? 'No se envía ningún correo: vos le pasás la contraseña temporal.' : 'Le enviaremos un correo para que configure su contraseña.'}
+                        </DialogDescription>
                     </DialogHeader>
+                    {created ? (
+                        <DialogBody>
+                            <div className="flex flex-col gap-3">
+                                <p className="text-sm">Pasale estos datos a la persona. <strong>La contraseña se muestra una sola vez</strong> y tendrá que cambiarla al ingresar.</p>
+                                <div className="rounded-md border bg-muted p-3 font-mono text-sm">
+                                    <p>{created.email}</p>
+                                    <p className="select-all text-lg tracking-wider">{created.password}</p>
+                                </div>
+                                <Button type="button" variant="outline" onClick={copyAccess}>{copied ? <Check /> : <Copy />} {copied ? 'Copiado' : 'Copiar email y contraseña'}</Button>
+                            </div>
+                        </DialogBody>
+                    ) : (
                     <DialogBody>
+                        {!employee && canTemporary && (
+                            <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist">
+                                {([['invite', 'Invitar por correo'], ['temporary', 'Contraseña temporal']] as const).map(([v, l]) => (
+                                    <button key={v} type="button" role="tab" aria-selected={access === v} onClick={() => setAccess(v)}
+                                        className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${access === v ? 'bg-card shadow-sm' : 'text-muted-foreground'}`}>{l}</button>
+                                ))}
+                            </div>
+                        )}
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="e-name">Nombre y apellido *</Label>
                             <Input id="e-name" required value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
@@ -257,12 +322,19 @@ function EmployeeDialog({ target, roles, onClose }: { target: Employee | 'new' |
                             </div>
                         </div>
                     </DialogBody>
+                    )}
                     <DialogFooter>
-                        <Button variant="outline" onClick={onClose}>Cancelar</Button>
-                        <Button type="submit" disabled={form.processing}>
-                            {form.processing ? <Loader2 className="animate-spin" /> : employee ? null : <MailPlus />}
-                            {employee ? 'Guardar' : 'Enviar invitación'}
-                        </Button>
+                        {created ? (
+                            <Button type="button" onClick={onClose}>Listo</Button>
+                        ) : (
+                            <>
+                                <Button variant="outline" onClick={onClose}>Cancelar</Button>
+                                <Button type="submit" disabled={form.processing || busy}>
+                                    {form.processing || busy ? <Loader2 className="animate-spin" /> : employee ? null : access === 'temporary' ? <KeyRound /> : <MailPlus />}
+                                    {employee ? 'Guardar' : access === 'temporary' ? 'Crear cuenta' : 'Enviar invitación'}
+                                </Button>
+                            </>
+                        )}
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -277,11 +349,13 @@ function PasswordDialog({ target, onClose }: { target: Employee | null; onClose:
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState(false);
     const [fields, setFields] = useState({ password: '', password_confirmation: '' });
+    const [temporary, setTemporary] = useState(true);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     // Al abrir o cerrar se borra todo: la clave generada no queda en pantalla.
     useEffect(() => {
         setMode('generate');
+        setTemporary(true);
         setGenerated(null);
         setCopied(false);
         setFields({ password: '', password_confirmation: '' });
@@ -294,7 +368,7 @@ function PasswordDialog({ target, onClose }: { target: Employee | null; onClose:
         setBusy(true);
         setErrors({});
         try {
-            const { data } = await axios.post<{ password?: string }>(`/equipo/${target.id}/clave`, mode === 'generate' ? { mode } : { mode, ...fields });
+            const { data } = await axios.post<{ password?: string }>(`/equipo/${target.id}/clave`, mode === 'generate' ? { mode, temporary } : { mode, temporary, ...fields });
             if (data.password) {
                 setGenerated(data.password);
             } else {
@@ -380,6 +454,10 @@ function PasswordDialog({ target, onClose }: { target: Employee | null; onClose:
                                         </div>
                                     </>
                                 )}
+                                <label className="flex items-start gap-2 text-sm">
+                                    <input type="checkbox" className="mt-0.5" checked={temporary} onChange={(e) => setTemporary(e.target.checked)} />
+                                    <span>Pedir que la cambie al ingresar <span className="text-muted-foreground">(recomendado si se la pasás a otra persona)</span></span>
+                                </label>
                                 <FieldError message={errors.form} />
                             </>
                         )}

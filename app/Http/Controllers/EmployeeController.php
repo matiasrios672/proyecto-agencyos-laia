@@ -38,6 +38,7 @@ class EmployeeController extends Controller
                 'two_factor' => $u->hasTwoFactorEnabled(),
                 'clients_count' => $u->clients_count,
                 'invited_at' => $u->invited_at?->toIso8601String(),
+                'temp_password' => (bool) $u->must_change_password,
                 'editable' => $this->canManage($actor, $u),
                 // Los datos bancarios solo viajan al navegador de quien puede editarlos.
                 'bank' => $this->canManage($actor, $u) && $actor->can('employees.bank') ? $this->bankProps($u) : null,
@@ -87,6 +88,43 @@ class EmployeeController extends Controller
             ->withProperties(['role' => $data['role']])->log('Empleado dado de alta');
 
         return back()->with('success', "Invitación enviada a {$user->email}.");
+    }
+
+    /**
+     * Alta sin correo: crea la cuenta con una contraseña temporal que se muestra UNA vez (va por JSON, no pasa por la
+     * sesión ni por mail). La persona debe cambiarla al primer ingreso. Requiere poder crear y gestionar seguridad.
+     */
+    public function storeWithTemporaryPassword(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('employees.security'), 403);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')],
+            'job_title' => ['nullable', 'string', 'max:120'],
+            'role' => ['required', Rule::in($this->assignableRoles($request->user()))],
+        ]);
+
+        $plain = $this->generatePassword();
+
+        $user = DB::transaction(function () use ($data, $plain) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'job_title' => $data['job_title'] ?? null,
+                'password' => $plain,
+                'is_active' => true,
+            ]);
+            $user->forceFill(['must_change_password' => true, 'email_verified_at' => now()])->save();
+            $user->assignRole($data['role']);
+
+            return $user;
+        });
+
+        activity('employees')->performedOn($user)->causedBy($request->user())
+            ->withProperties(['role' => $data['role'], 'temporary_password' => true])->log('Empleado dado de alta con contraseña temporal');
+
+        return response()->json(['password' => $plain, 'email' => $user->email])->header('Cache-Control', 'no-store, private');
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -163,12 +201,13 @@ class EmployeeController extends Controller
         $data = $request->validate([
             'mode' => ['required', Rule::in(['generate', 'set'])],
             'password' => ['required_if:mode,set', 'nullable', 'string', 'confirmed', Password::defaults()],
+            'temporary' => ['nullable', 'boolean'],
         ]);
 
         $plain = $data['mode'] === 'generate' ? $this->generatePassword() : $data['password'];
 
         // remember_token en null cierra las sesiones "recordadas" de esa persona.
-        $user->forceFill(['password' => $plain, 'remember_token' => null])->save();
+        $user->forceFill(['password' => $plain, 'remember_token' => null, 'must_change_password' => (bool) ($data['temporary'] ?? false)])->save();
 
         activity('security')->performedOn($user)->causedBy($request->user())
             ->withProperties(['mode' => $data['mode'], 'ip' => $request->ip()])->log('Contraseña cambiada por un administrador');

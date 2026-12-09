@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateSessionForUser;
+use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureTwoFactorSetup;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             AuthenticateSessionForUser::class,
             EnsureUserIsActive::class,
+            EnsurePasswordIsChanged::class,
             EnsureTwoFactorSetup::class,
             HandleInertiaRequests::class,
         ]);

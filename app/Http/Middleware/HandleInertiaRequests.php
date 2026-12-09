@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $request->user()->roleName(),
                     'role_label' => config('laia.role_labels.'.$request->user()->roleName()),
                     'is_sysadmin' => $request->user()->isSysadmin(),
+                    'must_change_password' => (bool) $request->user()->must_change_password,
                 ],
                 'permissions' => $request->user()->isSysadmin()
                     ? collect(config('laia.permissions'))->flatMap(fn ($g) => array_keys($g))->values()

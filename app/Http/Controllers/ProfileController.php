@@ -71,6 +71,7 @@ class ProfileController extends Controller
         }
 
         $user->update(['password' => $data['password']]);
+        $user->forceFill(['must_change_password' => false])->save();
 
         // Invalida las demás sesiones abiertas con la contraseña anterior.
         Auth::logoutOtherDevices($data['password']);

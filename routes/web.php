@@ -162,6 +162,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('/equipo')->name('employees.')->group(function () {
         Route::get('/', [EmployeeController::class, 'index'])->middleware('can:employees.view')->name('index');
         Route::post('/', [EmployeeController::class, 'store'])->middleware('can:employees.create')->name('store');
+        Route::post('/cuenta-temporal', [EmployeeController::class, 'storeWithTemporaryPassword'])->middleware(['can:employees.create', 'throttle:20,1'])->name('store_temporary');
         Route::put('/{user}', [EmployeeController::class, 'update'])->middleware('can:employees.edit')->name('update');
         Route::put('/{user}/datos-bancarios', [BankDetailsController::class, 'update'])->middleware('can:employees.bank')->name('bank');
         Route::post('/{user}/invitacion', [EmployeeController::class, 'resendInvitation'])->middleware('can:employees.create')->name('invite');
