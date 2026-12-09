@@ -5,6 +5,7 @@ use App\Notifications\ClientAssigned;
 use App\Notifications\LaiaTimeAlert;
 use App\Notifications\LeadFollowUpDue;
 use App\Notifications\MentionedInMessage;
+use App\Notifications\NewWebLead;
 use App\Notifications\PayoutGenerated;
 use App\Notifications\PayoutSettled;
 
@@ -36,5 +37,6 @@ return [
         PayoutSettled::class => 'finanzas',
         LaiaTimeAlert::class => 'finanzas',
         LeadFollowUpDue::class => 'leads',
+        NewWebLead::class => 'leads',
     ],
 ];

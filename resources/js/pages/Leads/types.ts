@@ -3,6 +3,7 @@ export interface Lead {
     name: string;
     industry: string | null;
     location: string | null;
+    source: string | null;
     email: string | null;
     phone: string | null;
     whatsapp: string | null;

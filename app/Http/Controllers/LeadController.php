@@ -49,6 +49,7 @@ class LeadController extends Controller
                 'name' => $l->name,
                 'industry' => $l->industry,
                 'location' => $l->location,
+                'source' => $l->source,
                 'email' => $l->email,
                 'phone' => $l->phone,
                 'whatsapp' => $l->whatsapp,

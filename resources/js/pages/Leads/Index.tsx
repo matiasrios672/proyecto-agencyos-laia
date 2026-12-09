@@ -1,5 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MapPin, MessageCircle, Pencil, Plus, Search, SlidersHorizontal, Target, Trash2, Upload } from 'lucide-react';
+import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Globe, Loader2, Mail, MapPin, MessageCircle, Pencil, Plus, Search, SlidersHorizontal, Target, Trash2, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -147,6 +147,7 @@ export default function Index({ leads, filters, statuses, counts, industries, lo
                                         <span className="font-medium">{lead.name}</span>
                                         {lead.industry && <Badge variant="primary">{lead.industry}</Badge>}
                                         {lead.location && <Badge><MapPin className="mr-1 size-3" />{lead.location}</Badge>}
+                                        {lead.source === 'web' && <Badge variant="success"><Globe className="mr-1 size-3" />Desde la web</Badge>}
                                         {lead.unsubscribed && <Badge variant="danger">Pidió la baja</Badge>}
                                     </div>
                                     <p className="mt-0.5 break-all text-sm text-muted-foreground">{[lead.email, lead.phone].filter(Boolean).join(' · ')}</p>

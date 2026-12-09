@@ -16,7 +16,7 @@ class Lead extends Model
 {
     use Audited, SoftDeletes;
 
-    protected $fillable = ['name', 'industry', 'location', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id', 'converted_client_id'];
+    protected $fillable = ['name', 'industry', 'location', 'source', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id', 'converted_client_id'];
 
     protected $attributes = ['status' => 'nuevo'];
 

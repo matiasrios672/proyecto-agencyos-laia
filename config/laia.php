@@ -7,6 +7,9 @@
 return [
     'roles' => ['sysadmin', 'dueno', 'empleado'],
 
+    // Token compartido con el servidor de la web de Laia para enviar consultas del formulario como leads (vacío = desactivado).
+    'web_leads_token' => env('WEB_LEADS_TOKEN', ''),
+
     'role_labels' => [
         'sysadmin' => 'Superadministrador',
         'dueno' => 'Dirección',
