@@ -206,7 +206,7 @@ return [
             'brand.tagline' => ['label' => 'Bajada de la marca (uso interno; los correos ya no la repiten bajo el logo)', 'type' => 'text', 'default' => 'Estudio creativo digital'],
             'brand.logo_url' => ['label' => 'URL pública del logo blanco (vacío = logo oficial incluido)', 'type' => 'text', 'default' => ''],
             'brand.website' => ['label' => 'Sitio web (con https://)', 'type' => 'text', 'default' => ''],
-            'brand.email' => ['label' => 'Email de contacto de Laia (se muestra en los correos y recibe las respuestas)', 'type' => 'text', 'default' => ''],
+            'brand.email' => ['label' => 'Email de contacto de Laia (se muestra en los correos y recibe las respuestas)', 'type' => 'text', 'default' => 'estudiocreativolaia@gmail.com'],
             'brand.phone' => ['label' => 'Teléfono (como querés que se vea)', 'type' => 'text', 'default' => ''],
             'brand.instagram' => ['label' => 'Instagram (URL completa)', 'type' => 'text', 'default' => ''],
             'brand.address' => ['label' => 'Dirección / ciudad', 'type' => 'text', 'default' => ''],
