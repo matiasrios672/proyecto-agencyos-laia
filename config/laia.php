@@ -213,6 +213,7 @@ return [
             'smtp.from_name' => ['label' => 'Remitente (nombre)', 'type' => 'text', 'default' => ''],
         ],
         'Marca y contacto (correos)' => [
+            'mail.style' => ['label' => 'Estética de los correos: marino, editorial o moderno', 'type' => 'text', 'default' => 'marino'],
             'brand.company' => ['label' => 'Nombre de la empresa', 'type' => 'text', 'default' => 'Laia Estudio Creativo Digital'],
             'brand.tagline' => ['label' => 'Bajada de la marca (uso interno; los correos ya no la repiten bajo el logo)', 'type' => 'text', 'default' => 'Estudio creativo digital'],
             'brand.signature_name' => ['label' => 'Firma de los correos (equipo o persona que firma)', 'type' => 'text', 'default' => 'Equipo de Laia'],

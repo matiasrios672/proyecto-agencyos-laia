@@ -154,7 +154,7 @@ class MailTemplates
     {
         $rendered = self::render($key, $vars, $subject, $body);
 
-        return (string) app(Markdown::class)->render('mail.template', [
+        return (string) app(Markdown::class)->theme(MailStyle::key())->render('mail.template', [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
             'hero' => $rendered['hero'],
@@ -238,8 +238,9 @@ class MailTemplates
     private static function visualComponents(string $text): string
     {
         $font = "font-family:'Montserrat','Segoe UI',Arial,sans-serif;";
+        $t = MailStyle::tokens();
 
-        $text = preg_replace_callback('/<x-estado(?:\s+tono="(\w+)")?\s*>(.*?)<\/x-estado>/s', function ($m) use ($font) {
+        $text = preg_replace_callback('/<x-estado(?:\s+tono="(\w+)")?\s*>(.*?)<\/x-estado>/s', function ($m) use ($font, $t) {
             [$bg, $fg, $dot] = match ($m[1] ?: 'aviso') {
                 'alerta' => ['#fde8e6', '#a3271b', '#dc2626'],
                 'ok' => ['#e4f4f8', '#0f5e73', '#6ab9cf'],
@@ -247,13 +248,13 @@ class MailTemplates
             };
 
             return "\n\n".'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr>'
-                .'<td style="background:'.$bg.';border-radius:999px;padding:6px 14px 6px 12px;border-radius:3px;'.$font.'font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:'.$fg.';">'
+                .'<td style="background:'.$bg.';border-radius:999px;padding:6px 14px 6px 12px;border-radius:'.$t['tagRadius'].';'.$font.'font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:'.$fg.';">'
                 .'<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'.$dot.';margin-right:9px;"></span>'.trim($m[2])
                 .'</td></tr></table>'."\n\n";
         }, $text);
 
         // <x-destacado etiqueta="…">Cifra (1ª línea) y aclaración (resto)</x-destacado> → el dato que importa, bien grande.
-        $text = preg_replace_callback('/<x-destacado(?:\s+etiqueta="([^"]*)")?\s*>(.*?)<\/x-destacado>/s', function ($m) use ($font) {
+        $text = preg_replace_callback('/<x-destacado(?:\s+etiqueta="([^"]*)")?\s*>(.*?)<\/x-destacado>/s', function ($m) use ($font, $t) {
             $lines = collect(preg_split('/\R/', trim($m[2])))->map(fn ($line) => trim($line))->filter()->values();
             $value = (string) $lines->shift();
             if ($value === '') {
@@ -261,20 +262,20 @@ class MailTemplates
             }
             $note = $lines->implode(' ');
 
-            return "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 26px;"><tr><td align="left" style="background:#f4f6fb;border-left:3px solid #f5a773;padding:22px 26px;">'
-                .($m[1] !== '' ? '<div style="'.$font.'font-size:10px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#b0642a;">'.$m[1].'</div>' : '')
-                .'<div class="stat-value" style="font-family:Georgia,\'Times New Roman\',serif;font-size:36px;font-weight:700;letter-spacing:-0.5px;line-height:1.2;color:#162660;margin-top:6px;">'.$value.'</div>'
-                .($note !== '' ? '<div style="'.$font.'font-size:13px;color:#5b6489;margin-top:6px;">'.$note.'</div>' : '')
+            return "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 26px;"><tr><td align="left" style="'.$t['statBox'].'padding:22px 26px;">'
+                .($m[1] !== '' ? '<div style="'.$font.'font-size:10px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:'.$t['statLabel'].';">'.$m[1].'</div>' : '')
+                .'<div class="stat-value" style="font-family:'.$t['statFont'].';font-size:36px;font-weight:'.$t['statWeight'].';letter-spacing:-0.5px;line-height:1.2;color:'.$t['statValue'].';margin-top:6px;">'.$value.'</div>'
+                .($note !== '' ? '<div style="'.$font.'font-size:13px;color:'.$t['statNote'].';margin-top:6px;">'.$note.'</div>' : '')
                 .'</td></tr></table>'."\n\n";
         }, $text);
 
         // <x-servicios>Nombre | descripción (uno por línea)</x-servicios> → tarjetas de servicios.
-        $text = preg_replace_callback('/<x-servicios>(.*?)<\/x-servicios>/s', function ($m) use ($font) {
+        $text = preg_replace_callback('/<x-servicios>(.*?)<\/x-servicios>/s', function ($m) use ($font, $t) {
             $rows = collect(preg_split('/\R/', trim($m[1])))->map(fn ($line) => trim($line))->filter()->values()
-                ->map(function ($line) use ($font) {
+                ->map(function ($line) use ($font, $t) {
                     [$name, $about] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
 
-                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #e3e7f1;padding:14px 2px 12px;">'
+                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="'.$t['serviceRule'].'padding:14px 2px 12px;">'
                         .'<div style="'.$font.'font-size:15px;font-weight:700;color:#162660;">'.$name.'</div>'
                         .($about !== '' ? '<div style="'.$font.'font-size:13px;line-height:1.55;color:#5b6489;margin-top:3px;">'.$about.'</div>' : '')
                         .'</td></tr></table></td></tr>';
@@ -283,27 +284,27 @@ class MailTemplates
             return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px;">'.$rows.'</table>'."\n\n";
         }, $text);
 
-        $text = preg_replace_callback('/<x-detalle>(.*?)<\/x-detalle>/s', function ($m) use ($font) {
+        $text = preg_replace_callback('/<x-detalle>(.*?)<\/x-detalle>/s', function ($m) use ($font, $t) {
             $rows = collect(preg_split('/\R/', trim($m[1])))
                 ->map(fn ($line) => array_map('trim', explode(':', $line, 2)))
                 ->filter(fn ($p) => count($p) === 2 && $p[1] !== '')
                 ->values()
-                ->map(function ($p, $i) use ($font) {
+                ->map(function ($p, $i) use ($font, $t) {
                     $big = mb_strtolower($p[0]) === 'importe';
                     $border = $i === 0 ? '' : 'border-top:1px solid #edf0f7;';
 
                     return '<tr><td style="padding:13px 0;'.$border.$font.'font-size:12px;font-weight:600;color:#6f7894;width:38%;">'.$p[0].'</td>'
                         .'<td style="padding:13px 0;'.$border.$font.'text-align:right;color:#162660;'
-                        .($big ? 'font-family:Georgia,\'Times New Roman\',serif;font-size:24px;font-weight:700;letter-spacing:-0.3px;' : 'font-size:14px;font-weight:600;').'">'.$p[1].'</td></tr>';
+                        .($big ? 'font-family:'.$t['amountFont'].';font-size:24px;font-weight:700;letter-spacing:-0.3px;' : 'font-size:14px;font-weight:600;').'">'.$p[1].'</td></tr>';
                 })->implode('');
 
-            return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;"><tr><td style="border-top:2px solid #162660;border-bottom:1px solid #e3e7f1;padding:2px 4px;">'
+            return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;"><tr><td style="'.$t['detailBox'].($t['detailInner'] ?: 'padding:2px 4px;').'">'
                 .'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'.$rows.'</table></td></tr></table>'."\n\n";
         }, $text);
 
-        return preg_replace_callback('/<x-pasos>(.*?)<\/x-pasos>/s', function ($m) use ($font) {
+        return preg_replace_callback('/<x-pasos>(.*?)<\/x-pasos>/s', function ($m) use ($font, $t) {
             $rows = collect(preg_split('/\R/', trim($m[1])))->map(fn ($line) => trim($line))->filter()->values()
-                ->map(fn ($step, $i) => '<tr><td valign="top" style="padding:0 14px 14px 0;width:44px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="30" height="30" style="width:30px;min-width:30px;height:30px;line-height:30px;border-radius:2px;background:#162660;color:#ffffff;'.$font.'font-size:12px;font-weight:700;">'.($i + 1).'</td></tr></table></td>'
+                ->map(fn ($step, $i) => '<tr><td valign="top" style="padding:0 14px 14px 0;width:44px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="30" height="30" style="width:30px;min-width:30px;height:30px;line-height:30px;border-radius:'.$t['stepRadius'].';background:'.$t['stepBg'].';'.$t['stepBorder'].'color:'.$t['stepFg'].';'.$font.'font-size:12px;font-weight:700;">'.($i + 1).'</td></tr></table></td>'
                     .'<td valign="top" style="padding:5px 0 14px;'.$font.'font-size:14px;line-height:1.55;color:#3b4460;">'.$step.'</td></tr>')
                 ->implode('');
 

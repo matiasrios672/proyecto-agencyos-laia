@@ -1,0 +1,417 @@
+/* Agency OS · tema de correos con la identidad de Laia (estética institucional)
+   Marino #162660 · Durazno #F5A773 (solo acentos) · Celeste #6AB9CF */
+
+/* Base */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: 'Montserrat', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #f3f1ed;
+    color: #3b4460;
+    height: 100%;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    line-height: 1.6;
+    text-align: start;
+}
+
+a {
+    color: #162660;
+}
+
+a img {
+    border: none;
+}
+
+/* Typography */
+
+h1 {
+    color: #162660;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 0;
+    text-align: start;
+}
+
+h2 {
+    color: #162660;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 0;
+    text-align: start;
+}
+
+h3 {
+    color: #162660;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 0;
+    text-align: left;
+}
+
+p {
+    font-size: 15px;
+    line-height: 1.65em;
+    margin-top: 0;
+    text-align: left;
+}
+
+p.sub {
+    font-size: 12px;
+}
+
+strong {
+    color: #162660;
+}
+
+blockquote {
+    border-left: 4px solid #6ab9cf;
+    color: #3b4460;
+    font-size: 15px;
+    margin: 18px 0;
+    padding: 4px 0 4px 16px;
+}
+
+blockquote p {
+    margin: 0;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Layout */
+
+.wrapper {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #f3f1ed;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+/* Carta institucional: logo y referencia arriba, titular, texto, firma y pie discreto. Sin repetir lo que el logo ya dice. */
+
+.body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #f3f1ed;
+    margin: 0;
+    padding: 32px 12px 40px;
+    width: 100%;
+}
+
+.inner-body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 600px;
+    background-color: #ffffff;
+    border-top: 4px solid #162660;
+    margin: 0 auto;
+    padding: 0;
+    width: 600px;
+}
+
+.inner-body a {
+    word-break: break-word;
+}
+
+.brandbar {
+    background-color: #ffffff;
+    padding: 30px 44px 0;
+}
+
+.brandbar-ref {
+    color: #8a8f9f;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.logo {
+    border: 0;
+    display: block;
+    height: auto;
+    max-width: 76px;
+    width: 76px;
+}
+
+.hero-cell {
+    background-color: #ffffff;
+    padding: 30px 44px 0;
+    text-align: left;
+}
+
+.hero-title {
+    color: #162660;
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+}
+
+.content-cell {
+    background-color: #ffffff;
+    max-width: 100vw;
+    padding: 24px 44px 40px;
+}
+
+/* Subcopy */
+
+.subcopy {
+    border-top: 1px solid #e3e7f1;
+    margin-top: 25px;
+    padding-top: 25px;
+}
+
+.subcopy p {
+    font-size: 13px;
+}
+
+/* Atención por WhatsApp según el motivo */
+
+.cta {
+    background-color: #f7f5f1;
+    border-left: 3px solid #f5a773;
+    margin-top: 30px;
+    width: 100%;
+}
+
+.cta-cell {
+    padding: 18px 22px;
+}
+
+.cta-title {
+    color: #162660;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.cta-text {
+    color: #5b6489;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+
+.cta-link {
+    color: #162660;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Firma */
+
+.signature-name {
+    color: #162660;
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 26px 0 0;
+}
+
+/* Pie discreto */
+
+.footer-cell {
+    background-color: #ffffff;
+    border-top: 1px solid #ebe9e4;
+    padding: 20px 44px 28px;
+    text-align: left;
+}
+
+.footer-contact {
+    color: #6f7894;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0 0 6px;
+}
+
+.footer-link {
+    white-space: nowrap;
+    color: #162660;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.footer-sep {
+    color: #c3c6d2;
+}
+
+.footer-note {
+    color: #8a8f9f;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0 0 4px;
+    text-align: left;
+}
+
+/* Tables */
+
+.table table {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 30px auto;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #e3e7f1;
+    margin: 0;
+    padding-bottom: 8px;
+}
+
+.table td {
+    color: #3b4460;
+    font-size: 14px;
+    line-height: 18px;
+    margin: 0;
+    padding: 10px 0;
+}
+
+/* Buttons */
+
+.action {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 26px auto;
+    padding: 0;
+    text-align: center;
+    width: 100%;
+    float: unset;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 4px;
+    color: #fff;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.button-blue,
+.button-primary {
+    background-color: #162660;
+    border-bottom: 15px solid #162660;
+    border-left: 34px solid #162660;
+    border-right: 34px solid #162660;
+    border-top: 15px solid #162660;
+    color: #ffffff;
+}
+
+.button-whatsapp {
+    background-color: #128c7e;
+    border-bottom: 12px solid #128c7e;
+    border-left: 24px solid #128c7e;
+    border-right: 24px solid #128c7e;
+    border-top: 12px solid #128c7e;
+}
+
+.button-green,
+.button-success {
+    background-color: #16a34a;
+    border-bottom: 12px solid #16a34a;
+    border-left: 26px solid #16a34a;
+    border-right: 26px solid #16a34a;
+    border-top: 12px solid #16a34a;
+}
+
+.button-red,
+.button-error {
+    background-color: #dc2626;
+    border-bottom: 12px solid #dc2626;
+    border-left: 26px solid #dc2626;
+    border-right: 26px solid #dc2626;
+    border-top: 12px solid #dc2626;
+}
+
+/* Panels */
+
+.panel {
+    border-left: #162660 solid 3px;
+    margin: 22px 0;
+}
+
+.panel-content {
+    background-color: #f4f6fb;
+    color: #3b4460;
+    padding: 16px 20px;
+}
+
+.panel-content p {
+    color: #3b4460;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item p {
+    margin-bottom: 0;
+}
+
+.panel-item p:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Utilities */
+
+.break-all {
+    word-break: break-all;
+}
+
+/* ===== Moderno redondeado ===== */
+body, .wrapper, .body { background-color: #e9eef6; }
+.body { padding: 36px 12px 44px; }
+.inner-body { border-top: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 34px rgba(22, 38, 96, 0.12); }
+.brandbar { background-color: #ffffff; padding: 32px 40px 0; }
+.brandbar-ref { background-color: #eaf4f8; border-radius: 999px; color: #2d86a0; display: inline-block; font-size: 10px; letter-spacing: 1.4px; padding: 6px 12px; }
+.hero-cell { background-color: #ffffff; padding: 26px 40px 0; }
+.hero-bar { background-color: #6ab9cf; border-radius: 4px; height: 4px; line-height: 4px; font-size: 0; margin-bottom: 16px; width: 44px; }
+.hero-title { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif !important; font-size: 28px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; }
+.content-cell { padding: 22px 40px 40px; }
+.signature-name { font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif !important; font-weight: 800; }
+.button { border-radius: 999px; }
+.button-blue, .button-primary { border-top: 14px solid #162660; border-bottom: 14px solid #162660; border-left: 34px solid #162660; border-right: 34px solid #162660; }
+.cta { background-color: #eef5fb; border-left: 0; border-radius: 14px; }
+.panel { border-left: 0; border-radius: 12px; overflow: hidden; }
+.panel-content { background-color: #f4f7fb; }
+.footer-cell { background-color: #f6f8fc; border-top: 0; padding: 22px 40px 30px; }

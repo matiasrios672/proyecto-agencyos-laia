@@ -24,6 +24,9 @@ class MailSettings
             'mail.from.name' => ($stored['smtp.from_name'] ?? null) ?: config('mail.from.name'),
         ]);
 
+        // Estética de los correos: define qué hoja de estilos usa el tema de Markdown.
+        config(['mail.markdown.theme' => MailStyle::key()]);
+
         $host = $stored['smtp.host'] ?? null;
         if ($host === null || $host === '') {
             return;
