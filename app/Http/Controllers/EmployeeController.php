@@ -17,7 +17,7 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Alta / baja de empleados (permiso employees.manage). */
+/** Alta / baja de empleados: cada acción tiene su permiso (employees.view, .create, .edit, .deactivate, .security, .bank). */
 class EmployeeController extends Controller
 {
     public function index(Request $request): Response
@@ -40,7 +40,7 @@ class EmployeeController extends Controller
                 'invited_at' => $u->invited_at?->toIso8601String(),
                 'editable' => $this->canManage($actor, $u),
                 // Los datos bancarios solo viajan al navegador de quien puede editarlos.
-                'bank' => $this->canManage($actor, $u) ? $this->bankProps($u) : null,
+                'bank' => $this->canManage($actor, $u) && $actor->can('employees.bank') ? $this->bankProps($u) : null,
                 'bank_loaded' => BankAccount::hasData($u),
             ]);
 
@@ -49,6 +49,12 @@ class EmployeeController extends Controller
             'assignableRoles' => collect($this->assignableRoles($actor))
                 ->mapWithKeys(fn ($r) => [$r => config('laia.role_labels.'.$r)]),
             'invitationHours' => EmployeeInvitation::VALID_HOURS,
+            'can' => [
+                'create' => $actor->can('employees.create'),
+                'edit' => $actor->can('employees.edit'),
+                'deactivate' => $actor->can('employees.deactivate'),
+                'security' => $actor->can('employees.security'),
+            ],
         ]);
     }
 

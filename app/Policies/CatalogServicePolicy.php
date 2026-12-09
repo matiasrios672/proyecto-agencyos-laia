@@ -9,21 +9,21 @@ class CatalogServicePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->can('quotes.view');
+        return $user->can('catalog.view');
     }
 
     public function create(User $user): bool
     {
-        return $user->can('quotes.manage');
+        return $user->can('catalog.manage');
     }
 
     public function update(User $user, CatalogService $service): bool
     {
-        return $user->can('quotes.manage');
+        return $user->can('catalog.manage');
     }
 
     public function delete(User $user, CatalogService $service): bool
     {
-        return $user->can('quotes.manage');
+        return $user->can('catalog.manage');
     }
 }

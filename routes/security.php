@@ -32,10 +32,10 @@ Route::middleware('auth')->group(function () {
 
     // Dispositivo perdido: Dirección / sysadmin restablecen el 2FA de un empleado.
     Route::post('/equipo/{user}/2fa/restablecer', [EmployeeController::class, 'resetTwoFactor'])
-        ->middleware('can:employees.manage')->name('employees.two-factor-reset');
+        ->middleware('can:employees.security')->name('employees.two-factor-reset');
 
-    // Papelera de clientes (clients.manage; la policy lo vuelve a validar).
-    Route::middleware('can:clients.manage')->group(function () {
+    // Papelera de clientes (clients.restore; la policy lo vuelve a validar).
+    Route::middleware('can:clients.restore')->group(function () {
         Route::get('/clientes-eliminados', [ClientTrashController::class, 'index'])->name('clients.trashed');
         Route::post('/clientes-eliminados/{id}/restaurar', [ClientTrashController::class, 'restore'])->whereNumber('id')->name('clients.restore');
     });

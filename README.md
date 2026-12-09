@@ -155,6 +155,23 @@ Total de límites ~1.4 GB (consumo real en reposo: ~400-600 MB). Todos los servi
   `config:cache` y `route:cache` en el entrypoint (necesitan las variables reales). `.dockerignore` excluye `.env*`, tests, `.git`.
 - **Migraciones** con `migrate --force --isolated` (lock atómico en Redis): seguras aunque arranquen dos réplicas a la vez.
 
+### Avisos push (PWA)
+
+Las notificaciones push usan Web Push con claves VAPID. Generalas **una vez** con `php artisan agency:vapid` (en la terminal del
+contenedor `app`, o `docker run --rm laia-agencyos:prod php artisan agency:vapid`) y cargá `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`
+en Coolify (opcional: `VAPID_SUBJECT`, por defecto `APP_URL`). No hace falta rebuild: la clave pública se entrega al navegador en
+tiempo de ejecución. Sin claves, el push queda apagado y el resto funciona igual. Cada persona los activa en **Mi perfil → Avisos**
+(en iPhone/iPad solo con la app instalada en la pantalla de inicio). Si las claves cambian, hay que volver a activarlos.
+Toda notificación interna (campanita) sale también como push, según las preferencias de cada persona.
+
+### Permisos
+
+Cada acción tiene su propio permiso (ver `config/laia.php` → `permissions`; se editan en Administración → Permisos, por rol o por
+persona, con búsqueda y «activar todo» por grupo). Al desplegar, la migración `split_permissions_into_actions` convierte los
+permisos viejos (`clients.manage`, `finance.manage`, etc.) en sus acciones equivalentes sin que nadie gane o pierda accesos.
+Las plantillas de correo y el estado del sistema se pueden delegar (`admin.mail_templates`, `admin.system`); Permisos y
+Configuración siguen siendo solo del Superadministrador.
+
 ### Variables de procesos (Supervisor)
 
 `RUN_QUEUE`, `RUN_SCHEDULER`, `RUN_REVERB` (por defecto `true`) activan o no cada programa; `QUEUE_WORKERS` fija la cantidad de

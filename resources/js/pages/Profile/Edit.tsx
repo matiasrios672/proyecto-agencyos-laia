@@ -3,6 +3,7 @@ import { Briefcase, Building2, CalendarDays, Landmark, Loader2, Mail } from 'luc
 import type { FormEvent } from 'react';
 import { Avatar } from '@/components/avatar';
 import { BankDetailsForm, type BankData } from '@/components/profile/BankDetailsForm';
+import { PushCard } from '@/components/profile/PushCard';
 import { TwoFactorCard, type TwoFactorState } from '@/components/profile/TwoFactorCard';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -127,6 +128,7 @@ export default function Edit({ profile, twoFactor, recoveryCodes, bank }: Props)
                         </CardContent>
                     </Card>
 
+                    <PushCard />
                     <TwoFactorCard twoFactor={twoFactor} recoveryCodes={recoveryCodes} />
                 </div>
             </div>

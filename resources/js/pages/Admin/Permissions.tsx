@@ -4,6 +4,7 @@ import axios from 'axios';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { Search } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import AppLayout from '@/layouts/AppLayout';
@@ -32,6 +33,29 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
     const [userState, setUserState] = useState(users);
     const [selected, setSelected] = useState<number | null>(users[0]?.id ?? null);
     const [busy, setBusy] = useState<string | null>(null);
+    const [query, setQuery] = useState('');
+
+    // Filtro por texto: nombre del permiso, clave o grupo. Los grupos sin coincidencias se ocultan.
+    const needle = query.trim().toLowerCase();
+    const filtered = Object.entries(catalog)
+        .map(([group, perms]) => [group, Object.entries(perms).filter(([key, label]) => !needle || `${group} ${key} ${label}`.toLowerCase().includes(needle))] as const)
+        .filter(([, rows]) => rows.length > 0);
+
+    const toggleGroup = async (role: string, group: string, enabled: boolean) => {
+        const keys = Object.keys(catalog[group]);
+        const prev = roleState;
+        setRoleState({ ...roleState, [role]: enabled ? Array.from(new Set([...roleState[role], ...keys])) : roleState[role].filter((p) => !keys.includes(p)) });
+        setBusy(`${role}:group:${group}`);
+        try {
+            await axios.post('/admin/permisos/rol/grupo', { role, group, enabled });
+            router.reload({ only: ['users'] });
+        } catch {
+            setRoleState(prev);
+            toast.error('No se pudo guardar el grupo de permisos.');
+        } finally {
+            setBusy(null);
+        }
+    };
 
     const toggleRole = async (role: string, permission: string, enabled: boolean) => {
         const prev = roleState;
@@ -89,6 +113,19 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                 ))}
             </div>
 
+            <div className="relative mb-4 max-w-sm">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Buscar un permiso…"
+                    aria-label="Buscar un permiso"
+                    className="h-9 w-full rounded-md border bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+            </div>
+            {filtered.length === 0 && <p className="mb-4 text-sm text-muted-foreground">Ningún permiso coincide con «{query}».</p>}
+
             {tab === 'roles' && (
                 <Card>
                     <CardHeader>
@@ -108,9 +145,18 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                                 </tr>
                             </thead>
                             <tbody>
-                                {Object.entries(catalog).map(([group, perms]) => (
-                                    <GroupRows key={group} group={group} cols={Object.keys(roleState).length + 1}>
-                                        {Object.entries(perms).map(([key, label]) => (
+                                {filtered.map(([group, perms]) => (
+                                    <GroupRows
+                                        key={group}
+                                        group={group}
+                                        roles={Object.keys(roleState)}
+                                        total={Object.keys(catalog[group]).length}
+                                        countFor={(r) => Object.keys(catalog[group]).filter((k) => roleState[r].includes(k)).length}
+                                        busy={busy}
+                                        onToggle={(r, on) => toggleGroup(r, group, on)}
+                                        label={(r) => roleLabels[r]}
+                                    >
+                                        {perms.map(([key, label]) => (
                                             <tr key={key} className="border-b last:border-0">
                                                 <td className="px-5 py-2.5">
                                                     <div>{label}</div>
@@ -166,11 +212,11 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-5">
-                                {Object.entries(catalog).map(([group, perms]) => (
+                                {filtered.map(([group, perms]) => (
                                     <div key={group}>
                                         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</p>
                                         <div className="flex flex-col divide-y rounded-md border">
-                                            {Object.entries(perms).map(([key, label]) => {
+                                            {perms.map(([key, label]) => {
                                                 const inherited = user.inherited.includes(key);
                                                 return (
                                                     <div key={key} className="flex items-center justify-between gap-3 px-4 py-2.5">
@@ -199,13 +245,45 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
     );
 }
 
-function GroupRows({ group, cols, children }: { group: string; cols: number; children: React.ReactNode }) {
+function GroupRows({
+    group,
+    roles,
+    total,
+    countFor,
+    busy,
+    onToggle,
+    label,
+    children,
+}: {
+    group: string;
+    roles: string[];
+    total: number;
+    countFor: (role: string) => number;
+    busy: string | null;
+    onToggle: (role: string, on: boolean) => void;
+    label: (role: string) => string;
+    children: React.ReactNode;
+}) {
     return (
         <>
             <tr className="bg-muted/50">
-                <td colSpan={cols} className="px-5 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {group}
-                </td>
+                <td className="px-5 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</td>
+                {roles.map((r) => {
+                    const n = countFor(r);
+                    return (
+                        <td key={r} className="px-5 py-1.5 text-center">
+                            <button
+                                type="button"
+                                disabled={busy === `${r}:group:${group}`}
+                                onClick={() => onToggle(r, n < total)}
+                                aria-label={`${n < total ? 'Activar' : 'Quitar'} todo ${group} para ${label(r)}`}
+                                className="rounded px-2 py-0.5 text-xs font-medium text-primary hover:bg-accent disabled:opacity-50"
+                            >
+                                {n}/{total} · {n < total ? 'activar todo' : 'quitar todo'}
+                            </button>
+                        </td>
+                    );
+                })}
             </tr>
             {children}
         </>

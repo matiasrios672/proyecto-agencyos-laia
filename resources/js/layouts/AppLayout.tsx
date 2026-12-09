@@ -28,6 +28,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { Toaster, toast } from 'sonner';
 import { LaiaIso, LaiaLogo } from '@/components/brand/LaiaLogo';
+import { GlobalSearch } from '@/components/layout/GlobalSearch';
 import { ChatMenu, NotificationsMenu, PowerButton, ProfileMenu } from '@/components/layout/TopbarActions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -40,6 +41,8 @@ interface NavItem {
     permission?: string;
     /** Alcanza con tener cualquiera de estos permisos. */
     anyOf?: string[];
+    /** Solo para el superadministrador (por ejemplo Permisos y Configuración). */
+    sysadminOnly?: boolean;
 }
 
 interface NavGroup {
@@ -71,8 +74,8 @@ const groups: NavGroup[] = [
         items: [
             { label: 'Leads', href: '/leads', icon: Target, permission: 'leads.view' },
             { label: 'Presupuestos', href: '/presupuestos', icon: FileText, permission: 'quotes.view' },
-            { label: 'Catálogo', href: '/catalogo', icon: Package, permission: 'quotes.view' },
-            { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.manage' },
+            { label: 'Catálogo', href: '/catalogo', icon: Package, permission: 'catalog.view' },
+            { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.view' },
         ],
     },
     {
@@ -91,12 +94,11 @@ const groups: NavGroup[] = [
     {
         id: 'admin',
         label: 'Administración',
-        sysadminOnly: true,
         items: [
-            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal },
-            { label: 'Plantillas de correo', href: '/admin/correos', icon: Mail },
-            { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck },
-            { label: 'Sistema', href: '/admin/sistema', icon: Activity },
+            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
+            { label: 'Plantillas de correo', href: '/admin/correos', icon: Mail, permission: 'admin.mail_templates' },
+            { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, sysadminOnly: true },
+            { label: 'Sistema', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
         ],
     },
 ];
@@ -137,7 +139,7 @@ export default function AppLayout({ title, children }: { title: string; children
 
     const user = auth!.user;
     const can = (p?: string) => !p || user.is_sysadmin || auth!.permissions.includes(p);
-    const allowed = (i: NavItem) => (i.anyOf ? i.anyOf.some((p) => can(p)) : can(i.permission));
+    const allowed = (i: NavItem) => (i.sysadminOnly ? user.is_sysadmin : i.anyOf ? i.anyOf.some((p) => can(p)) : can(i.permission));
 
     const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
     const toggleGroup = (id: string) => setClosedGroups(closedGroups.includes(id) ? closedGroups.filter((g) => g !== id) : [...closedGroups, id]);
@@ -256,6 +258,7 @@ export default function AppLayout({ title, children }: { title: string; children
                     <h1 className="truncate font-display text-base font-bold tracking-tight">{title}</h1>
 
                     <div className="ml-auto flex items-center gap-1">
+                        <GlobalSearch />
                         <ChatMenu />
                         <NotificationsMenu />
                         <span className="mx-1.5 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />

@@ -14,7 +14,7 @@ class VaultItemController extends Controller
 {
     public function store(VaultItemRequest $request, Client $client): RedirectResponse
     {
-        Gate::authorize('manageVault', $client);
+        Gate::authorize('createVault', $client);
 
         $item = $client->vaultItems()->create($request->validated() + ['created_by' => $request->user()->id]);
 
@@ -25,7 +25,7 @@ class VaultItemController extends Controller
 
     public function update(VaultItemRequest $request, Client $client, VaultItem $item): RedirectResponse
     {
-        Gate::authorize('manageVault', $client);
+        Gate::authorize('editVault', $client);
         abort_unless($item->client_id === $client->id, 404);
 
         $data = $request->validated();
@@ -44,7 +44,7 @@ class VaultItemController extends Controller
 
     public function destroy(Request $request, Client $client, VaultItem $item): RedirectResponse
     {
-        Gate::authorize('manageVault', $client);
+        Gate::authorize('deleteVault', $client);
         abort_unless($item->client_id === $client->id, 404);
 
         $item->delete();

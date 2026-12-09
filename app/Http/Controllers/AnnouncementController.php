@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Comunicados / avisos varios a clientes. Ver: finance.view · crear y enviar: finance.manage. */
+/** Comunicados / avisos varios a clientes. Ver: finance.view · crear y enviar: finance.announcements. */
 class AnnouncementController extends Controller
 {
     private const AUDIENCES = ['todos' => 'Todos los clientes activos', 'estado' => 'Por estado de cuenta', 'clientes' => 'Clientes elegidos'];
@@ -42,7 +42,7 @@ class AnnouncementController extends Controller
             'statusOptions' => AccountStatus::options(),
             'clients' => Client::where('is_active', true)->orderBy('business_name')->get(['id', 'business_name', 'trade_name', 'email', 'account_status'])
                 ->map(fn (Client $c) => ['id' => $c->id, 'name' => $c->displayName(), 'email' => $c->email, 'status' => $c->account_status->value]),
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('finance.announcements')],
         ]);
     }
 
@@ -107,7 +107,7 @@ class AnnouncementController extends Controller
                 'email' => $r->email,
                 'status' => $r->status,
             ])->sortBy('client')->values(),
-            'can' => ['manage' => request()->user()->can('finance.manage')],
+            'can' => ['manage' => request()->user()->can('finance.announcements')],
         ]);
     }
 

@@ -57,6 +57,25 @@ class PermissionMatrixController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** Da o quita de una vez todos los permisos de un grupo (por ejemplo, todo Leads) a un rol. */
+    public function toggleRoleGroup(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'role' => ['required', Rule::in(['dueno', 'empleado'])],
+            'group' => ['required', Rule::in(array_keys(config('laia.permissions')))],
+            'enabled' => ['required', 'boolean'],
+        ]);
+
+        $permissions = array_keys(config('laia.permissions')[$data['group']]);
+        $role = Role::findByName($data['role']);
+        $data['enabled'] ? $role->givePermissionTo($permissions) : $role->revokePermissionTo($permissions);
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->audit($request, "role:{$data['role']}", ['group' => $data['group'], 'enabled' => $data['enabled'], 'permissions' => $permissions]);
+
+        return response()->json(['ok' => true, 'permissions' => $permissions]);
+    }
+
     public function toggleUser(Request $request, User $user): JsonResponse
     {
         abort_if($user->isSysadmin(), 422, 'El sysadmin siempre tiene acceso total.');

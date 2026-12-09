@@ -42,7 +42,8 @@ function boardUrl(Client $client, string $suffix = ''): string
 
 function revokeContent(string $permission): void
 {
-    Role::findByName('empleado')->revokePermissionTo($permission);
+    // «content.manage» era el permiso viejo: ahora son las tres acciones de tarjetas.
+    Role::findByName('empleado')->revokePermissionTo($permission === 'content.manage' ? ['tasks.create', 'tasks.edit', 'tasks.delete'] : $permission);
     app(PermissionRegistrar::class)->forgetCachedPermissions();
 }
 

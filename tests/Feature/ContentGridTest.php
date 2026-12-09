@@ -210,7 +210,7 @@ describe('permisos', function () {
         $role = Role::findByName('empleado');
         $grid = makeGrid($this->espiga);
 
-        $role->revokePermissionTo('content.manage');
+        $role->revokePermissionTo(['content.upload', 'content.status', 'content.share', 'content.delete']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $this->actingAs($this->camila->fresh())->get("/clientes/{$this->espiga->id}/contenido")->assertOk()
             ->assertInertia(fn ($p) => $p->where('can.manage', false)->where('grids.0.share_url', null)->where('grids.0.whatsapp_url', null));

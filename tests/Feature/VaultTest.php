@@ -95,7 +95,7 @@ describe('revelado y copia', function () {
 });
 
 describe('gestión de credenciales', function () {
-    it('el empleado (sin vault.manage) no puede crear ni editar', function () {
+    it('el empleado (sin vault.create/edit) no puede crear ni editar', function () {
         $this->actingAs($this->camila)->post("/clientes/{$this->client->id}/boveda", [
             'category' => 'hosting', 'label' => 'Hosting', 'secret' => 'x',
         ])->assertForbidden();

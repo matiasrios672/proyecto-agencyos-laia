@@ -58,7 +58,7 @@ class PayoutController extends Controller
                 ? User::whereIn('id', TeamPayout::select('user_id'))->orderBy('name')->get(['id', 'name'])
                 : [],
             'scope' => $seesAll ? 'all' : 'own',
-            'can' => ['settle' => $user->can('finance.manage')],
+            'can' => ['settle' => $user->can('finance.payouts')],
         ]);
     }
 

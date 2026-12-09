@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PushSubscription;
+use App\Support\Push;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/** Avisos push del usuario autenticado: activar/desactivar en un dispositivo y elegir qué tipos recibir. */
+class PushController extends Controller
+{
+    public function show(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'enabled' => Push::enabled(),
+            'public_key' => Push::enabled() ? config('push.public_key') : null,
+            'devices' => $user->pushSubscriptions()->count(),
+            'categories' => collect(config('push.categories'))->map(fn (string $label, string $key) => [
+                'key' => $key, 'label' => $label, 'on' => Push::prefsFor($user)[$key] ?? true,
+            ])->values(),
+        ])->header('Cache-Control', 'no-store, private');
+    }
+
+    public function subscribe(Request $request): JsonResponse
+    {
+        abort_unless(Push::enabled(), 503, 'Los avisos push no están configurados en este servidor.');
+
+        $data = $request->validate([
+            'endpoint' => ['required', 'url:https', 'max:2000'],
+            'keys.p256dh' => ['required', 'string', 'max:255'],
+            'keys.auth' => ['required', 'string', 'max:255'],
+        ]);
+
+        // El mismo dispositivo puede pasar de una cuenta a otra: el endpoint es único y se reasigna.
+        PushSubscription::updateOrCreate(
+            ['endpoint_hash' => hash('sha256', $data['endpoint'])],
+            [
+                'user_id' => $request->user()->id,
+                'endpoint' => $data['endpoint'],
+                'p256dh' => $data['keys']['p256dh'],
+                'auth' => $data['keys']['auth'],
+                'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
+            ],
+        );
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function unsubscribe(Request $request): JsonResponse
+    {
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:2000']]);
+
+        $request->user()->pushSubscriptions()->where('endpoint_hash', hash('sha256', $data['endpoint']))->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function preferences(Request $request): JsonResponse
+    {
+        $keys = array_keys(config('push.categories'));
+        $data = $request->validate(collect($keys)->mapWithKeys(fn ($k) => [$k => ['sometimes', 'boolean']])->all());
+
+        $user = $request->user();
+        $prefs = $user->notification_prefs ?? [];
+        $prefs['push'] = array_merge(Push::prefsFor($user), array_intersect_key($data, array_flip($keys)));
+        $user->forceFill(['notification_prefs' => $prefs])->save();
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function test(Request $request): JsonResponse
+    {
+        $sent = Push::send($request->user(), [
+            'title' => 'Avisos activados',
+            'body' => 'Si ves esto, las notificaciones llegan a este dispositivo.',
+            'url' => '/perfil',
+            'tag' => 'push-test',
+        ]);
+
+        return response()->json(['sent' => $sent]);
+    }
+}

@@ -203,6 +203,12 @@ export function NotificationsMenu() {
         };
     }, [load, status]);
 
+    // Número sobre el ícono de la app instalada (donde el navegador lo permita).
+    useEffect(() => {
+        const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+        if (typeof nav.setAppBadge === 'function') void (unread > 0 ? nav.setAppBadge(unread) : nav.clearAppBadge?.())?.catch(() => undefined);
+    }, [unread]);
+
     const markAll = async () => {
         setItems((l) => l.map((i) => ({ ...i, read: true })));
         setUnread(0);

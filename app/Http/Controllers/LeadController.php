@@ -19,7 +19,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Leads (posibles clientes). Ver: leads.view · cargar y contactar: leads.manage. */
+/** Leads (posibles clientes). Ver: leads.view · cada acción con su permiso (leads.create, .edit, .contact, .delete). */
 class LeadController extends Controller
 {
     public function index(Request $request): Response
@@ -49,6 +49,9 @@ class LeadController extends Controller
                 'notes' => $l->notes,
                 'last_contacted_at' => $l->last_contacted_at?->toIso8601String(),
                 'unsubscribed' => $l->unsubscribed_at !== null,
+                'follow_up_at' => $l->follow_up_at?->toDateString(),
+                'follow_up_note' => $l->follow_up_note,
+                'follow_up_overdue' => $l->follow_up_at !== null && $l->follow_up_at->lt(today()) && ! in_array($l->status->value, ['cliente', 'descartado'], true),
             ]);
 
         return Inertia::render('Leads/Index', [
@@ -62,7 +65,12 @@ class LeadController extends Controller
             'company' => Brand::shortName(),
             'meetingUrl' => Settings::get('leads.meeting_url'),
             'remainingToday' => SendLeadEmails::remainingToday(),
-            'can' => ['manage' => $request->user()->can('leads.manage')],
+            'can' => [
+                'create' => $request->user()->can('leads.create'),
+                'edit' => $request->user()->can('leads.edit'),
+                'contact' => $request->user()->can('leads.contact'),
+                'delete' => $request->user()->can('leads.delete'),
+            ],
         ]);
     }
 
@@ -85,6 +93,24 @@ class LeadController extends Controller
         $lead->update($request->validate(['status' => ['required', Rule::enum(LeadStatus::class)]]));
 
         return back();
+    }
+
+    /** Programa (o borra) el recordatorio de seguimiento: la persona que lo programa recibe el aviso ese día. */
+    public function followUp(Request $request, Lead $lead): RedirectResponse
+    {
+        $data = $request->validate([
+            'follow_up_at' => ['nullable', 'date', 'after_or_equal:today'],
+            'follow_up_note' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $lead->update([
+            'follow_up_at' => $data['follow_up_at'] ?? null,
+            'follow_up_note' => ($data['follow_up_at'] ?? null) ? ($data['follow_up_note'] ?? null) : null,
+            'follow_up_user_id' => ($data['follow_up_at'] ?? null) ? $request->user()->id : null,
+            'follow_up_notified_on' => null,
+        ]);
+
+        return back()->with('success', $lead->follow_up_at ? 'Seguimiento programado.' : 'Seguimiento quitado.');
     }
 
     public function destroy(Request $request, Lead $lead): RedirectResponse

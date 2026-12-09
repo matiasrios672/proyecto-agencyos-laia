@@ -16,7 +16,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Integración con LaiaTime. Ver: finance.view · actuar (sincronizar, marcar mora, reactivar): finance.manage.
+ * Integración con LaiaTime. Ver: finance.view · actuar (sincronizar, marcar mora, reactivar): laiatime.manage.
  * Agency OS no "suspende" nada en LaiaTime: informa el estado de pago de la suscripción (ACTIVE ↔ PAST_DUE).
  */
 class LaiaTimeController extends Controller
@@ -60,7 +60,7 @@ class LaiaTimeController extends Controller
             'instances' => $rows,
             'dangling' => $dangling,
             'policy' => ['auto_suspend' => DebtPolicy::autoSuspend(), 'grace_days' => DebtPolicy::graceDays()],
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('laiatime.manage')],
         ]);
     }
 
@@ -96,7 +96,7 @@ class LaiaTimeController extends Controller
             'client' => $client->hasLaiaTime() ? $this->clientSummary($client) : null,
             'error' => $error,
             'policy' => ['auto_suspend' => DebtPolicy::autoSuspend(), 'grace_days' => DebtPolicy::graceDays()],
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('laiatime.manage')],
         ]);
     }
 

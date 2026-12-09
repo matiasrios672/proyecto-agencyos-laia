@@ -36,9 +36,10 @@ interface Props {
     employees: Employee[];
     assignableRoles: Options;
     invitationHours: number;
+    can: { create: boolean; edit: boolean; deactivate: boolean; security: boolean };
 }
 
-export default function Index({ employees, assignableRoles, invitationHours }: Props) {
+export default function Index({ employees, assignableRoles, invitationHours, can }: Props) {
     const [dialog, setDialog] = useState<Employee | 'new' | null>(null);
     const [toggling, setToggling] = useState<Employee | null>(null);
     const [resetting2fa, setResetting2fa] = useState<Employee | null>(null);
@@ -52,9 +53,11 @@ export default function Index({ employees, assignableRoles, invitationHours }: P
                 <p className="text-sm text-muted-foreground">
                     Al dar de alta a alguien le llega un correo con un enlace personal (vence en {invitationHours} h) para configurar su contraseña.
                 </p>
-                <Button onClick={() => setDialog('new')}>
-                    <Plus /> Invitar empleado
-                </Button>
+                {can.create && (
+                    <Button onClick={() => setDialog('new')}>
+                        <Plus /> Invitar empleado
+                    </Button>
+                )}
             </div>
 
             <Card className="overflow-hidden">
@@ -68,7 +71,7 @@ export default function Index({ employees, assignableRoles, invitationHours }: P
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className={`font-medium ${e.state === 'inactive' ? 'text-muted-foreground line-through' : ''}`}>{e.name}</span>
                                         <Badge variant="primary">{e.role_label}</Badge>
-                                        {e.two_factor && (
+                                        {can.security && e.two_factor && (
                                             <Badge variant="success" title="Tiene verificación en dos pasos activa">
                                                 <ShieldCheck className="size-3" /> 2FA
                                             </Badge>
@@ -92,7 +95,7 @@ export default function Index({ employees, assignableRoles, invitationHours }: P
                                                 <Landmark />
                                             </Button>
                                         )}
-                                        {e.state === 'pending' && (
+                                        {can.create && e.state === 'pending' && (
                                             <Button variant="ghost" size="sm" onClick={() => router.post(`/equipo/${e.id}/invitacion`, {}, { preserveScroll: true })}>
                                                 <Send /> Reenviar
                                             </Button>
@@ -102,23 +105,27 @@ export default function Index({ employees, assignableRoles, invitationHours }: P
                                                 <ShieldOff />
                                             </Button>
                                         )}
-                                        {e.state !== 'inactive' && (
+                                        {can.security && e.state !== 'inactive' && (
                                             <Button variant="ghost" size="icon" className="size-8" aria-label={`Contraseña de ${e.name}`} title="Generar o definir una contraseña nueva" onClick={() => setPasswordFor(e)}>
                                                 <KeyRound />
                                             </Button>
                                         )}
-                                        <Button variant="ghost" size="icon" className="size-8" aria-label={`Editar a ${e.name}`} onClick={() => setDialog(e)}>
-                                            <Pencil />
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-8"
-                                            aria-label={e.state === 'inactive' ? `Reactivar a ${e.name}` : `Dar de baja a ${e.name}`}
-                                            onClick={() => setToggling(e)}
-                                        >
-                                            {e.state === 'inactive' ? <UserCheck /> : <UserX />}
-                                        </Button>
+                                        {can.edit && (
+                                            <Button variant="ghost" size="icon" className="size-8" aria-label={`Editar a ${e.name}`} onClick={() => setDialog(e)}>
+                                                <Pencil />
+                                            </Button>
+                                        )}
+                                        {can.deactivate && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="size-8"
+                                                aria-label={e.state === 'inactive' ? `Reactivar a ${e.name}` : `Dar de baja a ${e.name}`}
+                                                onClick={() => setToggling(e)}
+                                            >
+                                                {e.state === 'inactive' ? <UserCheck /> : <UserX />}
+                                            </Button>
+                                        )}
                                     </div>
                                 )}
                             </li>

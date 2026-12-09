@@ -37,6 +37,7 @@ interface QuoteData {
 interface Props {
     quote: QuoteData | null;
     preselectedClient: number | null;
+    prospectPrefill?: { name: string; email: string | null; phone: string | null } | null;
     clients: { id: number; name: string; email: string | null }[];
     catalog: { id: number; name: string; description: string | null; price: string; currency: string; frequency: string }[];
     currencies: Options;
@@ -46,17 +47,17 @@ interface Props {
 
 const blankItem = (): Item => ({ service_id: null, description: '', quantity: 1, unit_price: '', frequency: 'unico' });
 
-export default function Form({ quote, preselectedClient, clients, catalog, currencies, frequencies, defaultValidUntil }: Props) {
+export default function Form({ quote, preselectedClient, prospectPrefill, clients, catalog, currencies, frequencies, defaultValidUntil }: Props) {
     const editing = quote !== null;
     const initialClient = quote?.client_id ?? preselectedClient;
     // Al editar un presupuesto de prospecto se abre en "Prospecto"; en cualquier otro caso, en "Cliente existente".
-    const [mode, setMode] = useState<'client' | 'prospect'>(quote && !quote.client_id ? 'prospect' : 'client');
+    const [mode, setMode] = useState<'client' | 'prospect'>((quote && !quote.client_id) || (!quote && prospectPrefill) ? 'prospect' : 'client');
 
     const form = useForm({
         client_id: (initialClient ?? '') as number | '',
-        prospect_name: quote?.prospect_name ?? '',
-        prospect_email: quote?.prospect_email ?? '',
-        prospect_phone: quote?.prospect_phone ?? '',
+        prospect_name: quote?.prospect_name ?? prospectPrefill?.name ?? '',
+        prospect_email: quote?.prospect_email ?? prospectPrefill?.email ?? '',
+        prospect_phone: quote?.prospect_phone ?? prospectPrefill?.phone ?? '',
         prospect_tax_id: quote?.prospect_tax_id ?? '',
         currency: quote?.currency ?? 'ARS',
         discount_percent: String(quote?.discount_percent ?? 0),

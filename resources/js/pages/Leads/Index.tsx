@@ -1,5 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, Download, Loader2, Mail, MessageCircle, Pencil, Plus, Search, Target, Trash2, Upload } from 'lucide-react';
+import { CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, Target, Trash2, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -11,8 +11,9 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/select';
 import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
-import type { Options, Paginated } from '@/types';
+import type { Options, Paginated, SharedProps } from '@/types';
 import ComposeDialog from './ComposeDialog';
+import FollowUpDialog from './FollowUpDialog';
 import { personalize, type Lead, type Preset } from './types';
 
 interface Props {
@@ -26,7 +27,7 @@ interface Props {
     company: string;
     meetingUrl: string | null;
     remainingToday: number;
-    can: { manage: boolean };
+    can: { create: boolean; edit: boolean; contact: boolean; delete: boolean };
 }
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
@@ -39,6 +40,8 @@ export default function Index({ leads, filters, statuses, counts, industries, se
     const [mailing, setMailing] = useState<Lead[] | null>(null);
     const [chatting, setChatting] = useState<Lead | null>(null);
     const [deleting, setDeleting] = useState<Lead | null>(null);
+    const [following, setFollowing] = useState<Lead | null>(null);
+    const canQuote = usePage<SharedProps>().props.auth!.permissions.includes('quotes.create');
 
     const filter = (changes: Partial<Props['filters']>) => {
         setSelected([]);
@@ -54,7 +57,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
         <AppLayout title="Leads">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">Posibles clientes: cargalos, escribiles y seguí en qué están.</p>
-                {can.manage && (
+                {can.create && (
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={() => setImporting(true)}><Upload /> Importar CSV</Button>
                         <Button onClick={() => setEditing('new')}><Plus /> Nuevo lead</Button>
@@ -93,7 +96,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                 <Button type="submit" variant="secondary">Buscar</Button>
             </form>
 
-            {can.manage && mailable.length > 0 && (
+            {can.contact && mailable.length > 0 && (
                 <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-sm">
                     <label className="flex items-center gap-3">
                         <input
@@ -119,7 +122,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                     <ul className="divide-y">
                         {leads.data.map((lead) => (
                             <li key={lead.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-                                {can.manage && (
+                                {can.contact && (
                                     <input
                                         type="checkbox"
                                         className="size-4 accent-[var(--primary)]"
@@ -136,28 +139,37 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                                         {lead.unsubscribed && <Badge variant="danger">Pidió la baja</Badge>}
                                     </div>
                                     <p className="mt-0.5 break-all text-sm text-muted-foreground">{[lead.email, lead.phone].filter(Boolean).join(' · ')}</p>
+                                    {lead.follow_up_at && (
+                                        <p className={cn('mt-0.5 flex items-center gap-1 text-xs', lead.follow_up_overdue ? 'font-medium text-danger' : 'text-muted-foreground')}>
+                                            <CalendarClock className="size-3.5" /> Seguimiento {fmt(`${lead.follow_up_at}T12:00:00`)}{lead.follow_up_note ? ` · ${lead.follow_up_note}` : ''}
+                                        </p>
+                                    )}
                                     {lead.notes && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{lead.notes}</p>}
                                 </div>
                                 <p className="w-28 text-xs text-muted-foreground">{lead.last_contacted_at ? `Contactado ${fmt(lead.last_contacted_at)}` : 'Sin contactar'}</p>
-                                {can.manage ? (
-                                    <>
-                                        <div className="w-36">
-                                            <Select aria-label={`Estado de ${lead.name}`} value={lead.status} onChange={(e) => router.post(`/leads/${lead.id}/estado`, { status: e.target.value }, { preserveScroll: true, preserveState: true })}>
-                                                {Object.entries(statuses).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                                            </Select>
-                                        </div>
-                                        <div className="flex gap-1">
+                                {can.edit ? (
+                                    <div className="w-36">
+                                        <Select aria-label={`Estado de ${lead.name}`} value={lead.status} onChange={(e) => router.post(`/leads/${lead.id}/estado`, { status: e.target.value }, { preserveScroll: true, preserveState: true })}>
+                                            {Object.entries(statuses).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                                        </Select>
+                                    </div>
+                                ) : (
+                                    <Badge>{statuses[lead.status]}</Badge>
+                                )}
+                                <div className="flex gap-1">
+                                    {can.contact && (
+                                        <>
                                             <Button variant="outline" size="sm" disabled={!lead.whatsapp || lead.unsubscribed} title={lead.whatsapp ? 'Escribir por WhatsApp' : 'Sin un celular válido'} onClick={() => setChatting(lead)}>
                                                 <MessageCircle /> WhatsApp
                                             </Button>
                                             <Button variant="outline" size="sm" disabled={!lead.email || lead.unsubscribed} onClick={() => setMailing([lead])}><Mail /> Email</Button>
-                                            <Button variant="ghost" size="icon" aria-label={`Editar ${lead.name}`} onClick={() => setEditing(lead)}><Pencil /></Button>
-                                            <Button variant="ghost" size="icon" aria-label={`Eliminar ${lead.name}`} onClick={() => setDeleting(lead)}><Trash2 /></Button>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <Badge>{statuses[lead.status]}</Badge>
-                                )}
+                                        </>
+                                    )}
+                                    {can.edit && <Button variant="ghost" size="icon" aria-label={`Programar seguimiento de ${lead.name}`} title="Programar seguimiento" onClick={() => setFollowing(lead)}><CalendarClock /></Button>}
+                                    {canQuote && <Button variant="ghost" size="icon" aria-label={`Crear presupuesto para ${lead.name}`} title="Crear presupuesto" onClick={() => router.visit(`/presupuestos/create?lead=${lead.id}`)}><FileText /></Button>}
+                                    {can.edit && <Button variant="ghost" size="icon" aria-label={`Editar ${lead.name}`} onClick={() => setEditing(lead)}><Pencil /></Button>}
+                                    {can.delete && <Button variant="ghost" size="icon" aria-label={`Eliminar ${lead.name}`} onClick={() => setDeleting(lead)}><Trash2 /></Button>}
+                                </div>
                             </li>
                         ))}
                     </ul>
@@ -187,6 +199,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                     onSent={() => { setMailing(null); setSelected([]); }}
                 />
             )}
+            {following && <FollowUpDialog lead={following} onClose={() => setFollowing(null)} />}
             {chatting && <WhatsappDialog lead={chatting} presets={presets} company={company} onClose={() => setChatting(null)} />}
             <ConfirmDialog
                 open={deleting !== null}

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LeadStatus;
 use App\Support\Phone;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\URL;
@@ -14,7 +15,7 @@ class Lead extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by'];
+    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id'];
 
     protected $attributes = ['status' => 'nuevo'];
 
@@ -24,6 +25,8 @@ class Lead extends Model
             'status' => LeadStatus::class,
             'last_contacted_at' => 'datetime',
             'unsubscribed_at' => 'datetime',
+            'follow_up_at' => 'date',
+            'follow_up_notified_on' => 'date',
         ];
     }
 
@@ -46,6 +49,11 @@ class Lead extends Model
         $value = trim((string) preg_replace('/\s+/u', ' ', str_replace(['[', ']', '<', '>', '{', '}', '`', '|'], ' ', (string) $value)));
 
         return $value !== '' ? $value : null;
+    }
+
+    public function followUpUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'follow_up_user_id');
     }
 
     public function contacts(): HasMany

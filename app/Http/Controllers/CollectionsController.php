@@ -21,7 +21,7 @@ use Inertia\Response;
 
 /**
  * Panel guiado de cobranzas: qué avisos mandar, qué cobros esperan pago y qué liquidar al equipo.
- * Ver: finance.view · enviar, pausar y cambiar el modo: finance.manage (rutas).
+ * Ver: finance.view · enviar, pausar y cambiar el modo: finance.collections (rutas).
  */
 class CollectionsController extends Controller
 {
@@ -52,7 +52,7 @@ class CollectionsController extends Controller
 
         return Inertia::render('Collections/Index', [
             'auto' => SendPaymentReminders::auto(),
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('finance.collections')],
             'stats' => [
                 'upcoming' => ['count' => $upcoming->count(), 'totals' => $this->totals($upcoming, 'amount')],
                 'overdue' => ['count' => $overdue->count(), 'totals' => $this->totals($overdue, 'amount')],

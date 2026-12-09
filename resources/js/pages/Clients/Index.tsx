@@ -147,7 +147,7 @@ export default function Index({ clients, filters, stats, can }: Props) {
     const first = useRef(true);
     // La papelera es de quien puede gestionar clientes (el servidor lo vuelve a validar).
     const { auth } = usePage<SharedProps>().props;
-    const canRestore = !!auth && (auth.user.is_sysadmin || auth.permissions.includes('clients.manage'));
+    const canRestore = !!auth && (auth.user.is_sysadmin || auth.permissions.includes('clients.restore'));
 
     useEffect(() => { setView(readView()); }, []);
 

@@ -14,6 +14,7 @@ use App\Mail\QuoteMail;
 use App\Support\MailTemplates;
 use App\Models\CatalogService;
 use App\Models\Client;
+use App\Models\Lead;
 use App\Models\Quote;
 use App\Models\User;
 use App\Support\Brand;
@@ -87,7 +88,12 @@ class QuoteController extends Controller
     {
         Gate::authorize('create', Quote::class);
 
-        return Inertia::render('Quotes/Form', $this->formProps(null, $request->integer('client') ?: null));
+        $lead = $request->integer('lead') && $request->user()->can('leads.view') ? Lead::find($request->integer('lead')) : null;
+
+        return Inertia::render('Quotes/Form', $this->formProps(null, $request->integer('client') ?: null) + [
+            // Presupuesto desde un lead: el prospecto llega cargado con sus datos de contacto.
+            'prospectPrefill' => $lead ? ['name' => $lead->name, 'email' => $lead->email, 'phone' => $lead->phone] : null,
+        ]);
     }
 
     public function store(QuoteRequest $request, SaveQuote $save): RedirectResponse
@@ -155,6 +161,7 @@ class QuoteController extends Controller
             ],
             'can' => [
                 'update' => $user->can('update', $quote),
+                'send' => $user->can('send', $quote) && $quote->isEditable(),
                 'resolve' => $user->can('resolve', $quote) && $quote->isEditable(),
                 'convert' => $user->can('resolve', $quote) && $quote->isConvertible(),
                 'delete' => $user->can('delete', $quote),
@@ -197,7 +204,7 @@ class QuoteController extends Controller
     /** Marca como enviado. Por email se envía el PDF; por WhatsApp el navegador abre el enlace y acá solo se registra. */
     public function send(Request $request, Quote $quote): RedirectResponse
     {
-        Gate::authorize('resolve', $quote);
+        Gate::authorize('send', $quote);
         $data = $request->validate(['channel' => ['required', 'in:email,whatsapp']]);
 
         $this->ensureSendable($quote);

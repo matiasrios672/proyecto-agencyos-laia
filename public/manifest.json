@@ -10,6 +10,11 @@
   "background_color": "#ffffff",
   "theme_color": "#162660",
   "lang": "es",
+  "shortcuts": [
+    { "name": "Mis tareas", "url": "/mis-tareas", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mensajes", "url": "/mensajes", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Leads", "url": "/leads", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

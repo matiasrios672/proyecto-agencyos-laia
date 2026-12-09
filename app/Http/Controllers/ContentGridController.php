@@ -58,7 +58,7 @@ class ContentGridController extends Controller
                 ->orderBy('business_name')->get(['id', 'business_name', 'trade_name'])
                 ->map(fn (Client $c) => ['id' => $c->id, 'name' => $c->displayName()]),
             'currentMonth' => ['value' => $current->format('Y-m'), 'label' => ucfirst($current->copy()->locale('es')->translatedFormat('F Y'))],
-            'can' => ['manage' => $user->can('content.manage')],
+            'can' => ['manage' => $user->can('content.upload')],
         ]);
     }
 
@@ -92,7 +92,7 @@ class ContentGridController extends Controller
 
     public function updateStatus(Request $request, ContentGrid $grid): RedirectResponse
     {
-        Gate::authorize('manage', $grid);
+        Gate::authorize('updateStatus', $grid);
         $data = $request->validate(['status' => ['required', Rule::enum(ContentStatus::class)]]);
         $to = ContentStatus::from($data['status']);
         $from = $grid->status;
@@ -121,7 +121,7 @@ class ContentGridController extends Controller
 
     public function destroy(Request $request, ContentGrid $grid): RedirectResponse
     {
-        Gate::authorize('manage', $grid);
+        Gate::authorize('delete', $grid);
 
         $path = $grid->file_path;
         $grid->delete();
@@ -151,7 +151,7 @@ class ContentGridController extends Controller
     /** Registra que la grilla se compartió. Por WhatsApp, además, pasa a "enviado al cliente" si todavía no lo estaba. */
     public function share(Request $request, ContentGrid $grid): RedirectResponse
     {
-        Gate::authorize('manage', $grid);
+        Gate::authorize('share', $grid);
         $data = $request->validate(['channel' => ['required', 'in:whatsapp,link']]);
 
         $grid->shared_at = now();

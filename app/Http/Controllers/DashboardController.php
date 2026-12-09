@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AccountStatus;
 use App\Models\Client;
 use App\Models\User;
+use App\Support\TodayAgenda;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,11 +25,12 @@ class DashboardController extends Controller
             : collect();
 
         return Inertia::render('Dashboard', [
+            'today' => TodayAgenda::for($user),
             'stats' => $canClients ? [
                 'total' => (int) $counts->sum(),
                 'by_status' => collect(AccountStatus::cases())
                     ->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)]),
-                'team' => $user->can('employees.manage')
+                'team' => $user->can('employees.view')
                     ? User::role(['empleado', 'dueno'])->where('is_active', true)->count()
                     : null,
             ] : null,
@@ -42,7 +44,7 @@ class DashboardController extends Controller
                         'id' => $c->id, 'name' => $c->displayName(), 'account_status' => $c->account_status->value,
                     ])
                 : [],
-            'recent' => $user->can('employees.manage') || $user->isSysadmin()
+            'recent' => $user->can('employees.view') || $user->isSysadmin()
                 ? Activity::with('causer:id,name')->whereIn('log_name', ['clients', 'employees'])
                     ->latest()->limit(6)->get()
                     ->map(fn (Activity $a) => [

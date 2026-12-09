@@ -208,9 +208,9 @@ describe('seguridad del movimiento', function () {
         expect($card->fresh()->column_id)->toBe($this->col['pendientes']->id);
     });
 
-    it('sin content.manage no se puede mover', function () {
+    it('sin tasks.edit no se puede mover', function () {
         $card = mk('A', 'pendientes');
-        Role::findByName('empleado')->revokePermissionTo('content.manage');
+        Role::findByName('empleado')->revokePermissionTo('tasks.edit');
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->actingAs($this->camila->fresh())->postJson(moveUrl($this->client, $card), ['column_id' => $this->col['listo']->id, 'position' => 0])->assertForbidden();

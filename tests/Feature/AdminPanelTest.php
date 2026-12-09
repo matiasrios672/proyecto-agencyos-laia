@@ -23,7 +23,7 @@ it('prohíbe el panel a dueño y empleado', function (string $role) use ($adminR
 
     $this->actingAs($user)->put('/admin/configuracion', ['values' => ['smtp.host' => 'x']])->assertForbidden();
     $this->actingAs($user)->post('/admin/permisos/rol', [
-        'role' => 'empleado', 'permission' => 'vault.manage', 'enabled' => true,
+        'role' => 'empleado', 'permission' => 'vault.create', 'enabled' => true,
     ])->assertForbidden();
 })->with(['dueno', 'empleado']);
 
@@ -111,19 +111,19 @@ describe('matriz de permisos', function () {
         $admin = userWithRole('sysadmin');
         $empleado = userWithRole('empleado');
 
-        expect($empleado->can('vault.manage'))->toBeFalse();
+        expect($empleado->can('vault.create'))->toBeFalse();
 
         $this->actingAs($admin)->postJson('/admin/permisos/rol', [
-            'role' => 'empleado', 'permission' => 'vault.manage', 'enabled' => true,
+            'role' => 'empleado', 'permission' => 'vault.create', 'enabled' => true,
         ])->assertOk();
 
-        expect($empleado->fresh()->can('vault.manage'))->toBeTrue();
+        expect($empleado->fresh()->can('vault.create'))->toBeTrue();
 
         $this->actingAs($admin)->postJson('/admin/permisos/rol', [
-            'role' => 'empleado', 'permission' => 'vault.manage', 'enabled' => false,
+            'role' => 'empleado', 'permission' => 'vault.create', 'enabled' => false,
         ])->assertOk();
 
-        expect($empleado->fresh()->can('vault.manage'))->toBeFalse();
+        expect($empleado->fresh()->can('vault.create'))->toBeFalse();
     });
 
     it('otorga un permiso extra a un usuario puntual', function () {
@@ -153,7 +153,7 @@ describe('matriz de permisos', function () {
 
     it('registra cada cambio en el log de actividad', function () {
         $this->actingAs(userWithRole('sysadmin'))->postJson('/admin/permisos/rol', [
-            'role' => 'empleado', 'permission' => 'vault.manage', 'enabled' => true,
+            'role' => 'empleado', 'permission' => 'vault.create', 'enabled' => true,
         ]);
 
         $this->assertDatabaseHas('activity_log', ['log_name' => 'permissions', 'description' => 'Permiso modificado']);

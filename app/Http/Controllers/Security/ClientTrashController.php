@@ -14,7 +14,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Activitylog\Models\Activity;
 
-/** Clientes eliminados (soft delete): listado y restauración. Solo con `clients.manage` (o sysadmin). */
+/** Clientes eliminados (soft delete): listado y restauración. Solo con `clients.restore` (o sysadmin). */
 class ClientTrashController extends Controller
 {
     public function index(Request $request): Response

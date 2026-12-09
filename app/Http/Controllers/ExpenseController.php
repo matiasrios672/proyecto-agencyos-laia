@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Egresos y suscripciones de Laia (Adobe, Canva, VPS, APIs…). Ver: finance.view · modificar: finance.manage. */
+/** Egresos y suscripciones de Laia (Adobe, Canva, VPS, APIs…). Ver: finance.view · modificar: finance.expenses. */
 class ExpenseController extends Controller
 {
     public function index(Request $request): Response
@@ -45,7 +45,7 @@ class ExpenseController extends Controller
             'categories' => ExpenseCategory::options(),
             'frequencies' => ExpenseFrequency::options(),
             'currencies' => Currency::options(),
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('finance.expenses')],
         ]);
     }
 

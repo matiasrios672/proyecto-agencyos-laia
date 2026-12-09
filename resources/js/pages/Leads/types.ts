@@ -9,6 +9,9 @@ export interface Lead {
     notes: string | null;
     last_contacted_at: string | null;
     unsubscribed: boolean;
+    follow_up_at: string | null;
+    follow_up_note: string | null;
+    follow_up_overdue: boolean;
 }
 
 export interface Preset {

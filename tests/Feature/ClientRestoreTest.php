@@ -70,8 +70,8 @@ describe('papelera', function () {
         expect($client->fresh()->trashed())->toBeTrue();
     });
 
-    it('un permiso extra clients.manage habilita la papelera a un empleado', function () {
-        $this->camila->givePermissionTo('clients.manage');
+    it('un permiso extra clients.restore habilita la papelera a un empleado', function () {
+        $this->camila->givePermissionTo('clients.restore');
         Client::factory()->create()->delete();
 
         $this->actingAs($this->camila->fresh())->get('/clientes-eliminados')->assertOk();

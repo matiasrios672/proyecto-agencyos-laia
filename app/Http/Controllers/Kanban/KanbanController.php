@@ -53,10 +53,9 @@ class KanbanController extends Controller
     public function store(Request $request, Client $client, SaveCard $save): RedirectResponse
     {
         Gate::authorize('view', $client);
-        abort_unless($request->user()->can('content.manage'), 403);
 
         $board = $client->ensureBoard();
-        Gate::authorize('manage', $board);
+        Gate::authorize('createCard', $board);
 
         $save->create($board, $request->user(), $this->validated($request, withColumn: true));
 
@@ -65,7 +64,7 @@ class KanbanController extends Controller
 
     public function update(Request $request, Client $client, KanbanCard $card, SaveCard $save): RedirectResponse
     {
-        $this->authorizeCard($client, $card);
+        $this->authorizeCard($client, $card, 'editCard');
 
         $save->update($card, $request->user(), $this->validated($request));
 
@@ -75,7 +74,7 @@ class KanbanController extends Controller
     /** Devuelve el estado final de las columnas afectadas para que el tablero (optimista) se reconcilie con el servidor. */
     public function move(Request $request, Client $client, KanbanCard $card, MoveCard $move): JsonResponse
     {
-        $this->authorizeCard($client, $card);
+        $this->authorizeCard($client, $card, 'editCard');
 
         $data = $request->validate([
             'column_id' => ['required', 'integer'],
@@ -97,7 +96,7 @@ class KanbanController extends Controller
 
     public function destroy(Request $request, Client $client, KanbanCard $card, DeleteCard $delete): RedirectResponse
     {
-        $this->authorizeCard($client, $card);
+        $this->authorizeCard($client, $card, 'deleteCard');
 
         $delete->handle($card, $request->user());
 
@@ -108,13 +107,13 @@ class KanbanController extends Controller
      * La tarjeta de la URL debe pertenecer al tablero del cliente de la URL (si no, 404: no se pueden tocar
      * tarjetas de otro cliente cambiando ids) y el usuario debe poder gestionar ese tablero.
      */
-    private function authorizeCard(Client $client, KanbanCard $card): void
+    private function authorizeCard(Client $client, KanbanCard $card, string $ability): void
     {
         $card->loadMissing('board.client');
         abort_unless($card->board->client_id === $client->id, 404);
 
         Gate::authorize('view', $client);
-        Gate::authorize('manage', $card->board);
+        Gate::authorize($ability, $card->board);
     }
 
     /** @return array<string, mixed> */

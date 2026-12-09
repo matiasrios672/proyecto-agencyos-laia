@@ -13,54 +13,117 @@ return [
         'empleado' => 'Empleado',
     ],
 
-    // Permisos granulares, agrupados para la matriz visual.
+    // Permisos granulares, agrupados para la matriz visual. Cada acción se puede dar o quitar por separado.
     'permissions' => [
         'Clientes' => [
-            'clients.view' => 'Ver clientes asignados',
-            'clients.view_all' => 'Ver todos los clientes',
-            'clients.manage' => 'Crear / editar / asignar clientes',
+            'clients.view' => 'Ver los clientes que tiene asignados',
+            'clients.view_all' => 'Ver todos los clientes (aunque no esté asignado)',
+            'clients.create' => 'Dar de alta clientes',
+            'clients.edit' => 'Editar datos del cliente y su estado de cuenta',
+            'clients.assign' => 'Asignar y quitar empleados de un cliente',
+            'clients.delete' => 'Eliminar clientes (van a la papelera)',
+            'clients.restore' => 'Ver la papelera y restaurar clientes',
         ],
-        'Bóveda' => [
-            'vault.view' => 'Leer y copiar credenciales',
-            'vault.manage' => 'Crear / editar credenciales',
+        'Bóveda de credenciales' => [
+            'vault.view' => 'Ver y copiar credenciales',
+            'vault.create' => 'Agregar credenciales',
+            'vault.edit' => 'Editar credenciales',
+            'vault.delete' => 'Eliminar credenciales',
         ],
-        'Contenido' => [
-            'content.view' => 'Ver grillas y tableros',
-            'content.manage' => 'Gestionar grillas y tableros',
+        'Grillas de contenido' => [
+            'content.view' => 'Ver grillas, tableros y «Mis tareas»',
+            'content.upload' => 'Subir grillas (PDF)',
+            'content.status' => 'Cambiar el estado de una grilla',
+            'content.share' => 'Compartir grillas con un enlace',
+            'content.delete' => 'Eliminar grillas',
+        ],
+        'Tareas (tableros)' => [
+            'tasks.create' => 'Crear tarjetas',
+            'tasks.edit' => 'Editar, asignar y mover tarjetas',
+            'tasks.delete' => 'Eliminar tarjetas',
         ],
         'Presupuestos' => [
             'quotes.view' => 'Ver presupuestos',
-            'quotes.manage' => 'Crear / aprobar presupuestos',
+            'quotes.create' => 'Crear presupuestos',
+            'quotes.edit' => 'Editar presupuestos en borrador o enviados',
+            'quotes.send' => 'Enviar presupuestos por email o WhatsApp',
+            'quotes.resolve' => 'Aprobar, rechazar y convertir en cliente',
+            'quotes.delete' => 'Eliminar borradores',
+        ],
+        'Catálogo de servicios' => [
+            'catalog.view' => 'Ver el catálogo y sus precios',
+            'catalog.manage' => 'Crear, editar y quitar servicios del catálogo',
         ],
         'Finanzas' => [
-            'finance.view' => 'Ver finanzas completas',
-            'finance.manage' => 'Gestionar cobros, egresos y liquidaciones',
-            'payouts.view_own' => 'Ver mis liquidaciones',
+            'finance.view' => 'Ver finanzas: resumen, cobros, cobranzas, egresos y comunicados',
+            'finance.invoices' => 'Emitir, cobrar y anular cobros',
+            'finance.collections' => 'Enviar avisos de cobro y pausar recordatorios',
+            'finance.expenses' => 'Cargar, editar y borrar egresos',
+            'finance.payouts' => 'Liquidar al equipo',
+            'finance.announcements' => 'Crear y enviar comunicados a clientes',
+            'finance.services' => 'Alta, edición y baja de servicios contratados (montos y reparto)',
+            'payouts.view_own' => 'Ver mis propias liquidaciones',
+        ],
+        'Integraciones' => [
+            'laiatime.manage' => 'LaiaTime: sincronizar, suspender y reactivar',
         ],
         'Equipo' => [
-            'employees.manage' => 'Alta / baja de empleados',
+            'employees.view' => 'Ver el equipo y la actividad reciente',
+            'employees.create' => 'Dar de alta e invitar empleados',
+            'employees.edit' => 'Editar datos y puesto de un empleado',
+            'employees.deactivate' => 'Dar de baja y reactivar empleados',
+            'employees.security' => 'Cambiar contraseñas y restablecer la verificación en dos pasos',
+            'employees.bank' => 'Ver y editar datos bancarios de empleados',
         ],
         'Leads' => [
             'leads.view' => 'Ver leads',
-            'leads.manage' => 'Cargar y contactar leads',
+            'leads.create' => 'Cargar e importar leads',
+            'leads.edit' => 'Editar leads, cambiar su estado y programar seguimientos',
+            'leads.contact' => 'Enviar correos y WhatsApp a leads',
+            'leads.delete' => 'Eliminar leads',
         ],
         'Mensajería' => [
             'messages.use' => 'Usar mensajería y notificaciones',
+        ],
+        'Administración' => [
+            'admin.mail_templates' => 'Editar las plantillas de correo',
+            'admin.system' => 'Ver el estado del sistema y reintentar tareas fallidas',
         ],
     ],
 
     // Permisos por defecto de cada rol (sysadmin pasa por Gate::before).
     'role_defaults' => [
         'dueno' => [
-            'clients.view', 'clients.view_all', 'clients.manage', 'vault.view', 'vault.manage',
-            'content.view', 'content.manage', 'quotes.view', 'quotes.manage',
-            'finance.view', 'finance.manage', 'payouts.view_own', 'employees.manage', 'messages.use',
-            'leads.view', 'leads.manage',
+            'clients.view', 'clients.view_all', 'clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore',
+            'vault.view', 'vault.create', 'vault.edit', 'vault.delete',
+            'content.view', 'content.upload', 'content.status', 'content.share', 'content.delete',
+            'tasks.create', 'tasks.edit', 'tasks.delete',
+            'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete',
+            'catalog.view', 'catalog.manage',
+            'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services',
+            'payouts.view_own', 'laiatime.manage',
+            'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank',
+            'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete',
+            'messages.use',
         ],
         'empleado' => [
-            'clients.view', 'vault.view', 'content.view', 'content.manage', 'payouts.view_own', 'messages.use',
+            'clients.view', 'vault.view', 'content.view', 'content.upload', 'content.status', 'content.share', 'content.delete',
+            'tasks.create', 'tasks.edit', 'tasks.delete', 'payouts.view_own', 'messages.use',
         ],
     ],
+
+    // Permisos que existían antes de la división en acciones: a quien los tenía se le dan todos los nuevos.
+    'legacy_permissions' => [
+        'clients.manage' => ['clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore'],
+        'vault.manage' => ['vault.create', 'vault.edit', 'vault.delete'],
+        'content.manage' => ['content.upload', 'content.status', 'content.share', 'content.delete', 'tasks.create', 'tasks.edit', 'tasks.delete'],
+        'quotes.manage' => ['quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete', 'catalog.manage'],
+        'finance.manage' => ['finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services', 'laiatime.manage'],
+        'employees.manage' => ['employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank'],
+        'leads.manage' => ['leads.create', 'leads.edit', 'leads.contact', 'leads.delete'],
+    ],
+    // Quien podía ver presupuestos ahora también ve el catálogo.
+    'legacy_extra' => ['quotes.view' => ['catalog.view']],
 
     'settings' => [
         'Correo (SMTP)' => [

@@ -36,7 +36,7 @@ interface Props {
         converted_client: { id: number; name: string } | null;
     };
     share: { whatsapp_url: string | null };
-    can: { update: boolean; resolve: boolean; convert: boolean; delete: boolean };
+    can: { update: boolean; send: boolean; resolve: boolean; convert: boolean; delete: boolean };
     expired: boolean;
     convert: { assignable: PersonRef[]; splitRules: Options };
 }
@@ -82,7 +82,7 @@ export default function Show({ quote, share, can, expired, convert }: Props) {
                     <a href={`/presupuestos/${quote.id}/pdf`} target="_blank" rel="noreferrer noopener">
                         <Button variant="outline" size="sm"><Download /> PDF</Button>
                     </a>
-                    {can.resolve && (
+                    {can.send && (
                         <>
                             <Button variant="outline" size="sm" onClick={() => setDialog('email')}><Mail /> Email</Button>
                             {share.whatsapp_url && (

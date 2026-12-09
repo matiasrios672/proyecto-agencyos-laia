@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, History, PartyPopper, UserCircle2, UsersRound, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, History, ListTodo, PartyPopper, UserCircle2, UsersRound, type LucideIcon } from 'lucide-react';
 import { AccountStatusBadge } from '@/components/status-badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout';
@@ -7,7 +7,17 @@ import { timeAgo } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
+interface TodaySection {
+    key: string;
+    title: string;
+    count: number;
+    href: string;
+    tone: 'danger' | 'warning' | 'primary';
+    items: { label: string; sub: string | null; href: string }[];
+}
+
 interface Props {
+    today: TodaySection[];
     stats: { total: number; by_status: { al_dia: number; por_vencer: number; deuda: number }; team: number | null } | null;
     attention: { id: number; name: string; account_status: string }[];
     recent: { id: number; description: string; causer: string | null; at: string }[];
@@ -27,7 +37,7 @@ function Stat({ label, value, icon: Icon, tone }: { label: string; value: number
     );
 }
 
-export default function Dashboard({ stats, attention, recent }: Props) {
+export default function Dashboard({ today: agenda, stats, attention, recent }: Props) {
     const user = usePage<SharedProps>().props.auth!.user;
     const hour = new Date().getHours();
     const greeting = hour < 6 ? 'Buenas noches' : hour < 13 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches';
@@ -50,6 +60,40 @@ export default function Dashboard({ stats, attention, recent }: Props) {
                 <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="pointer-events-none absolute -right-2 top-14 size-20 rounded-full border border-white/10" aria-hidden="true" />
             </div>
+
+            <Card className="mb-7">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><ListTodo className="size-4 text-primary" /> Qué te toca hoy</CardTitle>
+                    <CardDescription>Lo que necesita tu atención, según lo que podés ver.</CardDescription>
+                </CardHeader>
+                <CardContent className={cn(agenda.length > 0 ? 'grid gap-4 md:grid-cols-2' : '')}>
+                    {agenda.length === 0 ? (
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground"><PartyPopper className="size-4 text-success" /> No tenés nada pendiente por ahora.</p>
+                    ) : (
+                        agenda.map((s) => (
+                            <section key={s.key} className="rounded-xl border p-4">
+                                <Link href={s.href} className="flex items-center justify-between gap-3">
+                                    <h3 className="text-sm font-semibold">{s.title}</h3>
+                                    <span className={cn('grid min-w-7 place-items-center rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', s.tone === 'danger' ? 'bg-danger/15 text-danger' : s.tone === 'warning' ? 'bg-warning/15 text-warning' : 'bg-accent text-accent-foreground')}>{s.count}</span>
+                                </Link>
+                                {s.items.length > 0 && (
+                                    <ul className="mt-2 divide-y text-sm">
+                                        {s.items.map((i, n) => (
+                                            <li key={n}>
+                                                <Link href={i.href} className="flex flex-col py-2 transition-colors hover:text-primary">
+                                                    <span className="truncate font-medium">{i.label}</span>
+                                                    {i.sub && <span className="truncate text-xs text-muted-foreground">{i.sub}</span>}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                        {s.count > s.items.length && <li className="pt-2 text-xs text-muted-foreground">y {s.count - s.items.length} más…</li>}
+                                    </ul>
+                                )}
+                            </section>
+                        ))
+                    )}
+                </CardContent>
+            </Card>
 
             {stats && (
                 <div className={cn('mb-7 grid grid-cols-2 gap-3 sm:gap-4', stats.team !== null ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>

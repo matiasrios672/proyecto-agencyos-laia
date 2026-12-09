@@ -21,7 +21,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Cobros a clientes. Ver: finance.view · registrar pagos, anular y crear: finance.manage (rutas). */
+/** Cobros a clientes. Ver: finance.view · registrar pagos, anular y crear: finance.invoices (rutas). */
 class InvoiceController extends Controller
 {
     public function index(Request $request): Response
@@ -76,7 +76,7 @@ class InvoiceController extends Controller
                 'overdue' => Invoice::overdue()->count(),
                 'paid_month' => Invoice::where('status', 'pagada')->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])->count(),
             ],
-            'can' => ['manage' => $request->user()->can('finance.manage')],
+            'can' => ['manage' => $request->user()->can('finance.invoices')],
         ]);
     }
 
