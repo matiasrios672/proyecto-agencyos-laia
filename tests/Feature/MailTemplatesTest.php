@@ -199,3 +199,12 @@ describe('portada, destacado y respuestas', function () {
         expect($mail->envelope()->replyTo[0]->address)->toBe('hola@laia.test');
     });
 });
+
+it('si el SMTP falla, la prueba muestra el motivo en vez de romper', function () {
+    $admin = userWithRole('dueno');
+    $admin->givePermissionTo('admin.mail_templates');
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Authentication failed: API key is invalid'));
+
+    $this->actingAs($admin)->post('/admin/correos/'.array_key_first(config('mail_templates.templates')).'/prueba', [])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'API key is invalid'));
+});

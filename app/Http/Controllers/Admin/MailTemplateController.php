@@ -221,7 +221,14 @@ class MailTemplateController extends Controller
             'body' => ['nullable', 'string', 'max:20000'],
         ]);
 
-        Mail::to($request->user()->email)->send(new TemplatePreviewMail($key, $data['subject'] ?? null, $data['body'] ?? null));
+        try {
+            Mail::to($request->user()->email)->send(new TemplatePreviewMail($key, $data['subject'] ?? null, $data['body'] ?? null));
+        } catch (\Throwable $e) {
+            report($e);
+
+            // El motivo real del proveedor (clave inválida, dominio sin verificar, puerto…) ayuda a corregirlo sin entrar al servidor.
+            return back()->with('error', 'No se pudo enviar: '.Str::limit(trim(preg_replace('/\s+/', ' ', $e->getMessage())), 300));
+        }
 
         return back()->with('success', "Correo de prueba enviado a {$request->user()->email}.");
     }
