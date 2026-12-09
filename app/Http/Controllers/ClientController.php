@@ -12,7 +12,9 @@ use App\Enums\VaultCategory;
 use App\Http\Requests\ClientRequest;
 use App\Models\CatalogService;
 use App\Models\Client;
+use App\Models\ClientLink;
 use App\Models\ClientService;
+use App\Models\ContentGrid;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Support\Money;
@@ -136,6 +138,8 @@ class ClientController extends Controller
         $canReveal = $user->can('revealVault', $client);
         $canFinance = $user->can('viewFinance', $client);
 
+        $canAssets = Gate::forUser($user)->allows('viewForClient', [ContentGrid::class, $client]);
+
         return Inertia::render('Clients/Show', [
             'client' => [
                 'id' => $client->id,
@@ -171,6 +175,12 @@ class ClientController extends Controller
                     'has_notes' => $i->getRawOriginal('notes') !== null,
                 ]) : [],
             'vaultCategories' => VaultCategory::options(),
+            'assets' => $canAssets ? [
+                'links' => $client->links->map(fn (ClientLink $l) => ['id' => $l->id, 'category' => $l->category, 'label' => $l->label, 'url' => $l->url, 'note' => $l->note])->values(),
+                'brand' => ['colors' => $client->brand['colors'] ?? [], 'tone' => $client->brand['tone'] ?? '', 'hashtags' => $client->brand['hashtags'] ?? ''],
+                'categories' => ClientLink::CATEGORIES,
+                'canEdit' => Gate::forUser($user)->allows('manageForClient', [ContentGrid::class, $client]),
+            ] : null,
             'statusOptions' => AccountStatus::options(),
             'services' => $client->services()->with('assignee:id,name')->orderBy('status')->orderBy('name')->get()
                 ->map(fn (ClientService $s) => [

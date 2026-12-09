@@ -29,6 +29,7 @@ class Client extends Model
             'account_status' => AccountStatus::class,
             'tax_condition' => TaxCondition::class,
             'is_active' => 'boolean',
+            'brand' => 'array',
             'reminders_paused' => 'boolean',
             'laiatime_synced_at' => 'datetime',
             'laiatime_suspended_at' => 'datetime',
@@ -45,6 +46,11 @@ class Client extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function links(): HasMany
+    {
+        return $this->hasMany(ClientLink::class)->orderBy('category')->orderBy('label');
     }
 
     public function vaultItems(): HasMany

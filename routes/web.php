@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BankDetailsController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\ClientAssetsController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientServiceController;
 use App\Http\Controllers\ClientTeamController;
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('clientes', ClientController::class)->parameters(['clientes' => 'client'])
         ->names('clients');
     Route::put('/clientes/{client}/equipo', [ClientTeamController::class, 'update'])->name('clients.team');
+    Route::post('/clientes/{client}/enlaces', [ClientAssetsController::class, 'storeLink'])->name('clients.links.store');
+    Route::put('/clientes/{client}/enlaces/{link}', [ClientAssetsController::class, 'updateLink'])->name('clients.links.update');
+    Route::delete('/clientes/{client}/enlaces/{link}', [ClientAssetsController::class, 'destroyLink'])->name('clients.links.destroy');
+    Route::put('/clientes/{client}/marca', [ClientAssetsController::class, 'updateBrand'])->name('clients.brand');
 
     // Finanzas: ver = finance.view · cada acción tiene su propio permiso (cobros, cobranzas, egresos, liquidar, comunicados). Las liquidaciones también las ve cada empleado (las suyas).
     Route::middleware('can:finance.view')->group(function () {

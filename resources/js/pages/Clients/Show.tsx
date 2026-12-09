@@ -1,8 +1,9 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, Building2, FileStack, IdCard, KanbanSquare, KeyRound, Layers, Mail, MessageCircle, MessageSquare, Pencil, Phone, Receipt, Trash2, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Building2, FileStack, Palette, IdCard, KanbanSquare, KeyRound, Layers, Mail, MessageCircle, MessageSquare, Pencil, Phone, Receipt, Trash2, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { BrandPanel, type Assets } from '@/components/clients/BrandPanel';
 import { LaiaTimePanel } from '@/components/clients/LaiaTimePanel';
 import { ThreadPanel } from '@/components/messages/ThreadPanel';
 import { ServicesPanel, type ServiceOptions, type ServiceRow } from '@/components/clients/ServicesPanel';
@@ -28,6 +29,7 @@ interface Props {
     team: PersonRef[];
     vault: VaultRow[];
     vaultCategories: Options;
+    assets: Assets | null;
     assignable: PersonRef[];
     services: ServiceRow[];
     summary: Summary | null;
@@ -36,7 +38,7 @@ interface Props {
     can: { update: boolean; delete: boolean; assign: boolean; revealVault: boolean; manageVault: boolean; viewFinance: boolean; manageServices: boolean };
 }
 
-type Tab = 'datos' | 'servicios' | 'cobros' | 'boveda' | 'conversacion' | 'equipo';
+type Tab = 'datos' | 'marca' | 'servicios' | 'cobros' | 'boveda' | 'conversacion' | 'equipo';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -71,7 +73,7 @@ function Metric({ label, value, icon: Icon, tone, alert }: { label: string; valu
     );
 }
 
-export default function Show({ client, team, vault, vaultCategories, assignable, services, summary, serviceOptions, invoices, can }: Props) {
+export default function Show({ client, team, vault, vaultCategories, assignable, services, summary, serviceOptions, invoices, assets, can }: Props) {
     const [tab, setTab] = useState<Tab>('datos');
     const [confirmDelete, setConfirmDelete] = useState(false);
     const auth = usePage<SharedProps>().props.auth!;
@@ -79,6 +81,7 @@ export default function Show({ client, team, vault, vaultCategories, assignable,
 
     const tabs: { id: Tab; label: string; icon: LucideIcon; count?: number; show: boolean }[] = [
         { id: 'datos', label: 'Datos', icon: IdCard, show: true },
+        { id: 'marca', label: 'Marca y archivos', icon: Palette, count: assets?.links.length, show: assets !== null },
         { id: 'servicios', label: 'Servicios', icon: Layers, count: services.length, show: true },
         { id: 'cobros', label: 'Cobros', icon: Receipt, count: invoices.length, show: can.viewFinance },
         { id: 'boveda', label: 'Bóveda', icon: KeyRound, count: can.revealVault ? vault.length : undefined, show: can.revealVault },
@@ -238,6 +241,8 @@ export default function Show({ client, team, vault, vaultCategories, assignable,
             {tab === 'boveda' && can.revealVault && (
                 <VaultPanel clientId={client.id} items={vault} categories={vaultCategories} canManage={can.manageVault} />
             )}
+
+            {tab === 'marca' && assets && <BrandPanel clientId={client.id} assets={assets} />}
 
             {tab === 'equipo' && <TeamPanel clientId={client.id} team={team} assignable={assignable} canAssign={can.assign} />}
 
