@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\KanbanPriority;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KanbanCard extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'board_id', 'column_id', 'title', 'description', 'assigned_user_id', 'due_date', 'priority',
         'position', 'created_by', 'completed_at',

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClientLink extends Model
 {
+    use Audited;
+
     public const CATEGORIES = [
         'carpeta' => 'Carpeta o archivo de Drive',
         'logo' => 'Logo',

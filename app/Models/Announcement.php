@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Announcement extends Model
 {
+    use Audited;
+
     protected $fillable = ['subject', 'body', 'audience', 'audience_value', 'template_key', 'status', 'sent_at', 'created_by'];
 
     protected function casts(): array

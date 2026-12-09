@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Currency;
 use App\Enums\InvoiceStatus;
 use App\Enums\PaymentMethod;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'number', 'client_id', 'client_service_id', 'description', 'amount', 'currency', 'period', 'issue_date',
         'due_date', 'status', 'paid_at', 'payment_method', 'payment_reference', 'void_reason', 'created_by',

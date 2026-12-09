@@ -29,6 +29,9 @@ class LoginController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+            activity('security')->event('locked_out')
+                ->withProperties(['email' => mb_substr($credentials['email'], 0, 160), 'ip' => $request->ip()])
+                ->log('Ingreso bloqueado por demasiados intentos');
             throw ValidationException::withMessages([
                 'email' => "Demasiados intentos. Probá de nuevo en {$seconds} segundos.",
             ]);
@@ -38,6 +41,9 @@ class LoginController extends Controller
 
         if (! Auth::validate($creds)) {
             RateLimiter::hit($throttleKey, 60);
+            activity('security')->event('login_failed')
+                ->withProperties(['email' => mb_substr($credentials['email'], 0, 160), 'ip' => $request->ip(), 'agent' => mb_substr((string) $request->userAgent(), 0, 200)])
+                ->log('Intento de ingreso fallido');
             throw ValidationException::withMessages(['email' => 'Las credenciales no son correctas.']);
         }
 

@@ -24,6 +24,7 @@ import {
     UsersRound,
     X,
     type LucideIcon,
+    ScrollText,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Toaster, toast } from 'sonner';
@@ -98,6 +99,7 @@ const groups: NavGroup[] = [
             { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
             { label: 'Plantillas de correo', href: '/admin/correos', icon: Mail, permission: 'admin.mail_templates' },
             { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, sysadminOnly: true },
+            { label: 'Auditoría', href: '/admin/auditoria', icon: ScrollText, permission: 'admin.audit' },
             { label: 'Sistema', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
         ],
     },

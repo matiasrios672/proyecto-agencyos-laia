@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\MailTemplateController;
 use App\Http\Controllers\Admin\PermissionMatrixController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -204,6 +205,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/correos/{key}/restaurar', [MailTemplateController::class, 'reset'])->name('mail.reset');
         Route::post('/correos/{key}/vista-previa', [MailTemplateController::class, 'preview'])->name('mail.preview');
         Route::post('/correos/{key}/prueba', [MailTemplateController::class, 'test'])->name('mail.test');
+    });
+    Route::middleware('can:admin.audit')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/auditoria', [AuditController::class, 'index'])->name('audit');
+        Route::get('/auditoria/exportar', [AuditController::class, 'export'])->middleware('throttle:10,1')->name('audit.export');
     });
     Route::middleware('can:admin.system')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/sistema', [SystemStatusController::class, 'index'])->name('system');

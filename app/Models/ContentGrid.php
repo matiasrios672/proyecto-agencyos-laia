@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Enums\ContentStatus;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class ContentGrid extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'client_id', 'month', 'title', 'file_path', 'original_name', 'size', 'status', 'notes',
         'uploaded_by', 'approved_at', 'shared_at',

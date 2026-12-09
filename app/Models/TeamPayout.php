@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Currency;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Liquidación pendiente o pagada al empleado por un cobro. */
 class TeamPayout extends Model
 {
+    use Audited;
+
     protected $fillable = [
         'invoice_id', 'client_service_id', 'user_id', 'amount', 'currency', 'calculation', 'status',
         'settled_at', 'settled_by', 'settlement_note',

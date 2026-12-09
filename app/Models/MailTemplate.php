@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class MailTemplate extends Model
 {
+    use Audited;
+
     protected $fillable = ['key', 'enabled', 'subject', 'body', 'label', 'description', 'is_custom', 'updated_by'];
 
     protected function casts(): array

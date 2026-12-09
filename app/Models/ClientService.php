@@ -6,6 +6,7 @@ use App\Enums\BillingTiming;
 use App\Enums\Currency;
 use App\Enums\Frequency;
 use App\Enums\SplitRule;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** Servicio contratado por un cliente: define monto, frecuencia, vencimiento, empleado y regla de reparto. */
 class ClientService extends Model
 {
-    use SoftDeletes;
+    use Audited, SoftDeletes;
 
     public const STATUSES = ['activo' => 'Activo', 'pausado' => 'Pausado', 'cancelado' => 'Cancelado'];
 

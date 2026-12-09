@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyViewAs;
+use App\Http\Middleware\AuditRequests;
 use App\Http\Middleware\AuthenticateSessionForUser;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureTwoFactorSetup;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsurePasswordIsChanged::class,
             EnsureTwoFactorSetup::class,
             HandleInertiaRequests::class,
+            AuditRequests::class,
         ]);
         // Detrás del proxy de Coolify (TLS terminado afuera): confiar en X-Forwarded-* para URLs https y URLs firmadas.
         // TRUSTED_PROXIES: "*" (por defecto) o lista de IP/CIDR separadas por coma.

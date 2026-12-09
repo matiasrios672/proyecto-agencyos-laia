@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Currency;
 use App\Enums\Frequency;
 use App\Enums\QuoteStatus;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Quote extends Model
 {
-    use SoftDeletes;
+    use Audited, SoftDeletes;
 
     protected $fillable = [
         'number', 'client_id', 'prospect_name', 'prospect_email', 'prospect_phone', 'prospect_tax_id',

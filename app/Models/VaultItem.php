@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\VaultCategory;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VaultItem extends Model
 {
+    use Audited;
+
     protected $fillable = ['client_id', 'category', 'label', 'url', 'username', 'secret', 'notes', 'created_by'];
 
     /** Nunca se serializan: solo salen por el endpoint de revelado, que deja registro de auditoría. */

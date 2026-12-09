@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\Frequency;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class QuoteItem extends Model
 {
+    use Audited;
+
     public $timestamps = false;
 
     protected $fillable = ['quote_id', 'service_id', 'description', 'quantity', 'unit_price', 'frequency', 'position'];

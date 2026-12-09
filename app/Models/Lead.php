@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LeadStatus;
+use App\Models\Concerns\Audited;
 use App\Support\Phone;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\URL;
 /** Posible cliente: se carga a mano o por CSV y se lo contacta por email o WhatsApp. */
 class Lead extends Model
 {
-    use SoftDeletes;
+    use Audited, SoftDeletes;
 
     protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id'];
 

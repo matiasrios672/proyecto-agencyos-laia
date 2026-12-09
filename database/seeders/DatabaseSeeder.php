@@ -9,10 +9,15 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Los datos de demostración no son actividad real: no entran en la auditoría.
+        activity()->disableLogging();
+
         $this->call(RolesAndPermissionsSeeder::class);
 
         // Usuarios de demostración de Laia Estudio Creativo Digital (solo entornos no productivos).
         if (app()->environment('production')) {
+            activity()->enableLogging();
+
             return;
         }
 
@@ -39,5 +44,7 @@ class DatabaseSeeder extends Seeder
         $this->call(KanbanSeeder::class);
         $this->call(LaiaTimeSeeder::class);
         $this->call(MessagingSeeder::class);
+
+        activity()->enableLogging();
     }
 }

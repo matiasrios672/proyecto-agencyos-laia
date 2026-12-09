@@ -5,11 +5,14 @@ namespace App\Models;
 use App\Enums\Currency;
 use App\Enums\ExpenseCategory;
 use App\Enums\ExpenseFrequency;
+use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class Expense extends Model
 {
+    use Audited;
+
     protected $fillable = ['name', 'category', 'amount', 'currency', 'frequency', 'starts_on', 'ends_on', 'is_active', 'notes', 'created_by'];
 
     protected function casts(): array

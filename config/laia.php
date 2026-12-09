@@ -88,6 +88,7 @@ return [
         'Administración' => [
             'admin.mail_templates' => 'Editar las plantillas de correo',
             'admin.system' => 'Ver el estado del sistema y reintentar tareas fallidas',
+            'admin.audit' => 'Ver la auditoría: todo lo que se hace en el sistema, quién y cuándo',
         ],
     ],
 
