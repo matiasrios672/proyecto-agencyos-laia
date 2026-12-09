@@ -92,7 +92,7 @@ class QuoteController extends Controller
 
         return Inertia::render('Quotes/Form', $this->formProps(null, $request->integer('client') ?: null) + [
             // Presupuesto desde un lead: el prospecto llega cargado con sus datos de contacto.
-            'prospectPrefill' => $lead ? ['name' => $lead->name, 'email' => $lead->email, 'phone' => $lead->phone] : null,
+            'prospectPrefill' => $lead ? ['lead_id' => $lead->id, 'name' => $lead->name, 'email' => $lead->email, 'phone' => $lead->phone] : null,
         ]);
     }
 
@@ -301,6 +301,7 @@ class QuoteController extends Controller
                 'id' => $quote->id,
                 'number' => $quote->number,
                 'client_id' => $quote->client_id,
+                'lead_id' => $quote->lead_id,
                 'prospect_name' => $quote->prospect_name,
                 'prospect_email' => $quote->prospect_email,
                 'prospect_phone' => $quote->prospect_phone,

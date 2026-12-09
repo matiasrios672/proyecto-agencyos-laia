@@ -55,7 +55,7 @@ export function TeamPanel({ clientId, team, assignable, canAssign }: Props) {
         <Card>
             <CardHeader>
                 <CardTitle>Equipo asignado</CardTitle>
-                <CardDescription>Solo las personas marcadas ven este cliente, sus servicios y su bóveda.</CardDescription>
+                <CardDescription>Solo las personas marcadas ven este cliente, sus servicios y su bóveda, y se las puede asignar a tareas del tablero.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-1">
                 {assignable.map((p) => (

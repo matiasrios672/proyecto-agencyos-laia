@@ -10,6 +10,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import AppLayout from '@/layouts/AppLayout';
 import type { Options } from '@/types';
 
@@ -47,6 +48,7 @@ export default function Index({ expenses, monthlyTotals, categories, frequencies
 
     return (
         <AppLayout title="Egresos y suscripciones">
+            <FinanceTabs />
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <p className="text-sm text-muted-foreground">Costo fijo mensual de la agencia</p>

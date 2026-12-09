@@ -183,7 +183,7 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
                     onSelect={(e) => setTrigger(detectMention(e.currentTarget.value, e.currentTarget.selectionStart))}
                     onKeyDown={onKeyDown}
                     className={cn(
-                        'max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-50',
+                        'max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-50',
                         onCancel && 'min-h-10 rounded-lg border border-input bg-card px-3 shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                     )}
                 />

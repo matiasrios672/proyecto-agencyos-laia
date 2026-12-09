@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, CalendarClock, Coins, HandCoins, Landmark, P
 import { useMemo, useState } from 'react';
 import { MoneyFlowChart, type MonthPoint } from '@/components/finance/MoneyFlowChart';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import AppLayout from '@/layouts/AppLayout';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -71,6 +72,7 @@ export default function Dashboard({ currencies, overview, consolidated, rate, se
 
     return (
         <AppLayout title="Finanzas">
+            <FinanceTabs />
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p className="text-sm text-muted-foreground">{monthLabel}</p>

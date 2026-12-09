@@ -22,6 +22,7 @@ interface QuoteData {
     id: number;
     number: string;
     client_id: number | null;
+    lead_id: number | null;
     prospect_name: string | null;
     prospect_email: string | null;
     prospect_phone: string | null;
@@ -37,7 +38,7 @@ interface QuoteData {
 interface Props {
     quote: QuoteData | null;
     preselectedClient: number | null;
-    prospectPrefill?: { name: string; email: string | null; phone: string | null } | null;
+    prospectPrefill?: { lead_id: number; name: string; email: string | null; phone: string | null } | null;
     clients: { id: number; name: string; email: string | null }[];
     catalog: { id: number; name: string; description: string | null; price: string; currency: string; frequency: string }[];
     currencies: Options;
@@ -55,6 +56,7 @@ export default function Form({ quote, preselectedClient, prospectPrefill, client
 
     const form = useForm({
         client_id: (initialClient ?? '') as number | '',
+        lead_id: (quote?.lead_id ?? prospectPrefill?.lead_id ?? null) as number | null,
         prospect_name: quote?.prospect_name ?? prospectPrefill?.name ?? '',
         prospect_email: quote?.prospect_email ?? prospectPrefill?.email ?? '',
         prospect_phone: quote?.prospect_phone ?? prospectPrefill?.phone ?? '',

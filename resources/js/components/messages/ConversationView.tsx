@@ -45,6 +45,7 @@ export function ConversationView({ conversationId, onRead, onBack, embedded, cla
     const status = useRealtimeStatus();
     const c = useConversation(conversationId, onRead);
     const [editing, setEditing] = useState<number | null>(null);
+    const [actionsFor, setActionsFor] = useState<number | null>(null);
     const [deleting, setDeleting] = useState<MessageDto | null>(null);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [newBelow, setNewBelow] = useState(false);
@@ -240,6 +241,7 @@ export function ConversationView({ conversationId, onRead, onBack, embedded, cla
                                                     ) : (
                                                         <div className={cn('flex items-center gap-1', mine && 'flex-row-reverse')}>
                                                             <div
+                                                                onClick={mine ? () => setActionsFor((cur) => (cur === m.id ? null : m.id)) : undefined}
                                                                 className={cn(
                                                                     'rounded-2xl px-3.5 pb-1.5 pt-2 text-sm shadow-xs',
                                                                     mine ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border bg-card',
@@ -260,7 +262,8 @@ export function ConversationView({ conversationId, onRead, onBack, embedded, cla
                                                                 </span>
                                                             </div>
                                                             {mine && (
-                                                                <span className="flex gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:focus-within:opacity-100 sm:group-hover:opacity-100">
+                                                                // Celular: se muestran al tocar el mensaje; escritorio: al pasar el mouse.
+                                                                <span className={cn('gap-0.5 transition-opacity sm:flex sm:opacity-0 sm:focus-within:opacity-100 sm:group-hover:opacity-100', actionsFor === m.id ? 'flex' : 'hidden')}>
                                                                     <Button variant="ghost" size="icon" className="size-7" aria-label="Editar mensaje" onClick={() => setEditing(m.id)}>
                                                                         <Pencil className="size-3.5" />
                                                                     </Button>

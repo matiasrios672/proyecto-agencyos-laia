@@ -40,6 +40,7 @@ class LeadController extends Controller
                 ->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like])->orWhere('phone', 'like', $like)))
             ->when($filters['status'] !== '', fn ($query) => $query->where('status', $filters['status']))
             ->when($filters['industry'] !== '', fn ($query) => $query->where('industry', $filters['industry']))
+            ->with(['quotes:id,lead_id,number,status', 'convertedClient:id,business_name,trade_name'])
             ->latest('id')->paginate(50)->withQueryString()
             ->through(fn (Lead $l) => [
                 'id' => $l->id,
@@ -54,6 +55,8 @@ class LeadController extends Controller
                 'unsubscribed' => $l->unsubscribed_at !== null,
                 'follow_up_at' => $l->follow_up_at?->toDateString(),
                 'follow_up_note' => $l->follow_up_note,
+                'quotes' => $l->quotes->map(fn ($q) => ['id' => $q->id, 'number' => $q->number])->values(),
+                'client' => $l->convertedClient ? ['id' => $l->convertedClient->id, 'name' => $l->convertedClient->displayName()] : null,
                 'follow_up_overdue' => $l->follow_up_at !== null && $l->follow_up_at->lt(today()) && ! in_array($l->status->value, ['cliente', 'descartado'], true),
             ]);
 

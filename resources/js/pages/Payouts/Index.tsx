@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import AppLayout from '@/layouts/AppLayout';
 import type { Paginated } from '@/types';
 
@@ -51,6 +52,7 @@ export default function Index({ payouts, filters, totals, employees, scope, can 
 
     return (
         <AppLayout title={own ? 'Mis liquidaciones' : 'Liquidaciones'}>
+            <FinanceTabs />
             <div className="mb-6 grid gap-3 sm:grid-cols-2 sm:gap-4">
                 <Card className="p-5">
                     <div className="flex items-center justify-between">

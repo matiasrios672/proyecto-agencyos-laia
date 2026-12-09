@@ -5,6 +5,8 @@ use App\Enums\QuoteStatus;
 use App\Models\Client;
 use App\Models\ClientService;
 use App\Models\KanbanBoard;
+use App\Models\Lead;
+use App\Models\Quote;
 use App\Notifications\ClientAssigned;
 
 beforeEach(function () {
@@ -189,4 +191,26 @@ it('el reparto nunca supera lo cobrado', function () {
         ->and($fijo->employeeShare(5_000_000))->toBe(5_000_000)   // tope: no más de lo cobrado
         ->and($fijo->employeeShare(90_000_100))->toBe(10_000_000)
         ->and($porcentaje->employeeShare(0))->toBe(0);
+});
+
+it('al convertir, el lead de origen pasa a Cliente y queda vinculado al cliente creado', function () {
+    $lead = Lead::create(['name' => 'Vivero Los Aromos', 'email' => 'hola@losaromos.com.ar', 'status' => 'reunion']);
+    $this->quote->forceFill(['lead_id' => $lead->id])->save();
+
+    $this->actingAs($this->duena)->post("/presupuestos/{$this->quote->id}/convertir", convertPayload($this))->assertRedirect();
+
+    $client = Client::where('business_name', 'Vivero Los Aromos')->firstOrFail();
+    expect($lead->fresh()->status->value)->toBe('cliente')->and($lead->fresh()->converted_client_id)->toBe($client->id);
+
+    $this->actingAs($this->duena)->get('/leads')->assertInertia(fn ($p) => $p
+        ->where('leads.data.0.client.id', $client->id)->where('leads.data.0.quotes.0.number', $this->quote->number));
+});
+
+it('un presupuesto creado desde un lead recuerda su origen', function () {
+    $lead = Lead::create(['name' => 'Panadería', 'email' => 'pan@x.test']);
+    $payload = ['lead_id' => $lead->id, 'prospect_name' => 'Panadería', 'currency' => 'ARS', 'items' => [['description' => 'Redes', 'quantity' => 1, 'unit_price' => '1000', 'frequency' => 'mensual']]];
+
+    $this->actingAs($this->duena)->post('/presupuestos', $payload)->assertRedirect();
+
+    expect(Quote::where('lead_id', $lead->id)->count())->toBe(1);
 });

@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
+    ArchiveRestore,
     Building2,
     ChevronDown,
     FileStack,
@@ -16,7 +17,6 @@ import {
     MessagesSquare,
     Package,
     Plug,
-    ClipboardCheck,
     Receipt,
     ShieldCheck,
     SlidersHorizontal,
@@ -64,43 +64,56 @@ const groups: NavGroup[] = [
         items: [
             { label: 'Inicio', href: '/', icon: LayoutDashboard },
             { label: 'Mensajes', href: '/mensajes', icon: MessagesSquare, permission: 'messages.use' },
+            { label: 'Mis tareas', href: '/mis-tareas', icon: ListChecks, permission: 'content.view' },
             { label: 'Clientes', href: '/clientes', icon: Building2, permission: 'clients.view' },
             { label: 'Contenido', href: '/contenido', icon: FileStack, permission: 'content.view' },
-            { label: 'Mis tareas', href: '/mis-tareas', icon: ListChecks, permission: 'content.view' },
         ],
     },
     {
         id: 'sales',
-        label: 'Ventas y equipo',
+        label: 'Ventas',
         items: [
             { label: 'Leads', href: '/leads', icon: Target, permission: 'leads.view' },
             { label: 'Presupuestos', href: '/presupuestos', icon: FileText, permission: 'quotes.view' },
             { label: 'Catálogo', href: '/catalogo', icon: Package, permission: 'catalog.view' },
-            { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.view' },
         ],
     },
     {
+        // Cobranzas (el panel guiado de avisos) vive como pestaña de Cobros: ver FinanceTabs.
         id: 'finance',
         label: 'Finanzas',
         items: [
-            { label: 'Cobranzas', href: '/cobranzas', icon: ClipboardCheck, permission: 'finance.view' },
             { label: 'Resumen', href: '/finanzas', icon: LineChart, permission: 'finance.view' },
             { label: 'Cobros', href: '/cobros', icon: Receipt, permission: 'finance.view' },
             { label: 'Liquidaciones', href: '/liquidaciones', icon: HandCoins, anyOf: ['payouts.view_own', 'finance.view'] },
             { label: 'Egresos', href: '/egresos', icon: Landmark, permission: 'finance.view' },
-            { label: 'Comunicados', href: '/comunicados', icon: Megaphone, permission: 'finance.view' },
-            { label: 'LaiaTime', href: '/admin/laiatime', icon: Plug, permission: 'finance.view' },
         ],
     },
     {
-        id: 'admin',
-        label: 'Administración',
+        id: 'comms',
+        label: 'Comunicación',
         items: [
-            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
+            { label: 'Comunicados', href: '/comunicados', icon: Megaphone, permission: 'finance.view' },
             { label: 'Plantillas de correo', href: '/admin/correos', icon: Mail, permission: 'admin.mail_templates' },
+        ],
+    },
+    {
+        id: 'org',
+        label: 'Organización',
+        items: [
+            { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.view' },
             { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, sysadminOnly: true },
+        ],
+    },
+    {
+        id: 'system',
+        label: 'Sistema',
+        items: [
             { label: 'Auditoría', href: '/admin/auditoria', icon: ScrollText, permission: 'admin.audit' },
-            { label: 'Sistema', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
+            { label: 'Clientes eliminados', href: '/clientes-eliminados', icon: ArchiveRestore, permission: 'clients.restore' },
+            { label: 'LaiaTime', href: '/admin/laiatime', icon: Plug, permission: 'finance.view' },
+            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
+            { label: 'Estado', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
         ],
     },
 ];
@@ -143,7 +156,7 @@ export default function AppLayout({ title, children }: { title: string; children
     const can = (p?: string) => !p || user.is_sysadmin || auth!.permissions.includes(p);
     const allowed = (i: NavItem) => (i.sysadminOnly ? user.is_sysadmin : i.anyOf ? i.anyOf.some((p) => can(p)) : can(i.permission));
 
-    const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+    const isActive = (href: string) => (href === '/' ? current === '/' : current === href || current.startsWith(`${href}/`));
     const toggleGroup = (id: string) => setClosedGroups(closedGroups.includes(id) ? closedGroups.filter((g) => g !== id) : [...closedGroups, id]);
 
     const visibleGroups = groups

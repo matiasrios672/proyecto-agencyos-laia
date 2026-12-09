@@ -28,6 +28,7 @@ class QuoteRequest extends FormRequest
     {
         return [
             'client_id' => ['nullable', 'integer', Rule::exists('clients', 'id')->whereNull('deleted_at')],
+            'lead_id' => ['nullable', 'integer', Rule::exists('leads', 'id')->whereNull('deleted_at')],
             'prospect_name' => ['nullable', 'required_without:client_id', 'string', 'max:160'],
             'prospect_email' => ['nullable', 'email', 'max:160'],
             'prospect_phone' => ['nullable', 'string', 'max:40'],

@@ -18,7 +18,7 @@ class Quote extends Model
     protected $fillable = [
         'number', 'client_id', 'prospect_name', 'prospect_email', 'prospect_phone', 'prospect_tax_id',
         'currency', 'discount_percent', 'subtotal', 'discount', 'total', 'status', 'valid_until', 'notes',
-        'sent_at', 'approved_at', 'rejected_at', 'converted_client_id', 'created_by',
+        'sent_at', 'approved_at', 'rejected_at', 'converted_client_id', 'lead_id', 'created_by',
         'custom_pdf_path', 'custom_pdf_name',
     ];
 
@@ -46,6 +46,11 @@ class Quote extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Lead::class);
     }
 
     public function convertedClient(): BelongsTo

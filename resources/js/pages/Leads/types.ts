@@ -12,6 +12,8 @@ export interface Lead {
     follow_up_at: string | null;
     follow_up_note: string | null;
     follow_up_overdue: boolean;
+    quotes: { id: number; number: string }[];
+    client: { id: number; name: string } | null;
 }
 
 export interface Preset {

@@ -3,10 +3,12 @@
 namespace App\Actions\Quotes;
 
 use App\Actions\Finance\GenerateInvoices;
+use App\Enums\LeadStatus;
 use App\Enums\QuoteStatus;
 use App\Enums\SplitRule;
 use App\Models\Client;
 use App\Models\ClientService;
+use App\Models\Lead;
 use App\Models\Quote;
 use App\Models\QuoteItem;
 use App\Models\User;
@@ -76,6 +78,11 @@ class ConvertQuoteToClient
             }
 
             $client->ensureBoard();
+
+            // El lead del que salió este presupuesto pasa a «Cliente» y queda vinculado al cliente creado.
+            if ($quote->lead_id !== null) {
+                Lead::whereKey($quote->lead_id)->update(['status' => LeadStatus::Cliente->value, 'converted_client_id' => $client->id]);
+            }
 
             $quote->forceFill([
                 'status' => QuoteStatus::Aprobado,

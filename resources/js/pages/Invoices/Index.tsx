@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import AppLayout from '@/layouts/AppLayout';
 import type { Options, Paginated } from '@/types';
 
@@ -76,6 +77,7 @@ export default function Index({ invoices, filters, statusOptions, paymentMethods
 
     return (
         <AppLayout title="Cobros">
+            <FinanceTabs />
             <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-4">
                 <Kpi label="Pendientes" value={summary.pending} icon={Clock} tone="bg-accent text-accent-foreground" />
                 <Kpi label="Vencidos" value={summary.overdue} icon={AlertTriangle} tone="bg-danger/15 text-danger" />

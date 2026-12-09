@@ -277,7 +277,8 @@ function ServiceDialog({ base, target, options, assignable, onClose }: { base: s
                         </div>
 
                         <div className="rounded-lg border bg-muted/30 p-3.5">
-                            <p className="mb-3 text-sm font-medium">Empleado y reparto</p>
+                            <p className="text-sm font-medium">Empleado y reparto</p>
+                            <p className="mb-3 text-xs text-muted-foreground">Quien cobra su parte de este servicio. Se suma solo al equipo del cliente; las tareas se asignan aparte, en el tablero.</p>
                             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_110px]">
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="cs-user">Empleado asignado</Label>

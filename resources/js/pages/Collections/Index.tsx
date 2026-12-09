@@ -9,6 +9,7 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import AppLayout from '@/layouts/AppLayout';
 import type { Options } from '@/types';
 
@@ -231,6 +232,7 @@ export default function Index({ auto, can, stats, notices, overdue, upcoming, pa
 
     return (
         <AppLayout title="Cobranzas">
+            <FinanceTabs />
             <div className="mb-5 flex flex-wrap items-center gap-3">
                 <p className="max-w-2xl text-sm text-muted-foreground">Todo lo que hay que hacer con la plata de los clientes y del equipo, en orden y sin vueltas.</p>
                 {!showHelp && <Button variant="outline" size="sm" className="ml-auto" onClick={openHelp}><CircleHelp /> ¿Cómo funciona?</Button>}

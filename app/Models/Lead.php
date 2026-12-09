@@ -16,7 +16,7 @@ class Lead extends Model
 {
     use Audited, SoftDeletes;
 
-    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id'];
+    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id', 'converted_client_id'];
 
     protected $attributes = ['status' => 'nuevo'];
 
@@ -55,6 +55,17 @@ class Lead extends Model
     public function followUpUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'follow_up_user_id');
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class);
+    }
+
+    /** Cliente en el que terminó este lead (al aprobar y convertir su presupuesto). */
+    public function convertedClient(): BelongsTo
+    {
+        return $this->belongsTo(Client::class, 'converted_client_id');
     }
 
     public function contacts(): HasMany

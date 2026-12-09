@@ -1,5 +1,5 @@
-import { router, useForm, usePage } from '@inertiajs/react';
-import { CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, Target, Trash2, Upload } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, Target, Trash2, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -142,6 +142,14 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                                     {lead.follow_up_at && (
                                         <p className={cn('mt-0.5 flex items-center gap-1 text-xs', lead.follow_up_overdue ? 'font-medium text-danger' : 'text-muted-foreground')}>
                                             <CalendarClock className="size-3.5" /> Seguimiento {fmt(`${lead.follow_up_at}T12:00:00`)}{lead.follow_up_note ? ` · ${lead.follow_up_note}` : ''}
+                                        </p>
+                                    )}
+                                    {(lead.quotes.length > 0 || lead.client) && (
+                                        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs">
+                                            {lead.quotes.map((q) => (
+                                                <Link key={q.id} href={`/presupuestos/${q.id}`} className="inline-flex items-center gap-1 text-primary hover:underline"><FileText className="size-3.5" /> {q.number}</Link>
+                                            ))}
+                                            {lead.client && <Link href={`/clientes/${lead.client.id}`} className="inline-flex items-center gap-1 font-medium text-success hover:underline"><Building2 className="size-3.5" /> Ya es cliente: {lead.client.name}</Link>}
                                         </p>
                                     )}
                                     {lead.notes && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{lead.notes}</p>}

@@ -86,7 +86,7 @@ export function CardDialog({ target, clientId, columns, team, priorities, onClos
                                 <FieldError message={form.errors.description} />
                             </div>
                             <fieldset className="flex flex-col gap-2">
-                                <legend className="mb-1.5 text-sm font-medium">Responsables</legend>
+                                <legend className="mb-1.5 text-sm font-medium">Responsables <span className="font-normal text-muted-foreground">· quienes ejecutan la tarea (del equipo del cliente)</span></legend>
                                 {team.length === 0 ? (
                                     <p className="text-sm text-muted-foreground">Este cliente todavía no tiene equipo asignado.</p>
                                 ) : (

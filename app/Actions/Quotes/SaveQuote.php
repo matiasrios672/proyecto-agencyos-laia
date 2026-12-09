@@ -40,6 +40,11 @@ class SaveQuote
                     'prospect_tax_id' => $data['client_id'] ?? null ? null : ($data['prospect_tax_id'] ?? null),
                 ];
 
+                // El lead de origen solo aplica a prospectos; al editar sin mandarlo se conserva el que ya tenía.
+                if (array_key_exists('lead_id', $data)) {
+                    $attributes['lead_id'] = ($data['client_id'] ?? null) ? null : $data['lead_id'];
+                }
+
                 if ($quote === null) {
                     $quote = Quote::create($attributes + [
                         'number' => $this->nextNumber(),

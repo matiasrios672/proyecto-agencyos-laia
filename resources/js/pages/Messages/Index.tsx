@@ -40,7 +40,8 @@ export default function Index({ selected, teammates }: Props) {
 
     return (
         <AppLayout title="Mensajes">
-            <div className="flex h-[calc(100dvh-8.5rem)] min-h-[30rem] overflow-hidden rounded-xl border bg-card">
+            {/* Celular: a pantalla completa entre la barra superior y la inferior (sin marco ni márgenes). Escritorio: tarjeta. */}
+            <div className="-mx-4 -mb-28 -mt-7 flex h-[calc(100dvh-4rem-env(safe-area-inset-top)-3.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-card md:m-0 md:h-[calc(100dvh-8.5rem)] md:min-h-[30rem] md:rounded-xl md:border">
                 {/* Lista (en móvil se oculta cuando hay una conversación abierta) */}
                 <aside className={cn('flex min-h-0 w-full flex-col md:w-80 md:shrink-0 md:border-r', current !== null && 'hidden md:flex')} aria-label="Conversaciones">
                     <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
