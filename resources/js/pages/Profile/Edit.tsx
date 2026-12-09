@@ -1,3 +1,4 @@
+import { LocationCard, type LocationProps } from '@/components/profile/LocationCard';
 import { useForm, usePage } from '@inertiajs/react';
 import { Briefcase, Building2, CalendarDays, Landmark, Loader2, Mail } from 'lucide-react';
 import type { FormEvent } from 'react';
@@ -21,9 +22,10 @@ interface Props {
     passkeys: PasskeyItem[];
     bank: BankData;
     notices: NoticesProps;
+    location: LocationProps;
 }
 
-export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys, notices }: Props) {
+export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys, notices, location }: Props) {
     const mustChange = !!usePage<SharedProps>().props.auth?.user.must_change_password;
     const info = useForm({ name: profile.name, job_title: profile.job_title ?? '' });
     const pass = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -141,6 +143,7 @@ export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys
 
                     <PasskeysCard passkeys={passkeys} />
                     <NotificationPrefsCard notices={notices} />
+                    <LocationCard location={location} />
                     <PushCard />
                     <TwoFactorCard twoFactor={twoFactor} recoveryCodes={recoveryCodes} />
                 </div>

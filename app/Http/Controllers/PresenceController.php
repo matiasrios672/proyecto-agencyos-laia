@@ -7,23 +7,46 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Quién está en línea. Cada pestaña abierta manda un latido cada ~30 s; quien no latió en los últimos 90 s figura
- * como desconectado. No depende de WebSockets, así que funciona igual aunque el tiempo real esté apagado.
+ * Quién está conectado, con estados que reflejan lo que pasa de verdad:
+ *  · Activo: pestaña a la vista y con interacción (clic, tecla, toque) en los últimos minutos.
+ *  · Ausente: la app está abierta pero sin tocarla, o en segundo plano.
+ *  · Desconectado: sin señales de vida (cerró la app, perdió conexión) o cerró sesión.
+ * Cada pestaña manda un latido cada ~25 s; al cerrarla avisa al instante. No depende de WebSockets.
  */
 class PresenceController extends Controller
 {
-    public const ONLINE_SECONDS = 90;
+    /** Un latido de más de esto sin repetirse = desconectado (con margen para pestañas en segundo plano, que el navegador frena). */
+    public const ONLINE_SECONDS = 150;
 
-    /** Marca a la persona como activa. En «Ver como» el pedido ni llega acá (es de escritura y ese modo es solo lectura). */
+    /** Sin interacción durante este tiempo, aunque la pestaña esté abierta, figura como ausente. */
+    public const IDLE_SECONDS = 180;
+
     public function beat(Request $request): JsonResponse
     {
         $user = $request->user();
-        if ($user->last_seen_at === null || $user->last_seen_at->diffInSeconds(now()) >= 20) {
+        $active = $request->boolean('active');
+
+        $changes = [];
+        if ($user->last_seen_at === null || $user->last_seen_at->diffInSeconds(now()) >= 10) {
+            $changes['last_seen_at'] = now();
+        }
+        if ($active && ($user->last_active_at === null || $user->last_active_at->diffInSeconds(now()) >= 10)) {
+            $changes['last_active_at'] = now();
+        }
+        if ($changes !== []) {
             // Directo a la base: no es un cambio de datos que auditar ni debe tocar updated_at.
-            User::whereKey($user->id)->toBase()->update(['last_seen_at' => now()]);
+            User::whereKey($user->id)->toBase()->update($changes);
         }
 
         return $this->list($request);
+    }
+
+    /** La pestaña se cerró: desconectado ya, sin esperar a que venza el latido. */
+    public function leave(Request $request): JsonResponse
+    {
+        User::whereKey($request->user()->id)->toBase()->update(['last_seen_at' => null, 'last_active_at' => null]);
+
+        return response()->json(['ok' => true]);
     }
 
     public function index(Request $request): JsonResponse
@@ -31,21 +54,62 @@ class PresenceController extends Controller
         return $this->list($request);
     }
 
+    /** @return 'active'|'away'|'offline' */
+    public static function stateOf(User $u, bool $isMe = false): string
+    {
+        $seen = $u->last_seen_at !== null && $u->last_seen_at->gte(now()->subSeconds(self::ONLINE_SECONDS));
+        if (! $seen && ! $isMe) {
+            return 'offline';
+        }
+
+        return $u->last_active_at !== null && $u->last_active_at->gte(now()->subSeconds(self::IDLE_SECONDS)) ? 'active' : 'away';
+    }
+
     private function list(Request $request): JsonResponse
     {
-        $limit = now()->subSeconds(self::ONLINE_SECONDS);
+        $viewer = $request->user();
+        // La ubicación del equipo la ven Dirección y Superadmin; cada persona ve siempre la suya.
+        $seesLocations = $viewer->is_sysadmin || $viewer->hasRole('dueno');
 
-        $users = User::where('is_active', true)->orderBy('name')->get(['id', 'name', 'job_title', 'last_seen_at'])
-            ->map(fn (User $u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'job_title' => $u->job_title,
-                // El propio usuario siempre se ve en línea mientras esté usando la app.
-                'online' => $u->id === $request->user()->id || ($u->last_seen_at !== null && $u->last_seen_at->gte($limit)),
-                'last_seen_at' => $u->last_seen_at?->toIso8601String(),
-            ])
-            ->sortBy([['online', 'desc'], ['last_seen_at', 'desc'], ['name', 'asc']])->values();
+        $order = ['active' => 0, 'away' => 1, 'offline' => 2];
 
-        return response()->json(['users' => $users, 'me' => $request->user()->id]);
+        $users = User::where('is_active', true)->orderBy('name')->get()
+            ->map(function (User $u) use ($viewer, $seesLocations) {
+                $isMe = $u->id === $viewer->id;
+                $state = self::stateOf($u, $isMe);
+
+                return [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'job_title' => $u->job_title,
+                    'state' => $state,
+                    'online' => $state !== 'offline',
+                    'last_seen_at' => $u->last_seen_at?->toIso8601String(),
+                    'last_active_at' => $u->last_active_at?->toIso8601String(),
+                    'location' => $u->geo_enabled && ($isMe || $seesLocations) ? self::place($u) : null,
+                ];
+            })
+            ->sortBy(fn ($u) => [$order[$u['state']], -($u['last_seen_at'] ? strtotime($u['last_seen_at']) : 0), $u['name']])->values();
+
+        return response()->json(['users' => $users, 'me' => $viewer->id]);
+    }
+
+    /** «Mendoza, Argentina» a partir de la zona horaria, sin consultar servicios externos. */
+    public static function place(User $u): ?array
+    {
+        if ($u->geo_lat === null || $u->geo_timezone === null) {
+            return null;
+        }
+
+        $city = str_replace('_', ' ', (string) last(explode('/', $u->geo_timezone)));
+        $cc = @timezone_location_get(new \DateTimeZone($u->geo_timezone))['country_code'] ?? null;
+        $country = $cc && $cc !== '??' && class_exists(\Locale::class) ? \Locale::getDisplayRegion('-'.$cc, 'es') : null;
+
+        return [
+            'label' => $country ? "{$city}, {$country}" : $city,
+            'timezone' => $u->geo_timezone,
+            'map_url' => 'https://www.openstreetmap.org/?mlat='.(float) $u->geo_lat.'&mlon='.(float) $u->geo_lng.'#map=11/'.(float) $u->geo_lat.'/'.(float) $u->geo_lng,
+            'at' => $u->geo_at?->toIso8601String(),
+        ];
     }
 }

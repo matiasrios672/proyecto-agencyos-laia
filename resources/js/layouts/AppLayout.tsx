@@ -261,12 +261,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="min-h-dvh bg-background">
             <title>{title}</title>
             {/* App instalada en iPhone: la barra de estado se dibuja sobre la página (iconos blancos). Esta franja marino la cubre para que se lea y nada quede tapado. */}
-            <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-sidebar md:hidden" />
-            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-sidebar md:block">{renderSidebar()}</aside>
+            <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-sidebar lg:hidden" />
+            <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-sidebar lg:block">{renderSidebar()}</aside>
 
             {/* Celular: hoja "Más" con todas las secciones agrupadas */}
             {open && (
-                <div className="fixed inset-0 z-40 md:hidden">
+                <div className="fixed inset-0 z-40 lg:hidden">
                     <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
                     <section
                         role="dialog"
@@ -309,9 +309,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
             )}
 
-            <div className="md:pl-64">
-                <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-8">
-                    <LaiaIso className="size-8 shrink-0 md:hidden" />
+            <div className="lg:pl-64">
+                <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md lg:px-8">
+                    <LaiaIso className="size-8 shrink-0 lg:hidden" />
                     <h1 className="min-w-0 truncate font-display text-base font-bold tracking-tight" title={title}>{title}</h1>
 
                     <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
@@ -325,18 +325,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </div>
                 </header>
                 {viewAs && (
-                    <div role="status" className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-sm md:px-8">
+                    <div role="status" className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-sm lg:px-8">
                         <span>
                             <strong>Viendo como {viewAs.name}</strong> ({viewAs.role_label}). Es solo lectura: no se puede cambiar nada.
                         </span>
                         <Button size="sm" variant="outline" onClick={() => router.post('/ver-como/salir')}>Volver a mi vista</Button>
                     </div>
                 )}
-                <main className={cn('mx-auto w-full max-w-6xl px-4 py-7 pb-28 transition-opacity duration-200 md:px-8 md:pb-7', navigating && 'opacity-60')}>{children}</main>
+                <main className={cn('mx-auto w-full max-w-6xl px-4 py-7 pb-28 transition-opacity duration-200 lg:px-8 lg:pb-7', navigating && 'opacity-60')}>{children}</main>
             </div>
 
             {/* Celular: barra inferior */}
-            <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden">
+            <nav aria-label="Navegación principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden">
                 <ul className="flex items-stretch justify-around px-1">
                     {tabs.map((item) => {
                         const active = isActive(item.href);

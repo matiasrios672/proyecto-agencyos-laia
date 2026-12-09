@@ -1,3 +1,4 @@
+import { playChime } from '@/lib/sound';
 import { usePage } from '@inertiajs/react';
 import axios, { isAxiosError } from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -40,10 +41,15 @@ export function useConversations(enabled = true) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const lastUnread = useRef<number | null>(null);
 
     const refresh = useCallback(async () => {
         try {
             const { data } = await axios.get<{ conversations: ConversationDto[] }>(`${API}/conversaciones`);
+            // Suena cuando llegan mensajes nuevos (la primera carga solo toma la foto inicial).
+            const total = data.conversations.reduce((sum, c) => sum + c.unread, 0);
+            if (lastUnread.current !== null && total > lastUnread.current) playChime();
+            lastUnread.current = total;
             setConversations(data.conversations);
             setError(null);
         } catch (e) {

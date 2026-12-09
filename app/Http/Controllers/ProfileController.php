@@ -31,6 +31,7 @@ class ProfileController extends Controller
                 'otpauth' => $pending ? $twoFactor->otpauthUrl($user, $user->two_factor_secret) : null,
             ],
             // Códigos de recuperación recién generados: se muestran una sola vez (flash de la sesión).
+            'location' => ['enabled' => (bool) $user->geo_enabled, 'place' => $user->geo_enabled ? PresenceController::place($user) : null],
             'notices' => [
                 'prefs' => NotificationPrefs::matrix($user),
                 'categories' => collect(config('push.categories'))->map(fn (string $label, string $key) => [

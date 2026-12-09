@@ -1,13 +1,13 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Bell, BellOff, Building2, CheckCheck, Eye, MessageSquare, Power, User as UserIcon, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, Building2, CheckCheck, Eye, MessageSquare, Power, User as UserIcon, Wallet, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Avatar } from '@/components/avatar';
 import { useConversations } from '@/components/messages/useMessaging';
 import { NOTIFICATION_EVENT, useEchoChannel, useRealtimeStatus } from '@/lib/echo';
+import { playChime } from '@/lib/sound';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -155,6 +155,7 @@ export function NotificationsMenu() {
     const announce = useCallback((n: { id: string; title: string; body: string; url: string | null }) => {
         if (seen.current.has(n.id)) return;
         seen.current.add(n.id);
+        playChime();
         toast(n.title, {
             description: n.body,
             icon: <Bell className="size-4 text-primary" />,
@@ -285,139 +286,7 @@ export function NotificationsMenu() {
     );
 }
 
-/* ───────────────────────────── Equipo en línea ───────────────────────────── */
-
-interface Member {
-    id: number;
-    name: string;
-    job_title: string | null;
-    online: boolean;
-    last_seen_at: string | null;
-}
-
-const POP_KEY = 'laia.presence.pop';
-
-/**
- * Latido cada 30 s (mientras la pestaña está a la vista) y lista de quién está en línea.
- * Avisa con un cartel cuando alguien pasa de desconectado a conectado; el primer pedido solo toma la foto inicial.
- */
-function usePresence(pop: boolean) {
-    const [members, setMembers] = useState<Member[]>([]);
-    const [me, setMe] = useState<number | null>(null);
-    const known = useRef<Map<number, boolean> | null>(null);
-    const popRef = useRef(pop);
-    popRef.current = pop;
-
-    useEffect(() => {
-        let stopped = false;
-
-        const tick = async () => {
-            if (document.hidden) return;
-            try {
-                // En «Ver como» el latido se rechaza (es solo lectura): ahí solo se consulta la lista.
-                const res = await axios.post<{ users: Member[]; me: number }>('/presencia/latido').catch(() => axios.get<{ users: Member[]; me: number }>('/presencia'));
-                if (stopped) return;
-                const { users, me: myId } = res.data;
-                if (known.current && popRef.current) {
-                    users
-                        .filter((u) => u.id !== myId && u.online && known.current!.get(u.id) === false)
-                        .forEach((u) =>
-                            toast(`${u.name} se conectó`, {
-                                description: u.job_title ?? undefined,
-                                icon: <span className="size-2.5 rounded-full bg-success" />,
-                                duration: 5000,
-                            }),
-                        );
-                }
-                known.current = new Map(users.map((u) => [u.id, u.online]));
-                setMembers(users);
-                setMe(myId);
-            } catch {
-                // Sin conexión: se reintenta en el próximo ciclo.
-            }
-        };
-
-        void tick();
-        const timer = window.setInterval(tick, 30_000);
-        const onVisible = () => !document.hidden && void tick();
-        document.addEventListener('visibilitychange', onVisible);
-        return () => {
-            stopped = true;
-            window.clearInterval(timer);
-            document.removeEventListener('visibilitychange', onVisible);
-        };
-    }, []);
-
-    return { members, me };
-}
-
-function seenLabel(iso: string | null): string {
-    return iso ? `visto ${timeAgo(iso)}` : 'sin conexión reciente';
-}
-
-export function PresenceMenu() {
-    const [pop, setPop] = useState(() => {
-        try {
-            return localStorage.getItem(POP_KEY) !== 'off';
-        } catch {
-            return true;
-        }
-    });
-    const { members, me } = usePresence(pop);
-    const online = members.filter((m) => m.online);
-    const others = members.filter((m) => !m.online);
-
-    const togglePop = (on: boolean) => {
-        setPop(on);
-        try {
-            localStorage.setItem(POP_KEY, on ? 'on' : 'off');
-        } catch {
-            // sin almacenamiento: la preferencia vale hasta recargar
-        }
-    };
-
-    if (members.length === 0) return null;
-
-    return (
-        <Popover>
-            <PopoverTrigger className={iconBtn} aria-label={`Equipo: ${online.length} en línea`}>
-                <UsersRound className="size-[18px]" />
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-success px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-background">
-                    {online.length}
-                </span>
-            </PopoverTrigger>
-            <PopoverContent className="w-[min(22rem,calc(100vw-1.5rem))]">
-                <div className="border-b px-4 py-3">
-                    <p className="font-display text-sm font-semibold">Equipo</p>
-                    <p className="text-xs text-muted-foreground">
-                        {online.length} en línea de {members.length}
-                    </p>
-                </div>
-                <ul className="max-h-80 divide-y overflow-y-auto">
-                    {[...online, ...others].map((m) => (
-                        <li key={m.id} className={cn('flex items-center gap-3 px-4 py-2.5', !m.online && 'opacity-60')}>
-                            <span className="relative">
-                                <Avatar name={m.name} className="size-8 text-xs" />
-                                <span className={cn('absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-popover', m.online ? 'bg-success' : 'bg-muted-foreground/40')} />
-                            </span>
-                            <span className="min-w-0 flex-1 leading-tight">
-                                <span className="block truncate text-sm font-medium">
-                                    {m.name}
-                                    {m.id === me && <span className="font-normal text-muted-foreground"> (vos)</span>}
-                                </span>
-                                <span className="block truncate text-xs text-muted-foreground">{m.online ? (m.job_title ?? 'En línea') : seenLabel(m.last_seen_at)}</span>
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-                <label className="flex items-center justify-between gap-3 border-t px-4 py-3 text-sm">
-                    Avisarme cuando alguien se conecte
-                    <Switch checked={pop} onCheckedChange={togglePop} />
-                </label>
-            </PopoverContent>
-        </Popover>
-    );
-}
+export { PresenceMenu } from './PresenceMenu';
 
 /* ───────────────────────────── Perfil ───────────────────────────── */
 

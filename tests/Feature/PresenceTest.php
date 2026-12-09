@@ -37,3 +37,63 @@ it('el latido no queda en la auditoría de datos y al salir se pasa a desconecta
     $this->actingAs($yo)->post('/logout');
     expect($yo->fresh()->last_seen_at)->toBeNull();
 });
+
+it('distingue activo, ausente y desconectado según la interacción real', function () {
+    $yo = userWithRole('empleado');
+    $activo = userWithRole('empleado', ['name' => 'Activo']);
+    $ausente = userWithRole('empleado', ['name' => 'Ausente']);
+    $fantasma = userWithRole('empleado', ['name' => 'Fantasma']);
+    $activo->forceFill(['last_seen_at' => now()->subSeconds(20), 'last_active_at' => now()->subSeconds(30)])->save();
+    $ausente->forceFill(['last_seen_at' => now()->subSeconds(20), 'last_active_at' => now()->subMinutes(20)])->save();
+    $fantasma->forceFill(['last_seen_at' => now()->subMinutes(6), 'last_active_at' => now()->subMinutes(6)])->save();
+
+    $states = collect($this->actingAs($yo)->postJson('/presencia/latido', ['active' => true])->json('users'))->pluck('state', 'name');
+
+    expect($states['Activo'])->toBe('active')->and($states['Ausente'])->toBe('away')->and($states['Fantasma'])->toBe('offline');
+});
+
+it('un latido sin interacción (pestaña en segundo plano) deja a la persona ausente, no activa', function () {
+    $yo = userWithRole('empleado', ['name' => 'Yo']);
+    $this->actingAs($yo)->postJson('/presencia/latido', ['active' => true])->assertOk();
+    $yo->forceFill(['last_active_at' => now()->subMinutes(10)])->save();
+
+    $state = collect($this->actingAs($yo)->postJson('/presencia/latido', ['active' => false])->json('users'))->firstWhere('name', 'Yo')['state'];
+    expect($state)->toBe('away');
+});
+
+it('cerrar la pestaña desconecta al instante', function () {
+    $yo = userWithRole('empleado');
+    $otra = userWithRole('empleado', ['name' => 'Otra']);
+    $this->actingAs($yo)->postJson('/presencia/latido', ['active' => true]);
+    expect($yo->fresh()->last_seen_at)->not->toBeNull();
+
+    $this->actingAs($yo)->postJson('/presencia/salida')->assertOk();
+    $state = collect($this->actingAs($otra)->getJson('/presencia')->json('users'))->firstWhere('id', $yo->id)['state'];
+    expect($state)->toBe('offline');
+});
+
+it('la ubicación es opcional, se guarda redondeada y solo la ven Dirección y la propia persona', function () {
+    $emp = userWithRole('empleado', ['name' => 'Emp']);
+    $otro = userWithRole('empleado', ['name' => 'Otro']);
+    $dueno = userWithRole('dueno');
+
+    $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => -32.889458, 'lng' => -68.845839, 'timezone' => 'America/Argentina/Mendoza'])->assertOk();
+    expect((float) $emp->fresh()->geo_lat)->toBe(-32.89)->and((float) $emp->fresh()->geo_lng)->toBe(-68.85);
+
+    $loc = fn ($viewer) => collect($this->actingAs($viewer)->getJson('/presencia')->json('users'))->firstWhere('id', $emp->id)['location'];
+    expect($loc($dueno)['label'])->toContain('Mendoza')->and($loc($emp)['label'])->toContain('Mendoza')->and($loc($otro))->toBeNull();
+
+    $this->actingAs($emp)->deleteJson('/perfil/ubicacion')->assertOk();
+    expect($emp->fresh()->geo_lat)->toBeNull()->and($loc($dueno))->toBeNull();
+});
+
+it('acepta zonas horarias con alias que reporta el navegador', function () {
+    $emp = userWithRole('empleado');
+    $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => -32.88, 'lng' => -68.84, 'timezone' => 'America/Mendoza'])->assertOk();
+});
+
+it('rechaza ubicaciones inválidas', function () {
+    $emp = userWithRole('empleado');
+    $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => 200, 'lng' => 0, 'timezone' => 'America/Argentina/Mendoza'])->assertUnprocessable();
+    $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => 1, 'lng' => 1, 'timezone' => 'Marte/Olympus'])->assertUnprocessable();
+});

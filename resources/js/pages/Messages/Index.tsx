@@ -41,9 +41,9 @@ export default function Index({ selected, teammates }: Props) {
     return (
         <AppLayout title="Mensajes">
             {/* Celular: a pantalla completa entre la barra superior y la inferior (sin marco ni márgenes). Escritorio: tarjeta. */}
-            <div className="-mx-4 -mb-28 -mt-7 flex h-[calc(100dvh-4rem-env(safe-area-inset-top)-3.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-card md:m-0 md:h-[calc(100dvh-8.5rem)] md:min-h-[30rem] md:rounded-xl md:border">
+            <div className="-mx-4 -mb-28 -mt-7 flex h-[calc(100dvh-4rem-env(safe-area-inset-top)-3.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-card lg:m-0 lg:h-[calc(100dvh-8.5rem)] lg:min-h-[30rem] lg:rounded-xl lg:border">
                 {/* Lista (en móvil se oculta cuando hay una conversación abierta) */}
-                <aside className={cn('flex min-h-0 w-full flex-col md:w-80 md:shrink-0 md:border-r', current !== null && 'hidden md:flex')} aria-label="Conversaciones">
+                <aside className={cn('flex min-h-0 w-full flex-col lg:w-80 lg:shrink-0 lg:border-r', current !== null && 'hidden lg:flex')} aria-label="Conversaciones">
                     <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
                         <h2 className="font-display text-base font-bold">Mensajes</h2>
                         <Button size="sm" onClick={() => setNewChat(true)}>
@@ -95,7 +95,7 @@ export default function Index({ selected, teammates }: Props) {
                 </aside>
 
                 {/* Conversación */}
-                <div className={cn('min-w-0 flex-1', current === null && 'hidden md:flex')}>
+                <div className={cn('min-w-0 flex-1', current === null && 'hidden lg:flex')}>
                     {current !== null ? (
                         <ConversationView key={current} conversationId={current} onRead={() => void refresh()} onBack={() => select(null)} className="h-full w-full" />
                     ) : (

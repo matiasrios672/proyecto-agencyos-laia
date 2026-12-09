@@ -129,7 +129,7 @@ export function ConversationView({ conversationId, onRead, onBack, embedded, cla
             {!embedded && (
                 <header className="flex items-center gap-3 border-b px-4 py-3">
                     {onBack && (
-                        <Button variant="ghost" size="icon" className="-ml-2 md:hidden" aria-label="Volver a la lista" onClick={onBack}>
+                        <Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Volver a la lista" onClick={onBack}>
                             <ArrowLeft />
                         </Button>
                     )}

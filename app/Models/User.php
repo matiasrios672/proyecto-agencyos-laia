@@ -71,7 +71,7 @@ class User extends Authenticatable
     /** Presencia en línea: cambia cada ~30 s y no es un dato que auditar. */
     protected function auditExcept(): array
     {
-        return ['last_seen_at'];
+        return ['last_seen_at', 'last_active_at', 'geo_enabled', 'geo_lat', 'geo_lng', 'geo_timezone', 'geo_at'];
     }
 
     protected $hidden = [
@@ -122,6 +122,9 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'last_active_at' => 'datetime',
+            'geo_at' => 'datetime',
+            'geo_enabled' => 'boolean',
             'is_active' => 'boolean',
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',

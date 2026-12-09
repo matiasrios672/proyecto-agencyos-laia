@@ -25,6 +25,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadSettingsController;
 use App\Http\Controllers\LeadUnsubscribeController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\PresenceController;
@@ -77,6 +78,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/presencia', [PresenceController::class, 'index'])->name('presence.index');
     Route::post('/presencia/latido', [PresenceController::class, 'beat'])->middleware('throttle:30,1')->name('presence.beat');
+    Route::post('/presencia/salida', [PresenceController::class, 'leave'])->middleware('throttle:30,1')->name('presence.leave');
+    Route::put('/perfil/ubicacion', [LocationController::class, 'update'])->middleware('throttle:20,1')->name('profile.location');
+    Route::delete('/perfil/ubicacion', [LocationController::class, 'destroy'])->name('profile.location.destroy');
 
     Route::get('/push', [PushController::class, 'show'])->name('push.show');
     Route::post('/push/suscribir', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
