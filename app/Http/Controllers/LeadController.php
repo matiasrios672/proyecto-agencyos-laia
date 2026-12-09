@@ -5,15 +5,18 @@ namespace App\Http\Controllers;
 use App\Actions\Leads\ImportLeads;
 use App\Actions\Leads\SendLeadEmails;
 use App\Enums\LeadStatus;
+use App\Mail\LeadMail;
 use App\Models\CatalogService;
 use App\Models\Lead;
 use App\Support\Brand;
+use App\Support\EmailHtml;
 use App\Support\LeadMessage;
 use App\Support\MailTemplates;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -152,6 +155,13 @@ class LeadController extends Controller
         $lead = Lead::find($request->integer('lead_id'));
         $vars = LeadMessage::vars($campaign, $lead);
 
+        if (($campaign['mode'] ?? 'design') === 'html') {
+            return response()->json([
+                'subject' => LeadMessage::personalize($campaign['subject'], $lead),
+                'html' => EmailHtml::render($campaign['html'], $lead, $lead?->unsubscribeUrl() ?? '#'),
+            ]);
+        }
+
         return response()->json([
             'subject' => MailTemplates::render('lead.outreach', $vars)['subject'],
             'html' => MailTemplates::html('lead.outreach', $vars),
@@ -182,6 +192,17 @@ class LeadController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    /** Manda el correo (tal como saldría) a quien lo está armando, para verlo en su casilla antes de enviar. */
+    public function test(Request $request): RedirectResponse
+    {
+        $campaign = $this->campaign($request);
+        abort_unless(filter_var($request->user()->email, FILTER_VALIDATE_EMAIL), 422);
+
+        Mail::to($request->user()->email)->send(new LeadMail(null, $campaign, true));
+
+        return back()->with('success', "Te mandamos una prueba a {$request->user()->email}.");
     }
 
     /** Deja registrado que se abrió el chat de WhatsApp con el lead. */
@@ -221,9 +242,11 @@ class LeadController extends Controller
     {
         return $request->validate([
             'subject' => ['required', 'string', 'max:150'],
-            'title' => ['required', 'string', 'max:90'],
+            'mode' => ['nullable', Rule::in(['design', 'html'])],
+            'html' => ['required_if:mode,html', 'nullable', 'string', 'max:'.EmailHtml::MAX_LENGTH],
+            'title' => ['required_unless:mode,html', 'nullable', 'string', 'max:90'],
             'subtitle' => ['nullable', 'string', 'max:160'],
-            'message' => ['required', 'string', 'max:3000'],
+            'message' => ['required_unless:mode,html', 'nullable', 'string', 'max:3000'],
             'service_ids' => ['nullable', 'array', 'max:12'],
             'service_ids.*' => ['integer'],
             'meeting' => ['required', 'boolean'],

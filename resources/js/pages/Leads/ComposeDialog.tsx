@@ -1,6 +1,6 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Loader2, Send } from 'lucide-react';
+import { Code2, Loader2, Palette, Send } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -34,7 +34,9 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
     };
 
     const [preset, setPreset] = useState(first);
-    const form = useForm({ ...fromPreset(first), meeting_url: meetingUrl ?? '' });
+    const form = useForm({ ...fromPreset(first), meeting_url: meetingUrl ?? '', mode: 'design' as 'design' | 'html', html: '' });
+    const [testing, setTesting] = useState(false);
+    const isHtml = form.data.mode === 'html';
     const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
     const errors = { ...(usePage().props.errors as Record<string, string>), ...(form.errors as Record<string, string>) };
 
@@ -57,7 +59,13 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
 
     const choose = (key: string) => {
         setPreset(key);
-        form.setData({ ...fromPreset(key), meeting_url: form.data.meeting_url });
+        form.setData({ ...fromPreset(key), meeting_url: form.data.meeting_url, mode: form.data.mode, html: form.data.html });
+    };
+
+    // Prueba: el correo tal como saldría, a la casilla de quien lo arma.
+    const sendTest = () => {
+        setTesting(true);
+        router.post('/leads/prueba', form.data, { preserveScroll: true, preserveState: true, onFinish: () => setTesting(false) });
     };
 
     const submit = (e: FormEvent) => {
@@ -83,6 +91,15 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
                     </DialogHeader>
                     <DialogBody className="grid gap-5 lg:grid-cols-2">
                         <div className="flex flex-col gap-4">
+                            <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Tipo de correo">
+                                {([['design', 'Diseño de Laia', Palette], ['html', 'Pegar mi HTML', Code2]] as const).map(([v, label, Icon]) => (
+                                    <button key={v} type="button" role="tab" aria-selected={form.data.mode === v} onClick={() => form.setData('mode', v)}
+                                        className={cn('flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors', form.data.mode === v ? 'bg-card shadow-xs' : 'text-muted-foreground hover:text-foreground')}>
+                                        <Icon className="size-4" /> {label}
+                                    </button>
+                                ))}
+                            </div>
+                            {!isHtml && (
                             <div className="flex flex-wrap gap-2" role="group" aria-label="Punto de partida">
                                 {Object.entries(presets).map(([key, p]) => (
                                     <button
@@ -96,11 +113,25 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
                                     </button>
                                 ))}
                             </div>
+                            )}
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="m-subject">Asunto</Label>
                                 <Input id="m-subject" required maxLength={150} value={form.data.subject} onChange={(e) => form.setData('subject', e.target.value)} />
                                 <FieldError message={errors.subject} />
                             </div>
+                            {isHtml ? (
+                                <div className="flex flex-col gap-1.5">
+                                    <Label htmlFor="m-html">Tu HTML</Label>
+                                    <Textarea id="m-html" required rows={16} maxLength={60000} spellCheck={false} className="font-mono text-xs" value={form.data.html}
+                                        onChange={(e) => form.setData('html', e.target.value)} placeholder={'<table width="100%">…</table>\n\nHola {nombre}, …'} />
+                                    <FieldError message={errors.html} />
+                                    <p className="text-xs text-muted-foreground">
+                                        Pegá el HTML completo (hasta 60.000 caracteres). Variables: {'{nombre}'}, {'{rubro}'}, {'{empresa}'} y {'{baja}'} (enlace para darse de baja).
+                                        Si no incluís {'{baja}'}, agregamos al final un pie con el enlace de baja: es obligatorio. Se quitan scripts, formularios y iframes.
+                                        Usá estilos en línea y tablas, y imágenes con https://: así se ve igual en Gmail y Outlook.
+                                    </p>
+                                </div>
+                            ) : (<>
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="m-title">Titular de la cabecera</Label>
                                 <Input id="m-title" required maxLength={90} value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
@@ -144,6 +175,7 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
                                     <FieldError message={errors.meeting_url} />
                                 </div>
                             )}
+                            </>)}
                         </div>
                         <div className="flex min-h-96 flex-col overflow-hidden rounded-md border">
                             <p className="border-b bg-muted px-3 py-2 text-xs">
@@ -159,6 +191,9 @@ export default function ComposeDialog({ leads, presets, services, meetingUrl, re
                         </p>
                         <FieldError message={errors.send} />
                         <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+                        <Button type="button" variant="outline" disabled={testing || form.processing || (isHtml && !form.data.html.trim())} onClick={sendTest}>
+                            {testing ? <Loader2 className="animate-spin" /> : null} Enviarme una prueba
+                        </Button>
                         <Button type="submit" disabled={form.processing || recipients.length === 0 || remainingToday === 0}>
                             {form.processing ? <Loader2 className="animate-spin" /> : <Send />} Enviar
                         </Button>

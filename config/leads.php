@@ -36,6 +36,26 @@ return [
             'meeting' => true,
             'whatsapp' => 'Estimado/a {nombre}: le escribimos de {empresa} para retomar nuestro mensaje anterior. Si le interesa, con gusto ampliamos la información. Muchas gracias por su tiempo.',
         ],
+        'diagnostico' => [
+            'label' => 'Diagnóstico sin costo',
+            'subject' => '{nombre}: una revisión de su presencia digital, sin costo',
+            'title' => 'Le preparamos una revisión sin costo',
+            'subtitle' => 'Un diagnóstico breve de su comunicación en redes.',
+            'message' => "Estimado/a {nombre}:\n\nEsperamos que se encuentre muy bien. En **{empresa}** revisamos la presencia digital de negocios de {rubro} y nos gustaría hacerle, sin costo ni compromiso, un diagnóstico breve de su comunicación actual.\n\nLe mostraremos:\n\n- Qué está funcionando y qué conviene ajustar.\n- Oportunidades concretas para llegar a más clientes.\n- Un posible plan de trabajo, si le interesa.\n\nSi desea recibirlo, solo tiene que responder este correo.",
+            'services' => false,
+            'meeting' => true,
+            'whatsapp' => 'Estimado/a {nombre}: le escribimos de {empresa}. Nos gustaría hacerle, sin costo, un diagnóstico breve de la comunicación de su negocio. ¿Le interesa que se lo enviemos? Muchas gracias.',
+        ],
+        'cierre' => [
+            'label' => 'Último aviso amable',
+            'subject' => '{nombre}: ¿lo dejamos para más adelante?',
+            'title' => 'Quedamos a su disposición',
+            'subtitle' => 'No queremos ser insistentes.',
+            'message' => "Estimado/a {nombre}:\n\nEscribimos algunas veces y no queremos resultarle insistentes. Si ahora no es el momento para mejorar la comunicación de su negocio, lo comprendemos perfectamente.\n\nQuedamos a su disposición: cuando lo necesite, basta con responder este correo y retomamos la conversación.\n\nMuchas gracias por su tiempo.",
+            'services' => false,
+            'meeting' => false,
+            'whatsapp' => 'Estimado/a {nombre}: no queremos ser insistentes. Si en algún momento le interesa mejorar la comunicación de su negocio, quedamos a su disposición. Muchas gracias por su tiempo.',
+        ],
     ],
 
     // Segundos entre un correo y el siguiente al enviar a varios.

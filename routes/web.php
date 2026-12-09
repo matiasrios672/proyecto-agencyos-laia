@@ -129,6 +129,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::middleware('can:leads.contact')->group(function () {
             Route::post('/vista-previa', [LeadController::class, 'preview'])->middleware('throttle:120,1')->name('preview');
+            Route::post('/prueba', [LeadController::class, 'test'])->middleware('throttle:10,1')->name('test');
             Route::post('/enviar', [LeadController::class, 'send'])->middleware('throttle:10,1')->name('send');
             Route::post('/{lead}/whatsapp', [LeadController::class, 'whatsapp'])->name('whatsapp');
         });

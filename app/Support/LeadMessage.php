@@ -26,9 +26,9 @@ class LeadMessage
         return [
             'nombre' => $lead?->name ?? 'Estudio Rivera',
             'asunto' => self::personalize($campaign['subject'], $lead),
-            'titulo' => self::personalize($campaign['title'], $lead),
+            'titulo' => self::personalize($campaign['title'] ?? '', $lead),
             'bajada' => self::personalize((string) ($campaign['subtitle'] ?? ''), $lead),
-            'mensaje' => self::personalize($campaign['message'], $lead),
+            'mensaje' => self::personalize($campaign['message'] ?? '', $lead),
             'servicios' => self::services($campaign['service_ids'] ?? []),
             'reunion' => ($campaign['meeting'] ?? false) ? self::meeting($campaign['meeting_url'] ?? null) : '',
         ];
