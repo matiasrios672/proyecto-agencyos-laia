@@ -130,7 +130,7 @@ class MailTemplates
      * Reemplaza variables y arma botones/paneles. $subject/$body permiten previsualizar texto sin guardar.
      *
      * @param  array<string, string|null>  $vars
-     * @return array{subject: string, body: string, motive: ?string}
+     * @return array{subject: string, body: string, motive: ?string, hero: ?array{eyebrow: string, title: string, subtitle: string}}
      */
     public static function render(string $key, array $vars, ?string $subject = null, ?string $body = null): array
     {
@@ -143,9 +143,10 @@ class MailTemplates
         $subjectText = trim(preg_replace('/\s+/', ' ', strip_tags($subjectText)));
 
         $bodyText = self::substitute($body ?? $current['body'], $values, $raw, escape: true);
+        [$hero, $bodyText] = self::hero($bodyText);
         $bodyText = self::components($bodyText);
 
-        return ['subject' => $subjectText, 'body' => $bodyText, 'motive' => $def['motive']];
+        return ['subject' => $subjectText, 'body' => $bodyText, 'motive' => $def['motive'], 'hero' => $hero];
     }
 
     /** HTML final del correo (con estilos en línea), tal como lo recibe la persona. */
@@ -156,6 +157,7 @@ class MailTemplates
         return (string) app(Markdown::class)->render('mail.template', [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'hero' => $rendered['hero'],
         ]);
     }
 
@@ -175,6 +177,28 @@ class MailTemplates
             // Texto de personas (nombres, mensajes): se escapa y los saltos de línea se respetan.
             return str_replace("\n", "  \n", e($value));
         }, $text);
+    }
+
+    /**
+     * Separa la portada del cuerpo: <x-portada etiqueta="…">Titular (1ª línea) y bajada (resto)</x-portada>.
+     * Se dibuja en la cabecera del correo, y la bajada es además el texto de vista previa de la bandeja.
+     *
+     * @return array{0: ?array{eyebrow: string, title: string, subtitle: string}, 1: string}
+     */
+    private static function hero(string $text): array
+    {
+        $hero = null;
+        $body = preg_replace_callback('/<x-portada(?:\s+etiqueta="([^"]*)")?\s*>(.*?)<\/x-portada>/s', function ($m) use (&$hero) {
+            $lines = collect(preg_split('/\R/', $m[2]))->map(fn ($line) => trim($line))->filter()->values();
+            $title = (string) $lines->shift();
+            if ($title !== '') {
+                $hero = ['eyebrow' => trim($m[1]), 'title' => $title, 'subtitle' => $lines->implode(' ')];
+            }
+
+            return '';
+        }, $text);
+
+        return [$hero, ltrim($body)];
     }
 
     /** Convierte [[boton: Texto | URL]] y <x-panel>…</x-panel> en HTML de correo. */
@@ -226,26 +250,44 @@ class MailTemplates
                 .'</td></tr></table>'."\n\n";
         }, $text);
 
+        // <x-destacado etiqueta="…">Cifra (1ª línea) y aclaración (resto)</x-destacado> → el dato que importa, bien grande.
+        $text = preg_replace_callback('/<x-destacado(?:\s+etiqueta="([^"]*)")?\s*>(.*?)<\/x-destacado>/s', function ($m) use ($font) {
+            $lines = collect(preg_split('/\R/', trim($m[2])))->map(fn ($line) => trim($line))->filter()->values();
+            $value = (string) $lines->shift();
+            if ($value === '') {
+                return '';
+            }
+            $note = $lines->implode(' ');
+
+            return "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 26px;"><tr><td align="center" style="background:#fdf3ea;border-radius:16px;padding:24px 20px;">'
+                .($m[1] !== '' ? '<div style="'.$font.'font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8f4a12;">'.$m[1].'</div>' : '')
+                .'<div class="stat-value" style="'.$font.'font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1.2;color:#162660;margin-top:6px;">'.$value.'</div>'
+                .($note !== '' ? '<div style="'.$font.'font-size:13px;color:#5b6489;margin-top:6px;">'.$note.'</div>' : '')
+                .'</td></tr></table>'."\n\n";
+        }, $text);
+
         $text = preg_replace_callback('/<x-detalle>(.*?)<\/x-detalle>/s', function ($m) use ($font) {
             $rows = collect(preg_split('/\R/', trim($m[1])))
                 ->map(fn ($line) => array_map('trim', explode(':', $line, 2)))
                 ->filter(fn ($p) => count($p) === 2 && $p[1] !== '')
+                ->values()
                 ->map(function ($p, $i) use ($font) {
                     $big = mb_strtolower($p[0]) === 'importe';
-                    $border = $i === 0 ? '' : 'border-top:1px solid #e3e7f1;';
+                    $border = $i === 0 ? '' : 'border-top:1px solid #e6e9f3;';
 
-                    return '<tr><td style="padding:12px 18px;'.$border.$font.'font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#8a93ad;width:38%;">'.$p[0].'</td>'
-                        .'<td style="padding:12px 18px;'.$border.$font.'text-align:right;color:#162660;'
-                        .($big ? 'font-size:22px;font-weight:800;' : 'font-size:14px;font-weight:600;').'">'.$p[1].'</td></tr>';
+                    return '<tr><td style="padding:13px 0;'.$border.$font.'font-size:12px;font-weight:600;color:#6f7894;width:38%;">'.$p[0].'</td>'
+                        .'<td style="padding:13px 0;'.$border.$font.'text-align:right;color:#162660;'
+                        .($big ? 'font-size:24px;font-weight:800;letter-spacing:-0.5px;' : 'font-size:14px;font-weight:600;').'">'.$p[1].'</td></tr>';
                 })->implode('');
 
-            return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 22px;background:#f7f8fc;border:1px solid #e3e7f1;border-top:4px solid #162660;border-radius:10px;">'.$rows.'</table>'."\n\n";
+            return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;"><tr><td style="border:1px solid #e6e9f3;border-radius:14px;padding:4px 20px;">'
+                .'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'.$rows.'</table></td></tr></table>'."\n\n";
         }, $text);
 
         return preg_replace_callback('/<x-pasos>(.*?)<\/x-pasos>/s', function ($m) use ($font) {
-            $rows = collect(preg_split('/\R/', trim($m[1])))->map('trim')->filter()->values()
-                ->map(fn ($step, $i) => '<tr><td valign="top" style="padding:0 12px 12px 0;width:28px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="width:26px;height:26px;border-radius:50%;background:#162660;color:#ffffff;'.$font.'font-size:12px;font-weight:700;">'.($i + 1).'</td></tr></table></td>'
-                    .'<td valign="top" style="padding:3px 0 12px;'.$font.'font-size:14px;line-height:1.5;color:#3b4460;">'.$step.'</td></tr>')
+            $rows = collect(preg_split('/\R/', trim($m[1])))->map(fn ($line) => trim($line))->filter()->values()
+                ->map(fn ($step, $i) => '<tr><td valign="top" style="padding:0 14px 14px 0;width:44px;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="30" height="30" style="width:30px;min-width:30px;height:30px;line-height:30px;border-radius:15px;background:#fdeadb;color:#162660;'.$font.'font-size:13px;font-weight:800;">'.($i + 1).'</td></tr></table></td>'
+                    .'<td valign="top" style="padding:5px 0 14px;'.$font.'font-size:14px;line-height:1.55;color:#3b4460;">'.$step.'</td></tr>')
                 ->implode('');
 
             return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px;">'.$rows.'</table>'."\n\n";

@@ -1,27 +1,15 @@
+@props(['motive' => null, 'hero' => null])
 <x-mail::layout>
-    {{-- Header --}}
-    <x-slot:header>
-        <x-mail::header :url="config('app.url')">
-            {{ config('app.name') }}
-        </x-mail::header>
-    </x-slot:header>
+{{-- Body --}}
+@if ($hero)
+{!! html_entity_decode(strip_tags($hero['title']), ENT_QUOTES) !!}
+{!! html_entity_decode(strip_tags($hero['subtitle']), ENT_QUOTES) !!}
 
-    {{-- Body --}}
-    {{ $slot }}
+@endif
+{{ $slot }}
 
-    {{-- Subcopy --}}
-    @isset($subcopy)
-        <x-slot:subcopy>
-            <x-mail::subcopy>
-                {{ $subcopy }}
-            </x-mail::subcopy>
-        </x-slot:subcopy>
-    @endisset
-
-    {{-- Footer --}}
-    <x-slot:footer>
-        <x-mail::footer>
-            © {{ date('Y') }} {{ config('app.name') }}. @lang('All rights reserved.')
-        </x-mail::footer>
-    </x-slot:footer>
+{{-- Footer --}}
+<x-slot:footer>
+© {{ date('Y') }} {{ \App\Support\Brand::company() }}
+</x-slot:footer>
 </x-mail::layout>

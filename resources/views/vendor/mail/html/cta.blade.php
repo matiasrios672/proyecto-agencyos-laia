@@ -1,16 +1,10 @@
 @props(['wa'])
 <table class="cta" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
-<td class="cta-cell" align="center">
+<td class="cta-cell" align="left">
 <p class="cta-title">{{ $wa['title'] }}</p>
 <p class="cta-text">{{ $wa['text'] }}</p>
-<table border="0" cellpadding="0" cellspacing="0" role="presentation" align="center">
-<tr>
-<td>
-<a href="{{ $wa['url'] }}" class="button button-whatsapp" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
-</td>
-</tr>
-</table>
+<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener">Escribinos por WhatsApp &rarr;</a>
 </td>
 </tr>
 </table>

@@ -197,6 +197,11 @@ export default function MailTemplateEdit({ template: t }: { template: Template }
                                         Formato: <code>[[boton: Texto | https://...]]</code>
                                     </span>
                                 </div>
+                                <p className="text-xs leading-relaxed text-muted-foreground">
+                                    Bloques: <code>{'<x-portada etiqueta="…">'}</code> titular y bajada de la cabecera · <code>{'<x-destacado etiqueta="…">'}</code> una cifra
+                                    grande · <code>{'<x-detalle>'}</code> filas “Etiqueta: valor” · <code>{'<x-pasos>'}</code> un paso por línea · <code>{'<x-panel>'}</code> recuadro.
+                                    Cada uno se cierra con su etiqueta, por ejemplo <code>{'</x-portada>'}</code>.
+                                </p>
                             </div>
 
                             {t.motive && t.whatsappReady === false && (

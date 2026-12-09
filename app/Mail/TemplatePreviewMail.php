@@ -30,6 +30,7 @@ class TemplatePreviewMail extends Mailable
         return new Content(markdown: 'mail.template', with: [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'hero' => $rendered['hero'],
         ]);
     }
 }

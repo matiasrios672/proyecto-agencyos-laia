@@ -2,10 +2,12 @@
 
 namespace App\Mail;
 
+use App\Support\Brand;
 use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -25,7 +27,13 @@ abstract class TemplateMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: MailTemplates::render($this->templateKey(), $this->templateVars())['subject']);
+        // Las respuestas van al email de contacto de Marca: el remitente puede ser de un dominio sin casilla.
+        $replyTo = Brand::contact()['email'];
+
+        return new Envelope(
+            replyTo: filter_var($replyTo, FILTER_VALIDATE_EMAIL) ? [new Address($replyTo, Brand::company())] : [],
+            subject: MailTemplates::render($this->templateKey(), $this->templateVars())['subject'],
+        );
     }
 
     public function content(): Content
@@ -35,6 +43,7 @@ abstract class TemplateMail extends Mailable implements ShouldQueue
         return new Content(markdown: 'mail.template', with: [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'hero' => $rendered['hero'],
         ]);
     }
 }

@@ -9,7 +9,11 @@
  * subject, body (Markdown), variables [nombre => [label, sample, raw?]].
  *
  * En asunto y cuerpo, {variable} se reemplaza por su valor (escapado; las `raw` ya vienen formateadas).
- * Un botón se escribe: [[boton: Texto | {url}]]
+ * Componentes:
+ *   <x-portada etiqueta="Categoría">Titular (1ª línea) y bajada</x-portada>   → cabecera y vista previa de la bandeja
+ *   <x-destacado etiqueta="Total">Cifra (1ª línea) y aclaración</x-destacado>
+ *   <x-detalle>Etiqueta: valor (una por línea)</x-detalle> · <x-pasos>un paso por línea</x-pasos> · <x-panel>…</x-panel>
+ *   [[boton: Texto | {url}]]
  */
 
 return [
@@ -27,12 +31,15 @@ return [
     'custom_starter' => [
         'subject' => '{asunto}',
         'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Novedades de {empresa}">
+{asunto}
+Hola, {nombre}. Esto es lo que queremos contarte.
+</x-portada>
 
 {mensaje}
 
-Saludos,<br>
-Equipo {empresa}
+Un abrazo,<br>
+**El equipo de {empresa}**
 MD,
     ],
 
@@ -46,22 +53,34 @@ MD,
             'motive' => 'sales',
             'locked' => false,
             'enabled' => true,
-            'subject' => 'Presupuesto {numero} · {empresa}',
+            'subject' => '{nombre}, tu propuesta está lista · {numero}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Tu propuesta">
+{nombre}, ya está lista
+La armamos a la medida de lo que necesitás. Mirala con calma.
+</x-portada>
 
-Gracias por tu interés en **{empresa}**. Te compartimos el presupuesto **{numero}** por un total de **{total}**.
-
+<x-destacado etiqueta="Presupuesto {numero}">
+{total}
 {vigencia_texto}
+</x-destacado>
 
-Adjuntamos el detalle en PDF, y también podés verlo online:
+En la propuesta vas a encontrar qué incluye cada servicio, cuánto cuesta y en qué condiciones. Te la adjuntamos en PDF y también la podés ver online:
 
-[[boton: Ver presupuesto | {url}]]
+[[boton: Ver mi propuesta | {url}]]
 
-Si querés ajustar algo o tenés dudas, respondé este correo y lo vemos juntos.
+## Cómo seguimos
 
-Saludos,<br>
-Equipo {empresa}
+<x-pasos>
+Revisá la propuesta y anotá cualquier duda.
+Respondé este correo si querés ajustar algo: la adaptamos juntos.
+Cuando nos des el OK, coordinamos el arranque.
+</x-pasos>
+
+Gracias por pensar en **{empresa}** para tu proyecto.
+
+Un abrazo,<br>
+**El equipo de {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del destinatario', 'sample' => 'Camila Fernández'],
@@ -82,12 +101,15 @@ MD,
             'enabled' => true,
             'subject' => '{asunto}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Novedades de {empresa}">
+{asunto}
+Hola, {nombre}. Esto es lo que queremos contarte.
+</x-portada>
 
 {mensaje}
 
-Saludos,<br>
-Equipo {empresa}
+Un abrazo,<br>
+**El equipo de {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del cliente', 'sample' => 'Estudio Rivera'],
@@ -107,11 +129,10 @@ MD,
             'enabled' => true,
             'subject' => 'Tu cobro {numero} {plazo} · {importe}',
             'body' => <<<'MD'
-<x-estado tono="aviso">Cobro {plazo}</x-estado>
-
-# Hola, {nombre} 👋
-
-Se acerca el vencimiento de tu cobro. Te dejamos todo el detalle para que lo abones cuando te quede cómodo.
+<x-portada etiqueta="Recordatorio de pago">
+Tu pago {plazo}
+Hola, {nombre}. Te dejamos todo a mano para que lo resuelvas en un minuto.
+</x-portada>
 
 <x-detalle>
 Concepto: {concepto}
@@ -124,7 +145,7 @@ Importe: {importe}
 {datos_bancarios}
 </x-panel>
 
-## ¿Cómo informar tu pago?
+## Cómo informar tu pago
 
 <x-pasos>
 Transferí el importe a los datos que figuran arriba.
@@ -132,7 +153,7 @@ Respondé este correo con el comprobante, o enviánoslo por WhatsApp.
 Lo registramos y te confirmamos que lo recibimos.
 </x-pasos>
 
-Si ya abonaste, no hace falta que hagas nada más: con el comprobante lo dejamos al día. ¡Gracias por confiar en nosotros!
+Si ya abonaste, con el comprobante lo dejamos al día. ¡Gracias por confiar en nosotros!
 
 Un abrazo,<br>
 **El equipo de {empresa}**
@@ -159,11 +180,10 @@ MD,
             'enabled' => true,
             'subject' => 'Tu cobro {numero} {plazo} · {importe}',
             'body' => <<<'MD'
-<x-estado tono="alerta">Pago pendiente · {plazo}</x-estado>
-
-# Hola, {nombre}
-
-Repasando nuestras cuentas, vemos que este cobro todavía no figura acreditado. Puede que se nos haya pasado el comprobante, así que te dejamos el detalle por si querés revisarlo.
+<x-portada etiqueta="Pago pendiente">
+{nombre}, quedó un pago por registrar
+El cobro {numero} {plazo}. Si ya lo abonaste, solo necesitamos el comprobante.
+</x-portada>
 
 <x-detalle>
 Concepto: {concepto}
@@ -180,10 +200,10 @@ Importe: {importe}
 
 <x-pasos>
 Respondé este correo con el comprobante, o enviánoslo por WhatsApp.
-Lo registramos y te confirmamos al instante.
+Lo registramos y te confirmamos que lo recibimos.
 </x-pasos>
 
-Si todavía no pudiste abonarlo, escribinos y buscamos juntos la mejor forma de ponerlo al día. Estamos para ayudarte.
+Si todavía no pudiste abonarlo, escribinos y buscamos juntos la mejor forma de ponerlo al día.
 
 Un abrazo,<br>
 **El equipo de {empresa}**
@@ -209,14 +229,20 @@ MD,
             'enabled' => true,
             'subject' => 'Se generó una liquidación a tu favor · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Liquidaciones">
+Tenés una liquidación a favor
+{nombre}, se cobró {cliente} y ya está registrada tu parte.
+</x-portada>
 
-Se cobró **{cliente}** y te corresponden **{importe}**.
+<x-destacado etiqueta="Te corresponden">
+{importe}
+Cliente: {cliente}
+</x-destacado>
 
 [[boton: Ver mis liquidaciones | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -236,14 +262,19 @@ MD,
             'enabled' => true,
             'subject' => 'Te liquidaron {importe} · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Liquidaciones">
+¡Pago enviado!
+{nombre}, ya te liquidamos. Gracias por tu trabajo.
+</x-portada>
 
-Te liquidamos **{importe}**. Podés ver el detalle en tu panel.
+<x-destacado etiqueta="Te liquidamos">
+{importe}
+</x-destacado>
 
-[[boton: Ver mis liquidaciones | {url}]]
+[[boton: Ver el detalle | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -263,14 +294,17 @@ MD,
             'enabled' => true,
             'subject' => 'Te asignaron un cliente: {cliente}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Nuevo cliente">
+Sumaste un cliente: {cliente}
+{nombre}, {asignado_por} te asignó para trabajar con esta cuenta.
+</x-portada>
 
-**{asignado_por}** te asignó al cliente **{cliente}**.
+En la ficha tenés los datos de contacto, el equipo y los accesos que necesitás para empezar.
 
 [[boton: Abrir el cliente | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
@@ -290,14 +324,15 @@ MD,
             'enabled' => false,
             'subject' => 'Te asignaron una tarjeta en {cliente}',
             'body' => <<<'MD'
-# Hola, {nombre}
-
-**{asignado_por}** te asignó la tarjeta **«{tarjeta}»** en el tablero de **{cliente}**.
+<x-portada etiqueta="Nueva tarea">
+{tarjeta}
+{nombre}, {asignado_por} te asignó esta tarjeta en el tablero de {cliente}.
+</x-portada>
 
 [[boton: Abrir el tablero | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
@@ -318,16 +353,17 @@ MD,
             'enabled' => false,
             'subject' => '{autor} te mencionó en un mensaje',
             'body' => <<<'MD'
-# Hola, {nombre}
-
-**{autor}** te mencionó:
+<x-portada etiqueta="Mensajes">
+{autor} te mencionó
+{nombre}, te están esperando en la conversación.
+</x-portada>
 
 > {vista_previa}
 
-[[boton: Abrir la conversación | {url}]]
+[[boton: Responder | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona mencionada', 'sample' => 'Julián Pérez'],
@@ -346,20 +382,29 @@ MD,
             'motive' => 'support',
             'locked' => true,
             'enabled' => true,
-            'subject' => 'Te invitamos a Agency OS · {empresa}',
+            'subject' => '{nombre}, tu acceso a Agency OS está listo · {empresa}',
             'body' => <<<'MD'
-# ¡Hola, {nombre}!
+<x-portada etiqueta="Bienvenida al equipo">
+¡Hola, {nombre}! Tu lugar ya está listo
+Te dieron de alta en Agency OS, el espacio de trabajo de {empresa}.
+</x-portada>
 
-Te dieron de alta en Agency OS, el backoffice de {empresa}.
+Solo falta que elijas tu contraseña:
 
-Para empezar, configurá tu contraseña con el siguiente botón:
+[[boton: Crear mi contraseña | {url}]]
 
-[[boton: Configurar mi contraseña | {url}]]
+## Qué vas a encontrar
 
-El enlace es personal y vence en {horas} horas. Si vence, pedile a Dirección que te reenvíe la invitación.
+<x-pasos>
+Tus clientes asignados, con sus datos y accesos.
+Las grillas de contenido y los tableros de tareas.
+Los mensajes del equipo y tus liquidaciones.
+</x-pasos>
+
+El enlace es personal, sirve una sola vez y vence en {horas} horas. Si vence, pedile a Dirección que te reenvíe la invitación.
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -378,7 +423,10 @@ MD,
             'enabled' => true,
             'subject' => 'Restablecé tu contraseña · {empresa}',
             'body' => <<<'MD'
-# ¡Hola, {nombre}!
+<x-portada etiqueta="Seguridad">
+Elegí una contraseña nueva
+{nombre}, en un minuto volvés a entrar.
+</x-portada>
 
 Recibimos un pedido para restablecer la contraseña de tu cuenta en Agency OS.
 
@@ -389,7 +437,7 @@ El enlace es personal, se puede usar una sola vez y vence en {minutos} minutos.
 Si no lo pediste vos, ignorá este correo: tu contraseña actual sigue siendo la misma.
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -408,16 +456,19 @@ MD,
             'enabled' => true,
             'subject' => 'Ingresaste con un código de recuperación · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Alerta de seguridad">
+Se usó un código de recuperación
+{nombre}, alguien ingresó a tu cuenta con uno de tus códigos.
+</x-portada>
 
-Ingresaste a Agency OS con un código de recuperación. Cada código se usa una sola vez. {restantes_texto}
+Cada código se usa una sola vez. {restantes_texto}
 
 **Si no fuiste vos, cambiá tu contraseña ahora.**
 
-[[boton: Ir a mi perfil | {url}]]
+[[boton: Revisar mi cuenta | {url}]]
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -436,16 +487,19 @@ MD,
             'enabled' => true,
             'subject' => 'Restablecieron tu verificación en dos pasos · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Alerta de seguridad">
+Tu verificación en dos pasos se desactivó
+{nombre}, hay un cambio de seguridad en tu cuenta.
+</x-portada>
 
-**{quien}** desactivó tu verificación en dos pasos (por ejemplo, por un dispositivo perdido). Volvé a activarla desde tu perfil.
+**{quien}** la restableció (por ejemplo, por un dispositivo perdido). Volvé a activarla desde tu perfil para que tu cuenta siga protegida.
 
-[[boton: Ir a mi perfil | {url}]]
+[[boton: Activarla de nuevo | {url}]]
 
 Si no esperabas este cambio, avisanos.
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -464,16 +518,19 @@ MD,
             'enabled' => true,
             'subject' => 'Cambiaron tu contraseña · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
+<x-portada etiqueta="Alerta de seguridad">
+Cambiaron tu contraseña
+{nombre}, hay un cambio de seguridad en tu cuenta.
+</x-portada>
 
-**{quien}** cambió la contraseña de tu cuenta. Te la va a pasar por un medio seguro. Cuando ingreses, te recomendamos cambiarla desde tu perfil.
+**{quien}** actualizó la contraseña de tu cuenta. Te la va a pasar por un medio seguro. Cuando ingreses, te recomendamos cambiarla desde tu perfil.
 
 [[boton: Ir a mi perfil | {url}]]
 
 Si no esperabas este cambio, avisanos de inmediato.
 
 Saludos,<br>
-Equipo {empresa}
+**Equipo {empresa}**
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
@@ -493,16 +550,14 @@ MD,
             'enabled' => false,
             'subject' => '{titulo} · {empresa}',
             'body' => <<<'MD'
-# Hola, {nombre}
-
-**{titulo}**
+<x-portada etiqueta="LaiaTime">
+{titulo}
+{nombre}, hay una novedad en la integración.
+</x-portada>
 
 {detalle}
 
 [[boton: Abrir LaiaTime | {url}]]
-
-Saludos,<br>
-Equipo {empresa}
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Matías Ríos'],

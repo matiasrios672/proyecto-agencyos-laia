@@ -175,3 +175,27 @@ describe('plantillas propias', function () {
         expect(AnnouncementMail::keyFor($a))->toBe('announcement.sent');
     });
 });
+
+describe('portada, destacado y respuestas', function () {
+    it('no recorta cifras ni pasos que terminan en el número de línea', function () {
+        $html = MailTemplates::html('announcement.sent', ['nombre' => 'A', 'asunto' => 'A', 'mensaje' => 'm'], 'S',
+            "<x-destacado etiqueta=\"Total\">\nARS 450.000,00\n</x-destacado>\n\n<x-pasos>\nPlan 2030\nSon 21\n</x-pasos>");
+
+        expect($html)->toContain('ARS 450.000,00')->toContain('Plan 2030')->toContain('Son 21');
+    });
+
+    it('la portada va en la cabecera, con las variables escapadas', function () {
+        $rendered = MailTemplates::render('announcement.sent', ['nombre' => 'Ana', 'asunto' => '<b>Hola</b>', 'mensaje' => 'm']);
+
+        expect($rendered['hero']['title'])->toBe('&lt;b&gt;Hola&lt;/b&gt;')
+            ->and($rendered['hero']['subtitle'])->toContain('Ana')
+            ->and($rendered['body'])->not->toContain('x-portada');
+    });
+
+    it('las respuestas del cliente van al email de contacto', function () {
+        Settings::set('brand.email', 'hola@laia.test');
+        $mail = new AnnouncementMail(new Announcement(['subject' => 'x', 'body' => 'y']), 'Ana');
+
+        expect($mail->envelope()->replyTo[0]->address)->toBe('hola@laia.test');
+    });
+});

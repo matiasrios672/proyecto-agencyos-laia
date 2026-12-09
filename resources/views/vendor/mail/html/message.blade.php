@@ -1,8 +1,8 @@
-@props(['motive' => null])
-<x-mail::layout>
+@props(['motive' => null, 'hero' => null])
+<x-mail::layout :preheader="$hero['subtitle'] ?? null">
 {{-- Header --}}
 <x-slot:header>
-<x-mail::header :url="\App\Support\Brand::contact()['website'] ?? config('app.url')" />
+<x-mail::header :url="\App\Support\Brand::contact()['website'] ?? config('app.url')" :hero="$hero" />
 </x-slot:header>
 
 {{-- Body --}}

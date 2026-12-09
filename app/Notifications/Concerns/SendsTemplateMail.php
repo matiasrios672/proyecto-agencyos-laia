@@ -28,6 +28,6 @@ trait SendsTemplateMail
 
         return (new MailMessage)
             ->subject($rendered['subject'])
-            ->markdown('mail.template', ['bodyMarkdown' => $rendered['body'], 'motive' => $rendered['motive']]);
+            ->markdown('mail.template', ['bodyMarkdown' => $rendered['body'], 'motive' => $rendered['motive'], 'hero' => $rendered['hero']]);
     }
 }

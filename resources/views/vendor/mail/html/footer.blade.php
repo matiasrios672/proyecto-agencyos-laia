@@ -2,38 +2,43 @@
     $brand = \App\Support\Brand::class;
     $contact = $brand::contact();
     $waUrl = $brand::whatsappGeneralUrl();
+    $links = array_filter([
+        'Sitio web' => $contact['website'],
+        'Instagram' => $contact['instagram'],
+        'WhatsApp' => $waUrl,
+    ]);
 @endphp
 <tr>
 <td>
-<table class="footer" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
+<table class="footer" align="center" width="600" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td class="footer-cell" align="center">
+<img src="{{ rtrim((string) config('app.url'), '/') }}/brand/isotipo.png" class="footer-mark" width="34" alt="">
+<p class="footer-brand">{{ $brand::company() }}</p>
+@if ($links)
 <p class="footer-links">
-@if ($contact['website'])
-<a href="{{ $contact['website'] }}" target="_blank" rel="noopener">{{ preg_replace('#^https?://#', '', rtrim($contact['website'], '/')) }}</a>
-@endif
-@if ($contact['email'])
-&nbsp;·&nbsp; <a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a>
-@endif
-@if ($contact['phone'])
-&nbsp;·&nbsp; <a href="{{ $brand::phoneHref($contact['phone']) ?? '#' }}">{{ $contact['phone'] }}</a>
-@endif
+@foreach ($links as $label => $href)
+<a href="{{ $href }}" class="footer-pill" target="_blank" rel="noopener">{{ $label }}</a>
+@endforeach
 </p>
-<p class="footer-links">
-@if ($waUrl)
-<a href="{{ $waUrl }}" target="_blank" rel="noopener">WhatsApp</a>
 @endif
-@if ($waUrl && $contact['instagram'])
+@if ($contact['email'] || $contact['phone'])
+<p class="footer-contact">
+@if ($contact['email'])
+<a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a>
+@endif
+@if ($contact['email'] && $contact['phone'])
 &nbsp;·&nbsp;
 @endif
-@if ($contact['instagram'])
-<a href="{{ $contact['instagram'] }}" target="_blank" rel="noopener">Instagram</a>
+@if ($contact['phone'])
+<a href="{{ $brand::phoneHref($contact['phone']) ?? '#' }}">{{ $contact['phone'] }}</a>
 @endif
 </p>
+@endif
 @if ($contact['address'])
 <p class="footer-address">{{ $contact['address'] }}</p>
 @endif
-<p class="footer-legal">Recibiste este correo porque trabajás con {{ $brand::shortName() }}.<br>© {{ date('Y') }} {{ $brand::company() }}</p>
+<p class="footer-legal">Te escribimos porque tenés una consulta, un servicio o una cuenta con {{ $brand::shortName() }}.<br>© {{ date('Y') }} {{ $brand::company() }}</p>
 </td>
 </tr>
 </table>
