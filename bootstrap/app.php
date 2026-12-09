@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApplyViewAs;
 use App\Http\Middleware\AuthenticateSessionForUser;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureTwoFactorSetup;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             AuthenticateSessionForUser::class,
+            ApplyViewAs::class,
             EnsureUserIsActive::class,
             EnsurePasswordIsChanged::class,
             EnsureTwoFactorSetup::class,

@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
-import { Bell, BellOff, Building2, CheckCheck, MessageSquare, Power, User as UserIcon, Wallet, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, Building2, CheckCheck, Eye, MessageSquare, Power, User as UserIcon, Wallet, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Avatar } from '@/components/avatar';
@@ -11,6 +11,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -286,7 +287,8 @@ export function NotificationsMenu() {
 /* ───────────────────────────── Perfil ───────────────────────────── */
 
 export function ProfileMenu() {
-    const user = usePage<SharedProps>().props.auth!.user;
+    const { auth, view_as_options: viewAs } = usePage<SharedProps>().props;
+    const user = auth!.user;
 
     return (
         <DropdownMenu>
@@ -314,6 +316,20 @@ export function ProfileMenu() {
                         <UserIcon /> Mi perfil
                     </Link>
                 </DropdownMenuItem>
+                {viewAs.length > 0 && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground"><Eye className="size-3.5" /> Ver como (solo lectura)</DropdownMenuLabel>
+                        <div className="max-h-56 overflow-y-auto">
+                            {viewAs.map((p) => (
+                                <DropdownMenuItem key={p.id} onSelect={() => router.post(`/ver-como/${p.id}`)}>
+                                    <span className="truncate">{p.name}</span>
+                                    <span className="ml-auto text-xs text-muted-foreground">{p.role_label}</span>
+                                </DropdownMenuItem>
+                            ))}
+                        </div>
+                    </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => router.post('/logout')} className="text-danger data-[highlighted]:bg-danger/10 [&_svg]:text-danger">
                     <Power /> Cerrar sesión

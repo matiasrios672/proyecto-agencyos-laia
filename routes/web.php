@@ -28,6 +28,7 @@ use App\Http\Controllers\PushController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\VaultItemController;
+use App\Http\Controllers\ViewAsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -162,6 +163,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{item}', [VaultItemController::class, 'destroy'])->name('destroy');
         Route::post('/{item}/revelar', [VaultItemController::class, 'reveal'])->middleware('throttle:30,1')->name('reveal');
     });
+
+    // «Ver como» (solo lectura): el Superadmin mira el sistema como otra persona.
+    Route::post('/ver-como/salir', [ViewAsController::class, 'stop'])->name('view_as.stop');
+    Route::post('/ver-como/{user}', [ViewAsController::class, 'start'])->name('view_as.start');
 
     // Alta / baja de empleados.
     Route::prefix('/equipo')->name('employees.')->group(function () {

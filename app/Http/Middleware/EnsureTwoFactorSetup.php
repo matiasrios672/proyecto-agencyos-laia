@@ -17,7 +17,7 @@ class EnsureTwoFactorSetup
     {
         $user = $request->user();
 
-        if (! $user || $user->hasTwoFactorEnabled() || ! TwoFactor::requiredFor($user)) {
+        if (! $user || $request->attributes->get('view_as') || $user->hasTwoFactorEnabled() || ! TwoFactor::requiredFor($user)) {
             return $next($request);
         }
 

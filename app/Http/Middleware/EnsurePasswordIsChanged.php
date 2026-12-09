@@ -16,7 +16,7 @@ class EnsurePasswordIsChanged
     {
         $user = $request->user();
 
-        if (! $user || ! $user->must_change_password) {
+        if (! $user || $request->attributes->get('view_as') || ! $user->must_change_password) {
             return $next($request);
         }
 

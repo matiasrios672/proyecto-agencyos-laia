@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
     Building2,
@@ -126,7 +126,7 @@ function usePersisted<T>(key: string, initial: T): [T, (v: T) => void] {
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
     const page = usePage<SharedProps>();
-    const { auth, flash } = page.props;
+    const { auth, flash, view_as: viewAs } = page.props;
     const current = page.url.split('?')[0];
     const [open, setOpen] = useState(false);
     const [closedGroups, setClosedGroups] = usePersisted<string[]>('laia.sidebar.closed', []);
@@ -266,6 +266,14 @@ export default function AppLayout({ title, children }: { title: string; children
                         <PowerButton />
                     </div>
                 </header>
+                {viewAs && (
+                    <div role="status" className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-sm md:px-8">
+                        <span>
+                            <strong>Viendo como {viewAs.name}</strong> ({viewAs.role_label}). Es solo lectura: no se puede cambiar nada.
+                        </span>
+                        <Button size="sm" variant="outline" onClick={() => router.post('/ver-como/salir')}>Volver a mi vista</Button>
+                    </div>
+                )}
                 <main className="mx-auto w-full max-w-6xl px-4 py-7 pb-28 md:px-8 md:pb-7">{children}</main>
             </div>
 

@@ -15,6 +15,8 @@ export interface SharedProps {
     app: { name: string };
     auth: { user: AuthUser; permissions: string[] } | null;
     unread_notifications: number;
+    view_as: { name: string; role_label: string | null } | null;
+    view_as_options: { id: number; name: string; role_label: string | null }[];
     flash: { success: string | null; error: string | null };
     [key: string]: unknown;
 }

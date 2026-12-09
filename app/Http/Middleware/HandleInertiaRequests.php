@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -47,7 +48,7 @@ class HandleInertiaRequests extends Middleware
                     'role' => $request->user()->roleName(),
                     'role_label' => config('laia.role_labels.'.$request->user()->roleName()),
                     'is_sysadmin' => $request->user()->isSysadmin(),
-                    'must_change_password' => (bool) $request->user()->must_change_password,
+                    'must_change_password' => (bool) $request->user()->must_change_password && ! $request->attributes->get('view_as'),
                 ],
                 'permissions' => $request->user()->isSysadmin()
                     ? collect(config('laia.permissions'))->flatMap(fn ($g) => array_keys($g))->values()
@@ -55,6 +56,12 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             // Contador de la campana listo al renderizar: evita el parpadeo del badge al navegar entre páginas.
             'unread_notifications' => fn () => $request->user()?->unreadNotifications()->count() ?? 0,
+            // «Ver como»: quién está mirando (banner con salida) y a quién puede mirar el Superadmin.
+            'view_as' => fn () => $request->attributes->get('view_as') ? ['name' => $request->user()->name, 'role_label' => config('laia.role_labels.'.$request->user()->roleName())] : null,
+            'view_as_options' => fn () => $request->user()?->isSysadmin() && ! $request->attributes->get('view_as')
+                ? User::role(['dueno', 'empleado'])->where('is_active', true)->with('roles')->orderBy('name')->get()
+                    ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'role_label' => config('laia.role_labels.'.$u->roleName())])->values()
+                : [],
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
