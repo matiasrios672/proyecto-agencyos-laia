@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\TeamPayout;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,6 +41,7 @@ class PayoutSettled extends Notification implements ShouldQueue
         return [
             'nombre' => $notifiable->name,
             'importe' => Money::format($this->payout->amount, $this->payout->currency),
+            'ficha' => MailTemplates::detail(['Importe liquidado' => Money::format($this->payout->amount, $this->payout->currency), 'Fecha de pago' => ($this->payout->settled_at ?? now())->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y'), 'Nota' => $this->payout->settlement_note, 'Estado' => 'Pagada']),
             'url' => url('/liquidaciones'),
         ];
     }

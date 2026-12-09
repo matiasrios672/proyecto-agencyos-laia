@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Client;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -41,6 +42,12 @@ class ClientAssigned extends Notification implements ShouldQueue
             'nombre' => $notifiable->name,
             'cliente' => $this->client->displayName(),
             'asignado_por' => $this->assignedBy,
+            'ficha' => MailTemplates::detail([
+                'Contacto' => $this->client->contact_name,
+                'Email' => $this->client->email,
+                'Teléfono' => $this->client->phone ?: $this->client->whatsapp,
+                'Servicios activos' => $this->client->services()->where('status', 'activo')->orderBy('name')->pluck('name')->implode(', '),
+            ]),
             'url' => url("/clientes/{$this->client->id}"),
         ];
     }

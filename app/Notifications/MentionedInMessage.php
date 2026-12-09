@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Message;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
@@ -51,6 +52,7 @@ class MentionedInMessage extends Notification implements ShouldQueue
             'nombre' => $notifiable->name,
             'autor' => $this->authorName,
             'vista_previa' => Str::of($this->message->body)->replaceMatches('/\s+/u', ' ')->limit(140)->toString(),
+            'ficha' => MailTemplates::detail(['Enviado' => $this->message->created_at?->locale('es')->translatedFormat('j \\d\\e F, H:i')]),
             'url' => url("/mensajes?c={$this->conversationId}"),
         ];
     }

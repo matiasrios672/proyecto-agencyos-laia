@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -38,6 +39,7 @@ class TwoFactorWasReset extends Notification implements ShouldQueue
     {
         return [
             'nombre' => $notifiable->name,
+            'ficha' => MailTemplates::detail(['Cuenta' => $notifiable->email, 'Restablecida por' => $this->resetBy, 'Fecha y hora' => now()->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y, H:i').' h']),
             'quien' => $this->resetBy,
             'url' => url('/perfil'),
         ];

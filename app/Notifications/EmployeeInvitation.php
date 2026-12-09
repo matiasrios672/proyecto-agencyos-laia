@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -32,6 +33,12 @@ class EmployeeInvitation extends Notification implements ShouldQueue
             'nombre' => $notifiable->name,
             'url' => URL::temporarySignedRoute('invitation.show', now()->addHours(self::VALID_HOURS), ['user' => $notifiable->id]),
             'horas' => (string) self::VALID_HOURS,
+            'ficha' => MailTemplates::detail([
+                'Su usuario' => $notifiable->email,
+                'Puesto' => $notifiable->job_title,
+                'Rol' => $notifiable->roleName() ? ucfirst((string) $notifiable->roleName()) : null,
+                'El enlace vence' => now()->addHours(self::VALID_HOURS)->locale('es')->translatedFormat('j \\d\\e F, H:i').' h',
+            ]),
         ];
     }
 }

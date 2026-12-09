@@ -17,7 +17,7 @@ class MailStyle
     {
         $key = (string) (config('laia.mail_style') ?: Settings::get('mail.style'));
 
-        return array_key_exists($key, self::STYLES) ? $key : 'marino';
+        return array_key_exists($key, self::STYLES) ? $key : 'moderno';
     }
 
     /** Valores que usan los componentes con estilos en línea (estado, destacado, detalle, pasos, servicios). */
@@ -33,7 +33,7 @@ class MailStyle
             'stepRadius' => '2px',
             'stepBg' => '#162660',
             'stepFg' => '#ffffff',
-            'stepBorder' => 'none',
+            'stepBorder' => '',
             'statBox' => 'background:#f4f6fb;border-left:3px solid #f5a773;',
             'statLabel' => '#b0642a',
             'statValue' => '#162660',
@@ -44,6 +44,7 @@ class MailStyle
             'detailInner' => '',
             'amountFont' => "Georgia,'Times New Roman',serif",
             'serviceRule' => 'border-top:1px solid #e3e7f1;',
+            'servicePad' => '14px 2px 12px',
         ];
 
         return match (self::key()) {
@@ -70,7 +71,8 @@ class MailStyle
                 'detailBox' => 'background:#f6f8fc;border-radius:14px;',
                 'detailInner' => 'padding:6px 20px;',
                 'amountFont' => "'Montserrat','Segoe UI',Arial,sans-serif",
-                'serviceRule' => 'border-top:1px solid #e3e7f1;',
+                'serviceRule' => 'background:#f6f8fc;border-radius:12px;',
+                'servicePad' => '14px 18px',
             ]),
             default => array_merge($base, [
                 'statBox' => 'background:#162660;border-radius:2px;',

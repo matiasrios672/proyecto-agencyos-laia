@@ -89,22 +89,42 @@ MD,
             'body' => <<<'MD'
 <x-portada etiqueta="Presupuesto {numero}">
 Su propuesta está lista
+{vigencia_texto}
 </x-portada>
 
 Hola {nombre},
 
 Preparamos la propuesta a partir de lo que conversamos. Va adjunta en PDF y también puede verla en línea.
 
-<x-destacado etiqueta="Total">
+<x-destacado etiqueta="Total de la propuesta">
 {total}
 {vigencia_texto}
 </x-destacado>
 
+## Qué incluye
+
+{servicios}
+
+## Resumen
+
+{desglose}
+
 [[boton: Ver la propuesta | {url}]]
 
-Si está de acuerdo, responda este correo y coordinamos el inicio. Si desea ajustar algo, indíquenos qué y lo revisamos juntos.
+## Cómo seguimos
+
+<x-pasos>
+Revise la propuesta y anote cualquier duda o ajuste que necesite.
+Responda este correo con su conformidad y coordinamos el inicio.
+Le enviamos el primer cobro y comenzamos a trabajar.
+</x-pasos>
+
+{contacto}
 MD,
             'variables' => [
+                'servicios' => ['label' => 'Servicios del presupuesto, con su valor', 'sample' => "<x-servicios>\nCommunity management | 1 × ARS 250.000,00 · mensual\nIdentidad visual | ARS 200.000,00 · pago único\n</x-servicios>", 'raw' => true],
+                'desglose' => ['label' => 'Resumen: servicios, subtotal, descuento y vigencia', 'sample' => "<x-detalle>\nPresupuesto: P-2026-0042\nServicios incluidos: 2\nSubtotal: ARS 450.000,00\nVálido hasta: 30 de diciembre de 2026\n</x-detalle>", 'raw' => true],
+                'contacto' => ['label' => 'Línea con la persona que armó el presupuesto', 'sample' => 'Su contacto: Matías Ríos · Dirección.', 'raw' => true],
                 'nombre' => ['label' => 'Nombre del destinatario', 'sample' => 'Camila Fernández'],
                 'numero' => ['label' => 'Número de presupuesto', 'sample' => 'P-2026-0042'],
                 'total' => ['label' => 'Total formateado', 'sample' => 'ARS 450.000,00'],
@@ -151,21 +171,36 @@ MD,
             'body' => <<<'MD'
 <x-portada etiqueta="Cobro {numero}">
 Su pago {plazo}
+Un recordatorio para que no se le pase.
 </x-portada>
+
+<x-estado tono="aviso">Próximo vencimiento</x-estado>
 
 Hola {nombre}, le recordamos el próximo vencimiento:
 
+<x-destacado etiqueta="Importe a pagar">
+{importe}
+Vence el {vencimiento}
+</x-destacado>
+
 <x-detalle>
+Cobro: {numero}
 Concepto: {concepto}
-Vencimiento: {vencimiento}
-Importe: {importe}
 </x-detalle>
 
 <x-panel>
 {datos_bancarios}
 </x-panel>
 
-Al transferir, envíenos el comprobante y registramos el pago. Si ya lo hizo, ignore este aviso.
+## Cómo pagar
+
+<x-pasos>
+Transfiera el importe a la cuenta indicada arriba.
+Envíenos el comprobante respondiendo este correo.
+Registramos el pago y le confirmamos la acreditación.
+</x-pasos>
+
+Si ya lo hizo, ignore este aviso.
 MD,
             'variables' => [
                 'plazo' => ['label' => 'Plazo del cobro (vence hoy / mañana / en N días)', 'sample' => 'vence en 3 días'],
@@ -191,19 +226,34 @@ MD,
             'body' => <<<'MD'
 <x-portada etiqueta="Cobro {numero}">
 Tenemos un pago pendiente
+Le pedimos que lo regularice a la brevedad.
 </x-portada>
+
+<x-estado tono="alerta">Pago vencido</x-estado>
 
 Hola {nombre}, el siguiente cobro {plazo} y todavía no lo vemos acreditado:
 
+<x-destacado etiqueta="Importe a pagar">
+{importe}
+Venció el {vencimiento}
+</x-destacado>
+
 <x-detalle>
+Cobro: {numero}
 Concepto: {concepto}
-Venció el: {vencimiento}
-Importe: {importe}
 </x-detalle>
 
 <x-panel>
 {datos_bancarios}
 </x-panel>
+
+## Cómo pagar
+
+<x-pasos>
+Transfiera el importe a la cuenta indicada arriba.
+Envíenos el comprobante respondiendo este correo.
+Registramos el pago y le confirmamos la acreditación.
+</x-pasos>
 
 Si ya pagó, envíenos el comprobante y lo registramos. Si necesita otra fecha o forma de pago, avísenos y lo resolvemos.
 MD,
@@ -235,18 +285,26 @@ Corresponde al cobro de {cliente}.
 
 Hola {nombre},
 
-Le informamos que se registró el cobro del cliente **{cliente}** y, en consecuencia, se generó la liquidación que le corresponde.
+Se registró el cobro del cliente **{cliente}** y se generó la liquidación que le corresponde.
 
 <x-destacado etiqueta="Importe a su favor">
 {importe}
-Cliente: {cliente}
 </x-destacado>
 
-Puede consultar el detalle y el estado en su panel. Cuando se efectúe el pago recibirá un nuevo aviso.
+{ficha}
+
+## Qué sigue
+
+<x-pasos>
+Dirección revisa la liquidación y programa el pago.
+Cuando se efectúe, recibirá un nuevo aviso con la confirmación.
+Puede seguir el estado en cualquier momento desde su panel.
+</x-pasos>
 
 [[boton: Ver mis liquidaciones | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Detalle de la liquidación', 'sample' => "<x-detalle>\nCliente que pagó: Estudio Rivera\nImporte a su favor: ARS 54.000,00\nRegistrada: 9 de diciembre de 2026, 10:30\nEstado: Pendiente de liquidar\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'cliente' => ['label' => 'Cliente que pagó', 'sample' => 'Estudio Rivera'],
                 'importe' => ['label' => 'Importe de la liquidación', 'sample' => 'ARS 54.000,00'],
@@ -271,17 +329,20 @@ Muchas gracias por su trabajo.
 
 Hola {nombre},
 
-Le informamos que se registró el pago de su liquidación.
+Se registró el pago de su liquidación.
 
 <x-destacado etiqueta="Importe liquidado">
 {importe}
 </x-destacado>
+
+{ficha}
 
 El detalle queda disponible en su panel. Si el importe no figura acreditado en su cuenta, comuníquese con Dirección.
 
 [[boton: Ver el detalle | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Detalle del pago', 'sample' => "<x-detalle>\nImporte liquidado: ARS 54.000,00\nFecha de pago: 9 de diciembre de 2026\nEstado: Pagada\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'importe' => ['label' => 'Importe liquidado', 'sample' => 'ARS 54.000,00'],
                 'url' => ['label' => 'Enlace a liquidaciones', 'sample' => 'https://agencyos.example.com/liquidaciones'],
@@ -308,6 +369,8 @@ Hola {nombre},
 
 Le informamos que **{asignado_por}** le asignó el cliente **{cliente}**.
 
+{ficha}
+
 En la ficha encontrará la información disponible para comenzar a trabajar. Le sugerimos:
 
 <x-pasos>
@@ -319,6 +382,7 @@ Consultar con quien le hizo la asignación cualquier duda sobre el alcance.
 [[boton: Abrir la ficha del cliente | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Ficha del cliente: contacto, servicios y quién lo asignó', 'sample' => "<x-detalle>\nContacto: Laura Rivera\nEmail: contacto@rivera.com\nTeléfono: +54 9 342 555 0000\nServicios activos: Community management, Pauta publicitaria\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
                 'cliente' => ['label' => 'Nombre del cliente', 'sample' => 'Estudio Rivera'],
                 'asignado_por' => ['label' => 'Quién hizo la asignación', 'sample' => 'Matías Ríos'],
@@ -343,13 +407,16 @@ Tiene una nueva tarea asignada
 
 Hola {nombre},
 
-**{asignado_por}** le asignó la tarea **«{tarjeta}»** en el tablero del cliente **{cliente}**.
+**{asignado_por}** le asignó una nueva tarea en el tablero de **{cliente}**.
 
-En el tablero puede ver su descripción, prioridad y fecha, y actualizar su avance.
+{ficha}
+
+En el tablero puede ver su descripción y actualizar su avance.
 
 [[boton: Abrir el tablero | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Ficha de la tarea: etapa, prioridad y fecha', 'sample' => "<x-detalle>\nCliente: Estudio Rivera\nEtapa: En curso\nPrioridad: Alta\nFecha límite: 20 de diciembre de 2026\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona asignada', 'sample' => 'Julián Pérez'],
                 'tarjeta' => ['label' => 'Título de la tarjeta', 'sample' => 'Diseñar pieza de Navidad'],
                 'cliente' => ['label' => 'Cliente del tablero', 'sample' => 'Estudio Rivera'],
@@ -379,11 +446,14 @@ Hola {nombre},
 
 > {vista_previa}
 
+{ficha}
+
 Puede leer la conversación completa y responder desde Agency OS.
 
 [[boton: Abrir la conversación | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Datos del mensaje', 'sample' => "<x-detalle>\nEnviado: 9 de diciembre, 10:30\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona mencionada', 'sample' => 'Julián Pérez'],
                 'autor' => ['label' => 'Quién escribió el mensaje', 'sample' => 'Matías Ríos'],
                 'vista_previa' => ['label' => 'Inicio del mensaje', 'sample' => '@Julián ¿podés revisar la grilla de enero cuando puedas?'],
@@ -411,6 +481,10 @@ Hola {nombre},
 
 Le damos la bienvenida. Creamos su cuenta en **Agency OS**, el sistema donde organizamos clientes, contenidos, tareas y mensajes del equipo.
 
+## Sus datos de acceso
+
+{ficha}
+
 ## Para ingresar por primera vez
 
 <x-pasos>
@@ -424,6 +498,7 @@ Desde su perfil, active la verificación en dos pasos para proteger su cuenta.
 El enlace es personal, sirve una sola vez y vence en {horas} horas. Si venciera, solicite a Dirección que le reenvíe la invitación.
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Datos de acceso de la persona', 'sample' => "<x-detalle>\nSu usuario: julian@laia.test\nPuesto: Diseñador\nRol: Empleado\nEl enlace vence: 12 de diciembre, 10:30 h\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'url' => ['label' => 'Enlace para crear la contraseña', 'sample' => 'https://agencyos.example.com/invitacion/demo'],
                 'horas' => ['label' => 'Horas de validez del enlace', 'sample' => '72'],
@@ -449,6 +524,8 @@ Hola {nombre},
 
 Recibimos un pedido para restablecer la contraseña de su cuenta en Agency OS.
 
+{ficha}
+
 [[boton: Elegir una contraseña nueva | {url}]]
 
 El enlace es personal, se puede usar una sola vez y vence en {minutos} minutos.
@@ -458,6 +535,7 @@ El enlace es personal, se puede usar una sola vez y vence en {minutos} minutos.
 Puede ignorar este correo: su contraseña actual sigue siendo la misma. Recuerde que nunca le pediremos su contraseña por correo, teléfono ni mensaje.
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Cuenta y momento del pedido', 'sample' => "<x-detalle>\nCuenta: julian@laia.test\nSolicitado: 9 de diciembre de 2026, 10:30 h\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'url' => ['label' => 'Enlace para restablecer', 'sample' => 'https://agencyos.example.com/restablecer/demo'],
                 'minutos' => ['label' => 'Minutos de validez del enlace', 'sample' => '60'],
@@ -483,6 +561,8 @@ Hola {nombre},
 
 Le informamos que se ingresó a su cuenta de Agency OS utilizando un código de recuperación. Cada código sirve una única vez. {restantes_texto}
 
+{ficha}
+
 ## Si no fue usted
 
 <x-pasos>
@@ -494,6 +574,7 @@ Avise a la administración de {empresa}.
 [[boton: Revisar mi cuenta | {url}]]
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Cuenta y momento del ingreso', 'sample' => "<x-detalle>\nCuenta: julian@laia.test\nFecha y hora: 9 de diciembre de 2026, 10:30 h\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'restantes_texto' => ['label' => 'Cuántos códigos quedan', 'sample' => 'Le quedan 7.'],
                 'url' => ['label' => 'Enlace al perfil', 'sample' => 'https://agencyos.example.com/perfil'],
@@ -519,6 +600,8 @@ Hola {nombre},
 
 Le informamos que **{quien}** restableció la verificación en dos pasos de su cuenta (por ejemplo, ante la pérdida o el cambio de un dispositivo).
 
+{ficha}
+
 Hasta que la active nuevamente, su cuenta queda protegida solo por la contraseña. Puede hacerlo desde su perfil.
 
 [[boton: Activar la verificación | {url}]]
@@ -526,6 +609,7 @@ Hasta que la active nuevamente, su cuenta queda protegida solo por la contraseñ
 Si no esperaba este cambio, comuníquese con la administración de inmediato.
 MD,
             'variables' => [
+                'ficha' => ['label' => 'Cuenta y quién hizo el cambio', 'sample' => "<x-detalle>\nCuenta: julian@laia.test\nRestablecida por: Matías Ríos\nFecha y hora: 9 de diciembre de 2026, 10:30 h\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Julián Pérez'],
                 'quien' => ['label' => 'Quién hizo el cambio', 'sample' => 'Matías Ríos'],
                 'url' => ['label' => 'Enlace al perfil', 'sample' => 'https://agencyos.example.com/perfil'],

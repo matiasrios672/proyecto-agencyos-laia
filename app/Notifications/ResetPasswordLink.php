@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -29,6 +30,7 @@ class ResetPasswordLink extends Notification implements ShouldQueue
         return [
             'nombre' => $notifiable->name,
             'url' => route('password.reset', ['token' => $this->token, 'email' => $notifiable->email]),
+            'ficha' => MailTemplates::detail(['Cuenta' => $notifiable->email, 'Solicitado' => now()->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y, H:i').' h']),
             'minutos' => (string) (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60),
         ];
     }

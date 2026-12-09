@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Models\Client;
 use App\Models\KanbanCard;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -47,6 +48,12 @@ class CardAssigned extends Notification implements ShouldQueue
             'tarjeta' => $this->card->title,
             'cliente' => $this->client->displayName(),
             'asignado_por' => $this->assignedBy,
+            'ficha' => MailTemplates::detail([
+                'Cliente' => $this->client->displayName(),
+                'Etapa' => $this->card->column?->name,
+                'Prioridad' => $this->card->priority?->label(),
+                'Fecha límite' => $this->card->due_date?->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y'),
+            ]),
             'url' => url("/clientes/{$this->client->id}/tablero"),
         ];
     }

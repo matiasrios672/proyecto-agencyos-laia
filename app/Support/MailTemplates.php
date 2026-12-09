@@ -120,6 +120,19 @@ class MailTemplates
         ];
     }
 
+    /**
+     * Bloque «Etiqueta: valor» ya listo para una variable raw. Los valores se escapan acá; las filas vacías se omiten.
+     *
+     * @param  array<string, string|null>  $rows
+     */
+    public static function detail(array $rows): string
+    {
+        $lines = collect($rows)->filter(fn ($v) => $v !== null && trim((string) $v) !== '')
+            ->map(fn ($v, $k) => str_replace([':', "\n"], ['.', ' '], $k).': '.trim(preg_replace('/\s+/', ' ', (string) $v)))->implode("\n");
+
+        return $lines === '' ? '' : "<x-detalle>\n".e($lines)."\n</x-detalle>";
+    }
+
     /** @return array<string, string> valores de ejemplo para la vista previa y el correo de prueba */
     public static function sampleVars(string $key): array
     {
@@ -275,7 +288,7 @@ class MailTemplates
                 ->map(function ($line) use ($font, $t) {
                     [$name, $about] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
 
-                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="'.$t['serviceRule'].'padding:14px 2px 12px;">'
+                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="'.$t['serviceRule'].'padding:'.$t['servicePad'].';">'
                         .'<div style="'.$font.'font-size:15px;font-weight:700;color:#162660;">'.$name.'</div>'
                         .($about !== '' ? '<div style="'.$font.'font-size:13px;line-height:1.55;color:#5b6489;margin-top:3px;">'.$about.'</div>' : '')
                         .'</td></tr></table></td></tr>';

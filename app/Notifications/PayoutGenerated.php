@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\TeamPayout;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -42,6 +43,7 @@ class PayoutGenerated extends Notification implements ShouldQueue
             'nombre' => $notifiable->name,
             'cliente' => $this->clientName,
             'importe' => Money::format($this->payout->amount, $this->payout->currency),
+            'ficha' => MailTemplates::detail(['Cliente que pagó' => $this->clientName, 'Importe a su favor' => Money::format($this->payout->amount, $this->payout->currency), 'Registrada' => now()->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y, H:i'), 'Estado' => 'Pendiente de liquidar']),
             'url' => url('/liquidaciones'),
         ];
     }

@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\MailTemplates;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -42,6 +43,7 @@ class RecoveryCodeUsed extends Notification implements ShouldQueue
     {
         return [
             'nombre' => $notifiable->name,
+            'ficha' => MailTemplates::detail(['Cuenta' => $notifiable->email, 'Fecha y hora' => now()->locale('es')->translatedFormat('j \\d\\e F \\d\\e Y, H:i').' h']),
             'restantes_texto' => $this->remaining === 0
                 ? 'No le quedan códigos: genere nuevos desde su perfil.'
                 : "Le quedan {$this->remaining}.",
