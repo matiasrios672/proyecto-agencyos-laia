@@ -57,6 +57,25 @@ it('calcula las fechas en horario argentino', function () {
     expect(today()->toDateString())->toBe('2026-12-08');
 });
 
+it('limita los intentos por IP aunque se cambie de email', function () {
+    foreach (range(1, 20) as $i) {
+        $this->post('/login', ['email' => "persona{$i}@x.test", 'password' => 'Clave-cualquiera-1'])
+            ->assertSessionHasErrors(['email' => 'Las credenciales no son correctas.']);
+    }
+
+    $user = userWithRole('empleado', ['password' => 'Clave-segura-123']);
+    $this->post('/login', ['email' => $user->email, 'password' => 'Clave-segura-123'])->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    // Otra conexión no queda afectada.
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])
+        ->post('/login', ['email' => $user->email, 'password' => 'Clave-segura-123'])->assertRedirect('/');
+});
+
+it('solo acepta WebSockets desde el dominio de la app', function () {
+    expect(config('reverb.apps.apps.0.allowed_origins'))->toBe([parse_url(config('app.url'), PHP_URL_HOST)]);
+});
+
 describe('invitación de empleados', function () {
     it('rechaza enlaces sin firma válida', function () {
         $user = User::factory()->create(['password' => null]);

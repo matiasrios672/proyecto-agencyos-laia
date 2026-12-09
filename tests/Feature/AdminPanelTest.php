@@ -58,6 +58,14 @@ describe('configuración del sistema', function () {
             ->and(config('mail.from.address'))->toBe('hola@entorno.test');
     });
 
+    it('rechaza una URL de LaiaTime sin https y no guarda nada', function () {
+        $this->actingAs(userWithRole('sysadmin'))
+            ->put('/admin/configuracion', ['values' => ['bank.alias' => 'laia.estudio', 'laiatime.base_url' => 'http://time.example.com']])
+            ->assertSessionHasErrors('values.laiatime.base_url');
+
+        expect(Setting::count())->toBe(0);
+    });
+
     it('cifra los secretos en la base de datos', function () {
         Settings::set('laiatime.api_key', 'sk_live_secreta');
 

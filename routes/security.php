@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\Route;
 // Invitados: recuperar contraseña y segundo paso del login.
 Route::middleware('guest')->group(function () {
     Route::get('/olvide-mi-contrasena', [PasswordResetController::class, 'create'])->name('password.request');
-    Route::post('/olvide-mi-contrasena', [PasswordResetController::class, 'store'])->name('password.email');
+    Route::post('/olvide-mi-contrasena', [PasswordResetController::class, 'store'])->middleware('throttle:auth')->name('password.email');
     Route::get('/restablecer-contrasena/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-    Route::post('/restablecer-contrasena', [PasswordResetController::class, 'update'])->name('password.update');
+    Route::post('/restablecer-contrasena', [PasswordResetController::class, 'update'])->middleware('throttle:auth')->name('password.update');
 
     Route::get('/verificacion-dos-pasos', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
-    Route::post('/verificacion-dos-pasos', [TwoFactorChallengeController::class, 'store'])->name('two-factor.verify');
+    Route::post('/verificacion-dos-pasos', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:auth')->name('two-factor.verify');
 });
 
 Route::middleware('auth')->group(function () {

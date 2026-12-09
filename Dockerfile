@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 # 1) composer: dependencias PHP de producción
 # ---------------------------------------------------------------------------
-FROM composer:2 AS composer
+FROM composer:2.11 AS composer
 
 WORKDIR /app
 
@@ -65,12 +65,12 @@ ENV TZ=America/Argentina/Buenos_Aires \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr
 
-COPY --from=ghcr.io/mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=ghcr.io/mlocati/php-extension-installer:2.13.4 /usr/bin/install-php-extensions /usr/local/bin/
 
 # Paquetes del sistema (nginx, supervisor, curl para healthcheck, cliente de Postgres 16 para backup/restore, zona horaria)
 # y extensiones de PHP. install-php-extensions limpia sus dependencias de compilación.
 RUN apk add --no-cache nginx nginx-mod-http-brotli supervisor curl tzdata postgresql16-client \
-    && install-php-extensions pdo_pgsql pgsql redis gd intl zip bcmath pcntl opcache exif \
+    && install-php-extensions pdo_pgsql pgsql redis-6.3.0 gd intl zip bcmath pcntl opcache exif \
     && cp /usr/share/zoneinfo/${TZ} /etc/localtime && echo "${TZ}" > /etc/timezone \
     && rm -f /usr/local/bin/install-php-extensions \
     && rm -rf /tmp/* /var/cache/apk/* /usr/src/* ~/.cache
@@ -82,6 +82,7 @@ RUN addgroup -g 1000 app && adduser -D -u 1000 -G app -s /bin/sh app
 COPY docker/prod/php.ini /usr/local/etc/php/conf.d/zz-agency.ini
 COPY docker/prod/php-fpm.conf /usr/local/etc/php-fpm.d/zz-docker.conf
 COPY docker/prod/nginx.conf /etc/nginx/nginx.conf
+COPY docker/prod/security-headers.conf /etc/nginx/security-headers.conf
 COPY docker/prod/supervisord.conf /etc/supervisor/supervisord.conf
 COPY docker/prod/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY docker/scripts/backup.sh /usr/local/bin/backup.sh

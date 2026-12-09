@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Check, Loader2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +21,7 @@ export default function Settings({ groups }: { groups: Record<string, Field[]> }
     const allFields = Object.values(groups).flat();
     const [values, setValues] = useState<Record<string, string>>(Object.fromEntries(allFields.map((f) => [f.key, f.value])));
     const [saving, setSaving] = useState(false);
+    const { errors } = usePage().props as unknown as { errors: Record<string, string> };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -79,6 +80,7 @@ export default function Settings({ groups }: { groups: Record<string, Field[]> }
                                             onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
                                         />
                                     )}
+                                    {errors[`values.${f.key}`] && <p className="text-sm text-destructive">{errors[`values.${f.key}`]}</p>}
                                 </div>
                             ))}
                         </CardContent>

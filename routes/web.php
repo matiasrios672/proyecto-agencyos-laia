@@ -27,11 +27,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:auth')->name('login.store');
 });
 
 // Invitación de empleados (URL firmada). No requiere sesión.
-Route::middleware('throttle:20,1')->group(function () {
+Route::middleware('throttle:20,1,invitation')->group(function () {
     Route::get('/invitacion/{user}', [InvitationController::class, 'show'])->name('invitation.show');
     Route::post('/invitacion/{user}', [InvitationController::class, 'store'])->name('invitation.store');
 });

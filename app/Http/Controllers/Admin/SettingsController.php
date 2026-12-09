@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -40,6 +41,12 @@ class SettingsController extends Controller
             'values' => ['required', 'array'],
             'values.*' => ['nullable', 'string', 'max:2000'],
         ]);
+
+        // La API key de LaiaTime viaja en cada pedido: la URL tiene que ser cifrada. Se valida antes de guardar nada.
+        $url = trim((string) ($data['values']['laiatime.base_url'] ?? ''));
+        if ($url !== '' && ! str_starts_with(strtolower($url), 'https://')) {
+            throw ValidationException::withMessages(['values.laiatime.base_url' => 'La URL de LaiaTime tiene que empezar con https://']);
+        }
 
         foreach ($data['values'] as $key => $value) {
             if (! isset($definitions[$key])) {
