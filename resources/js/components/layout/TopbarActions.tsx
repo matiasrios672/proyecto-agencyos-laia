@@ -316,6 +316,15 @@ export function ProfileMenu() {
                         <UserIcon /> Mi perfil
                     </Link>
                 </DropdownMenuItem>
+                {user.is_sysadmin && viewAs.length === 0 && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground"><Eye className="size-3.5" /> Ver como (solo lectura)</DropdownMenuLabel>
+                        <DropdownMenuItem asChild>
+                            <Link href="/equipo" className="text-xs text-muted-foreground">Primero creá una cuenta de Dirección y una de Empleado en Equipo.</Link>
+                        </DropdownMenuItem>
+                    </>
+                )}
                 {viewAs.length > 0 && (
                     <>
                         <DropdownMenuSeparator />
