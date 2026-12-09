@@ -1,10 +1,15 @@
 <?php
 
+use App\Http\Middleware\AuthenticateSessionForUser;
+use App\Http\Middleware\EnsureTwoFactorSetup;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,9 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['baja/*']);
 
         $middleware->web(append: [
-            \App\Http\Middleware\AuthenticateSessionForUser::class,
+            AuthenticateSessionForUser::class,
             EnsureUserIsActive::class,
-            \App\Http\Middleware\EnsureTwoFactorSetup::class,
+            EnsureTwoFactorSetup::class,
             HandleInertiaRequests::class,
         ]);
         // Detrás del proxy de Coolify (TLS terminado afuera): confiar en X-Forwarded-* para URLs https y URLs firmadas.
@@ -35,9 +40,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/');
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

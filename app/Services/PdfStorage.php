@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 class PdfStorage
 {
     public const DISK = 'local';
+
     public const MAX_KB = 25600; // 25 MB
 
     public function store(UploadedFile $file, string $directory): string

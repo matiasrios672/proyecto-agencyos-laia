@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\PdfStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -56,7 +57,7 @@ class ContentSeeder extends Seeder
     }
 
     /** PDF de muestra: calendario del mes con las publicaciones del plan (contenido ficticio). */
-    private function render(Client $client, \Illuminate\Support\Carbon $month): string
+    private function render(Client $client, Carbon $month): string
     {
         $label = ucfirst($month->copy()->locale('es')->translatedFormat('F Y'));
         $themes = ['Reel: detrás de escena', 'Carrusel: tips', 'Historia: encuesta', 'Post: producto estrella', 'Reel: testimonio', 'Post: promoción del mes'];

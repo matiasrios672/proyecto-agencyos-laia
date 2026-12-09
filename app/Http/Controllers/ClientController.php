@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountStatus;
+use App\Enums\BillingTiming;
 use App\Enums\Currency;
 use App\Enums\Frequency;
 use App\Enums\SplitRule;
@@ -12,6 +13,7 @@ use App\Http\Requests\ClientRequest;
 use App\Models\CatalogService;
 use App\Models\Client;
 use App\Models\ClientService;
+use App\Models\Invoice;
 use App\Models\User;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -55,7 +57,7 @@ class ClientController extends Controller
         $ids = $paginator->getCollection()->pluck('id');
         $activeServices = ClientService::whereIn('client_id', $ids)->where('status', 'activo')->get()->groupBy('client_id');
         $pending = $canFinance
-            ? \App\Models\Invoice::pending()->whereIn('client_id', $ids)->get()->groupBy('client_id')
+            ? Invoice::pending()->whereIn('client_id', $ids)->get()->groupBy('client_id')
             : collect();
 
         $clients = $paginator->through(function (Client $c) use ($activeServices, $pending, $canFinance) {
@@ -216,7 +218,7 @@ class ClientController extends Controller
                 ])->values(),
                 'canSaveToCatalog' => $user->can('create', CatalogService::class),
                 'frequencies' => Frequency::options(),
-                'billingTimings' => \App\Enums\BillingTiming::options(),
+                'billingTimings' => BillingTiming::options(),
                 'splitRules' => SplitRule::options(),
                 'currencies' => Currency::options(),
                 'statuses' => ClientService::STATUSES,

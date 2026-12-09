@@ -1,5 +1,13 @@
 <?php
 
+use App\Notifications\CardAssigned;
+use App\Notifications\ClientAssigned;
+use App\Notifications\LaiaTimeAlert;
+use App\Notifications\LeadFollowUpDue;
+use App\Notifications\MentionedInMessage;
+use App\Notifications\PayoutGenerated;
+use App\Notifications\PayoutSettled;
+
 // Web Push (VAPID). Generá las claves con `php artisan agency:vapid` y cargalas como variables de entorno.
 // Sin claves, el push queda apagado y el resto de la app funciona igual.
 return [
@@ -18,12 +26,12 @@ return [
 
     // Clase de notificación => categoría (las que no figuran son de seguridad y salen siempre).
     'map' => [
-        \App\Notifications\CardAssigned::class => 'tareas',
-        \App\Notifications\ClientAssigned::class => 'tareas',
-        \App\Notifications\MentionedInMessage::class => 'mensajes',
-        \App\Notifications\PayoutGenerated::class => 'finanzas',
-        \App\Notifications\PayoutSettled::class => 'finanzas',
-        \App\Notifications\LaiaTimeAlert::class => 'finanzas',
-        \App\Notifications\LeadFollowUpDue::class => 'leads',
+        CardAssigned::class => 'tareas',
+        ClientAssigned::class => 'tareas',
+        MentionedInMessage::class => 'mensajes',
+        PayoutGenerated::class => 'finanzas',
+        PayoutSettled::class => 'finanzas',
+        LaiaTimeAlert::class => 'finanzas',
+        LeadFollowUpDue::class => 'leads',
     ],
 ];

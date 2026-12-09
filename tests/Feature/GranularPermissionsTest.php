@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Client;
+use App\Models\KanbanCard;
 use App\Models\Lead;
+use App\Models\Quote;
 use App\Models\User;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -107,7 +110,7 @@ it('crear, editar y borrar credenciales son permisos distintos', function () {
 it('crear un presupuesto no permite enviarlo ni resolverlo', function () {
     $dir = userWithRole('dueno');
     $this->actingAs($dir)->post('/presupuestos', quotePayload())->assertRedirect();
-    $quote = \App\Models\Quote::first();
+    $quote = Quote::first();
 
     $u = conPermisos('quotes.view', 'quotes.create');
     $this->actingAs($u)->get('/presupuestos/create')->assertOk();
@@ -205,7 +208,7 @@ it('las tarjetas se crean, editan y borran con permisos separados', function () 
     $u = $u->fresh();
 
     $this->actingAs($u)->post("/clientes/{$client->id}/tablero/tarjetas", ['title' => 'Logo', 'priority' => 'alta'])->assertRedirect();
-    $card = \App\Models\KanbanCard::first();
+    $card = KanbanCard::first();
 
     $this->actingAs($u)->put("/clientes/{$client->id}/tablero/tarjetas/{$card->id}", ['title' => 'Otro', 'priority' => 'alta'])->assertForbidden();
     $this->actingAs($u)->delete("/clientes/{$client->id}/tablero/tarjetas/{$card->id}")->assertForbidden();
@@ -264,5 +267,5 @@ it('se puede dar o quitar un grupo entero de permisos a un rol, y queda auditado
 
     $this->actingAs($s)->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Inventado', 'enabled' => true])->assertUnprocessable();
     $this->actingAs(userWithRole('dueno'))->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Leads', 'enabled' => true])->assertForbidden();
-    expect(\Spatie\Activitylog\Models\Activity::where('log_name', 'permissions')->count())->toBeGreaterThanOrEqual(2);
+    expect(Activity::where('log_name', 'permissions')->count())->toBeGreaterThanOrEqual(2);
 });

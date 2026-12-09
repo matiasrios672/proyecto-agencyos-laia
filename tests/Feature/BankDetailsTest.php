@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\PaymentReminderMail;
+use App\Models\Client;
 use App\Support\BankAccount;
 use App\Support\Settings;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -81,7 +82,7 @@ describe('cuenta que ve el cliente en el correo de cobro', function () {
     it('cada servicio usa la cuenta de su responsable', function () {
         $web = userWithRole('empleado', ['bank_alias' => 'web.alias']);
         $cm = userWithRole('empleado', ['bank_alias' => 'cm.alias']);
-        $client = \App\Models\Client::factory()->create(['email' => 'c@x.com']);
+        $client = Client::factory()->create(['email' => 'c@x.com']);
 
         $invWeb = makeInvoice(['service' => makeService(['name' => 'Web', 'assigned_user_id' => $web->id], $client)]);
         $invCm = makeInvoice(['service' => makeService(['name' => 'CM', 'assigned_user_id' => $cm->id], $client)]);

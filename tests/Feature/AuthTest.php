@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 
@@ -52,7 +53,7 @@ it('cierra sesión', function () {
 
 it('calcula las fechas en horario argentino', function () {
     // 23:30 en Buenos Aires ya es el día siguiente en UTC: la app tiene que seguir en el mismo día.
-    $this->travelTo(Illuminate\Support\Carbon::parse('2026-12-09 02:30:00', 'UTC'));
+    $this->travelTo(Carbon::parse('2026-12-09 02:30:00', 'UTC'));
 
     expect(today()->toDateString())->toBe('2026-12-08');
 });

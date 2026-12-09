@@ -121,7 +121,7 @@ class InvoiceController extends Controller
         $payout = $paid->payouts->first();
 
         return back()->with('success', $payout
-            ? "Pago registrado. Se generó una liquidación de ".Money::format($payout->amount, $payout->currency)." para {$payout->user->name}."
+            ? 'Pago registrado. Se generó una liquidación de '.Money::format($payout->amount, $payout->currency)." para {$payout->user->name}."
             : 'Pago registrado.');
     }
 

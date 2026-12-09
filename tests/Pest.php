@@ -1,9 +1,17 @@
 <?php
 
+use App\Actions\Quotes\SaveQuote;
+use App\Models\Client;
+use App\Models\ClientService;
+use App\Models\Invoice;
+use App\Models\Quote;
 use App\Models\User;
+use App\Support\Sequence;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -43,17 +51,17 @@ function quotePayload(array $overrides = []): array
 }
 
 /** Crea un presupuesto directamente con la acción (sin pasar por la validación HTTP, para casos límite). */
-function makeQuote(User $by, array $overrides = []): \App\Models\Quote
+function makeQuote(User $by, array $overrides = []): Quote
 {
-    return app(\App\Actions\Quotes\SaveQuote::class)->handle($by, quotePayload($overrides));
+    return app(SaveQuote::class)->handle($by, quotePayload($overrides));
 }
 
 /** Servicio contratado mensual de $ 280.000 (vence el 20) para un cliente con email. */
-function makeService(array $attrs = [], ?\App\Models\Client $client = null): \App\Models\ClientService
+function makeService(array $attrs = [], ?Client $client = null): ClientService
 {
-    $client ??= \App\Models\Client::factory()->create(['email' => fake()->unique()->safeEmail(), 'trade_name' => null]);
+    $client ??= Client::factory()->create(['email' => fake()->unique()->safeEmail(), 'trade_name' => null]);
 
-    return \App\Models\ClientService::create(array_replace([
+    return ClientService::create(array_replace([
         'client_id' => $client->id,
         'name' => 'Community Management',
         'amount' => 28_000_000,
@@ -67,13 +75,13 @@ function makeService(array $attrs = [], ?\App\Models\Client $client = null): \Ap
 }
 
 /** Cobro pendiente (por defecto vence en 5 días). Acepta 'service' para colgarlo de un servicio puntual. */
-function makeInvoice(array $attrs = []): \App\Models\Invoice
+function makeInvoice(array $attrs = []): Invoice
 {
     $service = $attrs['service'] ?? makeService();
     unset($attrs['service']);
 
-    return \Illuminate\Support\Facades\DB::transaction(fn () => \App\Models\Invoice::create(array_replace([
-        'number' => \App\Support\Sequence::next('C', 'invoices'),
+    return DB::transaction(fn () => Invoice::create(array_replace([
+        'number' => Sequence::next('C', 'invoices'),
         'client_id' => $service->client_id,
         'client_service_id' => $service->id,
         'description' => $service->name,
@@ -97,7 +105,7 @@ function validPdf(string $text = 'Grilla'): string
 }
 
 /** Archivo subido de prueba con contenido real (por defecto un PDF válido). */
-function pdfUpload(string $name = 'grilla.pdf', ?string $content = null): \Illuminate\Http\UploadedFile
+function pdfUpload(string $name = 'grilla.pdf', ?string $content = null): UploadedFile
 {
-    return \Illuminate\Http\UploadedFile::fake()->createWithContent($name, $content ?? validPdf());
+    return UploadedFile::fake()->createWithContent($name, $content ?? validPdf());
 }

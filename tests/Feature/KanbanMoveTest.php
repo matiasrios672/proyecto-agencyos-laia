@@ -5,6 +5,7 @@ use App\Models\Client;
 use App\Models\KanbanCard;
 use App\Models\User;
 use App\Notifications\CardAssigned;
+use Database\Seeders\KanbanSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
@@ -315,7 +316,7 @@ it('el seeder siembra tableros con responsables del equipo de cada cliente y sin
     $cliente = Client::factory()->create(['business_name' => 'Panadería La Espiga S.R.L.', 'trade_name' => 'La Espiga']);
     $cliente->users()->attach($camila);
 
-    (new Database\Seeders\KanbanSeeder)->run();
+    (new KanbanSeeder)->run();
 
     $cards = KanbanCard::whereIn('board_id', $cliente->fresh()->board()->pluck('id'))->get();
     expect($cards)->not->toBeEmpty()

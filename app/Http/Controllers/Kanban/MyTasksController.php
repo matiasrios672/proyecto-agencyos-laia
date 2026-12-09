@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Kanban;
 
 use App\Http\Controllers\Controller;
-use App\Models\Client;
 use App\Models\KanbanCard;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

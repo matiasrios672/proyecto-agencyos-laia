@@ -2,7 +2,6 @@
 
 use App\Models\Client;
 use App\Models\KanbanCard;
-use App\Models\User;
 use App\Notifications\CardAssigned;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;

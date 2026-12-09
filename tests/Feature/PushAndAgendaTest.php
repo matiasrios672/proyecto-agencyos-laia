@@ -11,6 +11,7 @@ use App\Notifications\LeadFollowUpDue;
 use App\Notifications\RecoveryCodeUsed;
 use App\Support\Push;
 use Illuminate\Support\Facades\Notification;
+use Minishlink\WebPush\VAPID;
 
 beforeEach(function () {
     $this->duena = userWithRole('dueno');
@@ -214,8 +215,8 @@ it('la búsqueda trata % y _ como texto, no como comodines', function () {
 // ─── Envío real (sin red) ────────────────────────────────────────────────────
 
 it('un envío a un servicio inalcanzable no rompe y conserva la suscripción', function () {
-    $server = \Minishlink\WebPush\VAPID::createVapidKeys();
-    $device = \Minishlink\WebPush\VAPID::createVapidKeys();
+    $server = VAPID::createVapidKeys();
+    $device = VAPID::createVapidKeys();
     config(['push.public_key' => $server['publicKey'], 'push.private_key' => $server['privateKey'], 'push.subject' => 'mailto:hola@laia.test']);
 
     PushSubscription::create([
@@ -228,7 +229,7 @@ it('un envío a un servicio inalcanzable no rompe y conserva la suscripción', f
 });
 
 it('al llegar una notificación interna el listener intenta el push sin romper la notificación', function () {
-    $server = \Minishlink\WebPush\VAPID::createVapidKeys();
+    $server = VAPID::createVapidKeys();
     config(['push.public_key' => $server['publicKey'], 'push.private_key' => $server['privateKey']]);
 
     $client = Client::factory()->create();

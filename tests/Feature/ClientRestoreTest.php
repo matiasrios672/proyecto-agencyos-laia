@@ -3,6 +3,7 @@
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\VaultItem;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 beforeEach(function () {
     $this->duena = userWithRole('dueno');
@@ -168,7 +169,7 @@ describe('restaurar', function () {
         $this->actingAs($this->duena)->post("/clientes-eliminados/{$client->id}/restaurar")->assertRedirect();
         $this->actingAs($this->duena)->post("/clientes-eliminados/{$client->id}/restaurar")->assertNotFound();
 
-        expect(\DB::table('activity_log')->where('description', 'Cliente restaurado')->count())->toBe(1);
+        expect(DB::table('activity_log')->where('description', 'Cliente restaurado')->count())->toBe(1);
     });
 });
 
@@ -187,6 +188,6 @@ describe('CUIT y clientes eliminados', function () {
         Client::factory()->create(['tax_id' => '30-71458963-2']);
 
         $this->actingAs($this->duena)->post('/clientes', ['business_name' => 'Duplicado', 'tax_id' => '30714589632'])->assertSessionHasErrors('tax_id');
-        expect(fn () => Client::factory()->create(['tax_id' => '30-71458963-2']))->toThrow(\Illuminate\Database\UniqueConstraintViolationException::class);
+        expect(fn () => Client::factory()->create(['tax_id' => '30-71458963-2']))->toThrow(UniqueConstraintViolationException::class);
     });
 });

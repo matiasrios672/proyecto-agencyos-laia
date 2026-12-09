@@ -30,7 +30,9 @@ final class LaiaTimeContract
     public const API_PREFIX = '/api/v1';
 
     public const PATH_TENANTS = '/tenants';
+
     public const PATH_TENANT = '/tenants/%s';
+
     public const PATH_SUBSCRIPTION = '/tenants/%s/subscription';
 
     /** Alcances que necesita la clave de Agency OS (y nada más: mínimo privilegio). */
@@ -41,12 +43,16 @@ final class LaiaTimeContract
 
     // SUPUESTO — paginación por cursor.
     public const PARAM_CURSOR = 'cursor';
+
     public const PARAM_LIMIT = 'limit';
+
     public const PAGE_SIZE = 100;
+
     /** Tope de páginas por lectura completa (evita bucles si el cursor no avanza). */
     public const MAX_PAGES = 50;
 
     public const HEADER_ETAG = 'ETag';
+
     public const HEADER_IF_MATCH = 'If-Match';
 
     /** Estado remoto → estado normalizado. */

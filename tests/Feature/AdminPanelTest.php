@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Setting;
+use App\Support\MailSettings;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Crypt;
 
@@ -42,7 +43,7 @@ describe('configuración del sistema', function () {
         $values = collect(Settings::definitions())->map(fn ($d) => $d['secret'] ? '' : ($d['default'] ?? ''))->all();
 
         $this->actingAs(userWithRole('sysadmin'))->put('/admin/configuracion', ['values' => $values])->assertRedirect();
-        App\Support\MailSettings::apply();
+        MailSettings::apply();
 
         expect(config('mail.mailers.smtp.host'))->toBe('smtp.resend.com')
             ->and(config('mail.from.address'))->toBe('hola@entorno.test');
@@ -52,7 +53,7 @@ describe('configuración del sistema', function () {
         config(['mail.from.address' => 'hola@entorno.test']);
         Settings::set('smtp.host', 'smtp.propio.test');
 
-        App\Support\MailSettings::apply();
+        MailSettings::apply();
 
         expect(config('mail.mailers.smtp.host'))->toBe('smtp.propio.test')
             ->and(config('mail.from.address'))->toBe('hola@entorno.test');

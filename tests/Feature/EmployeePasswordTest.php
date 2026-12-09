@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use App\Notifications\PasswordChangedByAdmin;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;

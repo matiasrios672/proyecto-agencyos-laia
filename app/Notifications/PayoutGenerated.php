@@ -3,8 +3,8 @@
 namespace App\Notifications;
 
 use App\Models\TeamPayout;
-use App\Support\Money;
 use App\Notifications\Concerns\SendsTemplateMail;
+use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;

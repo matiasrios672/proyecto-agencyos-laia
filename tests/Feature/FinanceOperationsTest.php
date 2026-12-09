@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\Expense;
 use App\Models\Invoice;
 use App\Services\FinanceReport;
+use App\Support\Settings;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
@@ -193,7 +194,7 @@ describe('Ganancia Neta Real y MRR', function () {
     it('consolida en pesos solo con cotización configurada', function () {
         $this->actingAs($this->duena)->get('/finanzas')->assertInertia(fn ($p) => $p->where('consolidated', null)->where('rate', null));
 
-        \App\Support\Settings::set('finance.usd_ars_rate', '1200');
+        Settings::set('finance.usd_ars_rate', '1200');
         makeService(['amount' => 10_000, 'currency' => 'USD']);   // US$ 100/mes
 
         $this->actingAs($this->duena)->get('/finanzas')->assertInertia(fn ($p) => $p->where('rate', 1200)->where('consolidated.mrr.cents', 12_000_000));

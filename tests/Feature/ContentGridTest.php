@@ -3,10 +3,10 @@
 use App\Enums\ContentStatus;
 use App\Models\Client;
 use App\Models\ContentGrid;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -264,7 +264,7 @@ describe('estados', function () {
 
         expect($grid->fresh()->status)->toBe(ContentStatus::RevisionInterna);
         $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Estado de la grilla modificado', 'causer_id' => $this->duena->id]);
-        $log = \Spatie\Activitylog\Models\Activity::where('log_name', 'content')->latest('id')->first();
+        $log = Activity::where('log_name', 'content')->latest('id')->first();
         expect($log->properties['from'])->toBe('borrador')->and($log->properties['to'])->toBe('revision_interna');
     });
 

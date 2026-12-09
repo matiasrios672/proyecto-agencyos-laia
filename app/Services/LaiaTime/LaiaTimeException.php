@@ -11,15 +11,25 @@ use RuntimeException;
 class LaiaTimeException extends RuntimeException
 {
     public const NOT_CONFIGURED = 'not_configured';
+
     public const MALFORMED_KEY = 'malformed_key';
+
     public const AUTH = 'auth';
+
     public const SCOPE = 'scope';
+
     public const NOT_FOUND = 'not_found';
+
     public const CONFLICT = 'conflict';
+
     public const RATE_LIMITED = 'rate_limited';
+
     public const NETWORK = 'network';
+
     public const INVALID_RESPONSE = 'invalid_response';
+
     public const REJECTED = 'rejected';
+
     public const INVALID_STATE = 'invalid_state';
 
     /** Mensaje amable para cuando la API (todavía no implementada) no responde. */

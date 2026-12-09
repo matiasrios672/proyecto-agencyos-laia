@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Finance\SendPaymentReminders;
+use App\Enums\PaymentMethod;
 use App\Mail\PaymentReminderMail;
 use App\Models\Client;
 use App\Models\Invoice;
@@ -87,7 +88,7 @@ class CollectionsController extends Controller
                     'number' => $invoice?->number,
                 ];
             }),
-            'paymentMethods' => \App\Enums\PaymentMethod::options(),
+            'paymentMethods' => PaymentMethod::options(),
         ]);
     }
 

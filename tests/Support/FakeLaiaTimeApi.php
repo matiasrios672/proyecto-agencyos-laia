@@ -16,6 +16,7 @@ class FakeLaiaTimeApi implements LaiaTimeApi
     public array $writes = [];
 
     public ?LaiaTimeException $failure = null;
+
     public bool $configured = true;
 
     /** @param  array<string, string>  $statuses id => estado normalizado */

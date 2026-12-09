@@ -44,7 +44,7 @@ describe('pedido del enlace', function () {
 
         expect($token)->not->toBeEmpty();
         $this->assertDatabaseHas('activity_log', ['log_name' => 'security', 'description' => 'Restablecimiento de contraseña solicitado', 'causer_id' => $this->user->id]);
-        expect(\DB::table('activity_log')->where('log_name', 'security')->get()->toJson())->not->toContain($token);
+        expect(DB::table('activity_log')->where('log_name', 'security')->get()->toJson())->not->toContain($token);
     });
 
     it('responde exactamente igual exista o no la cuenta (no se pueden enumerar emails)', function () {

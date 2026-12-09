@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Finance\GenerateInvoices;
 use App\Enums\QuoteStatus;
 use App\Models\Client;
 use App\Models\ClientService;
@@ -81,7 +82,7 @@ it('al convertir queda emitido el primer cobro de cada servicio y el cliente pas
         ->and($client->fresh()->account_status->value)->toBe('por_vencer');
 
     // Volver a generar no duplica nada.
-    app(\App\Actions\Finance\GenerateInvoices::class)->forClient($client);
+    app(GenerateInvoices::class)->forClient($client);
     expect($client->invoices()->count())->toBe(2);
 });
 

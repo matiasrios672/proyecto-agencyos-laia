@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -34,7 +35,7 @@ return new class extends Migration
             // En quienes tienen el permiso viejo se conserva: quotes.view sigue existiendo (solo suma catalog.view).
             Role::whereHas('permissions', fn ($q) => $q->whereKey($legacy->id))->get()
                 ->each(fn (Role $role) => $role->givePermissionTo($new));
-            \App\Models\User::whereHas('permissions', fn ($q) => $q->whereKey($legacy->id))->get()
+            User::whereHas('permissions', fn ($q) => $q->whereKey($legacy->id))->get()
                 ->each(fn ($user) => $user->givePermissionTo($new));
 
             if (array_key_exists($old, config('laia.legacy_permissions'))) {

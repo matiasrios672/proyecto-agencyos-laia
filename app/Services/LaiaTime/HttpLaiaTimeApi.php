@@ -16,11 +16,14 @@ use Illuminate\Support\Sleep;
 class HttpLaiaTimeApi implements LaiaTimeApi
 {
     private const TIMEOUT = 15;
+
     private const CONNECT_TIMEOUT = 5;
+
     /** Si LaiaTime pide esperar más que esto (segundos), no se espera: se informa. */
     private const MAX_AUTO_WAIT = 10;
 
     private readonly string $baseUrl;
+
     private readonly string $key;
 
     public function __construct()

@@ -9,9 +9,13 @@ namespace App\Services\LaiaTime;
 final readonly class LaiaTimeInstance
 {
     public const TRIAL = 'trial';
+
     public const ACTIVE = 'active';
+
     public const PAST_DUE = 'past_due';
+
     public const CANCELED = 'canceled';
+
     public const UNKNOWN = 'unknown';
 
     public function __construct(

@@ -1,11 +1,9 @@
 <?php
 
 use App\Models\Client;
-use App\Models\User;
 use App\Notifications\LaiaTimeAlert;
 use App\Services\LaiaTime\LaiaTimeApi;
 use App\Services\LaiaTime\LaiaTimeException;
-use App\Services\LaiaTime\LaiaTimeInstance;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Notification;
 use Tests\Support\FakeLaiaTimeApi;
@@ -69,7 +67,7 @@ describe('laiatime:sync', function () {
         $this->artisan('laiatime:sync');
         expect($fake->writes)->toBe([]);
 
-        $client->forceFill(["laiatime_override_until" => today()->subDay()->toDateString()])->save();
+        $client->forceFill(['laiatime_override_until' => today()->subDay()->toDateString()])->save();
         $this->artisan('laiatime:sync');
         expect($fake->writes)->toBe(['past_due:out']);
     });
@@ -155,8 +153,15 @@ describe('laiatime:sync', function () {
         {
             public function __construct(private FakeLaiaTimeApi $inner) {}
 
-            public function isConfigured(): bool { return true; }
-            public function instances(): array { return $this->inner->instances(); }
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+
+            public function instances(): array
+            {
+                return $this->inner->instances();
+            }
 
             public function markPastDue(string $id): void
             {

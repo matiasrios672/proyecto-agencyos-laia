@@ -6,6 +6,8 @@ use App\Events\MessageSent;
 use App\Events\MessageUpdated;
 use App\Models\Client;
 use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\TeamPayout;
 use App\Models\User;
 use App\Notifications\ClientAssigned;
 use App\Notifications\MentionedInMessage;
@@ -166,7 +168,7 @@ describe('autorización de canales (/broadcasting/auth)', function () {
 
 describe('notificaciones en tiempo real', function () {
     it('todas las notificaciones guardan en base y también se difunden', function () {
-        $message = new App\Models\Message(['body' => 'x']);
+        $message = new Message(['body' => 'x']);
 
         foreach ([
             new ClientAssigned($this->client, 'Lucía'),
@@ -175,7 +177,7 @@ describe('notificaciones en tiempo real', function () {
             expect($notification->via($this->camila))->toContain('database', 'broadcast');
         }
 
-        $payout = new App\Models\TeamPayout(['amount' => 100, 'currency' => 'ARS']);
+        $payout = new TeamPayout(['amount' => 100, 'currency' => 'ARS']);
         foreach ([new PayoutGenerated($payout, 'Cliente'), new PayoutSettled($payout)] as $notification) {
             expect($notification->via($this->camila))->toContain('database', 'broadcast');
         }

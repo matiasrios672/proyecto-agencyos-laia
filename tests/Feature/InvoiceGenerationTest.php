@@ -4,6 +4,7 @@ use App\Actions\Finance\GenerateInvoices;
 use App\Models\Client;
 use App\Models\Invoice;
 use App\Support\Settings;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 
 afterEach(fn () => Carbon::setTestNow());
@@ -125,7 +126,7 @@ describe('pagos únicos y exclusiones', function () {
     });
 
     it('está agendado a diario junto con los recordatorios', function () {
-        $commands = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->map(fn ($e) => $e->command)->implode(' ');
+        $commands = collect(app(Schedule::class)->events())->map(fn ($e) => $e->command)->implode(' ');
 
         expect($commands)->toContain('finance:generate-invoices')->toContain('finance:send-reminders');
     });

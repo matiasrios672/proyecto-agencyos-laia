@@ -56,7 +56,7 @@ describe('edición de plantillas del sistema', function () {
     });
 
     it('escapa el HTML de lo que escriben las personas y deja visible una variable desconocida', function () {
-        $html = MailTemplates::html('announcement.sent', ['nombre' => '<script>alert(1)</script>', 'asunto' => 'A', 'mensaje' => 'hola'], 'S', "Hola {nombre} {inventada}");
+        $html = MailTemplates::html('announcement.sent', ['nombre' => '<script>alert(1)</script>', 'asunto' => 'A', 'mensaje' => 'hola'], 'S', 'Hola {nombre} {inventada}');
 
         expect($html)->not->toContain('<script>alert(1)</script>')->toContain('{inventada}');
     });

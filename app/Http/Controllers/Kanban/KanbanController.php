@@ -8,7 +8,6 @@ use App\Actions\Kanban\SaveCard;
 use App\Enums\KanbanPriority;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
-use App\Models\KanbanBoard;
 use App\Models\KanbanCard;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;

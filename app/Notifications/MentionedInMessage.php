@@ -3,10 +3,10 @@
 namespace App\Notifications;
 
 use App\Models\Message;
-use Illuminate\Notifications\Messages\BroadcastMessage;
 use App\Notifications\Concerns\SendsTemplateMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 

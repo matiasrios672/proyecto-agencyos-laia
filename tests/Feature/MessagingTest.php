@@ -1,10 +1,13 @@
 <?php
 
+use App\Actions\Messaging\SendMessage;
 use App\Models\Client;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\MentionedInMessage;
+use App\Support\Messaging\Inbox;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -295,7 +298,7 @@ describe('hilos por cliente', function () {
         $this->assertGuest();
         // Y aunque el middleware no estuviera, el modelo tampoco le da acceso.
         expect(Conversation::find($id)->isAccessibleBy($this->camila->fresh()))->toBeFalse()
-            ->and(\App\Support\Messaging\Inbox::summaries($this->camila->fresh()))->toBe([]);
+            ->and(Inbox::summaries($this->camila->fresh()))->toBe([]);
     });
 
     it('la bandeja muestra el hilo solo con mensajes y solo a quien ve al cliente', function () {
@@ -524,10 +527,10 @@ describe('paginación', function () {
 
 describe('transformaciones de texto', function () {
     it('SendMessage::clean y validMentions', function () {
-        expect(\App\Actions\Messaging\SendMessage::clean("  hola\x00 \r\n mundo  "))->toBe("hola \n mundo");
-        expect(fn () => \App\Actions\Messaging\SendMessage::clean("\x00\n"))->toThrow(\Illuminate\Validation\ValidationException::class);
+        expect(SendMessage::clean("  hola\x00 \r\n mundo  "))->toBe("hola \n mundo");
+        expect(fn () => SendMessage::clean("\x00\n"))->toThrow(ValidationException::class);
 
         $author = User::factory()->make(['id' => 5]);
-        expect(\App\Actions\Messaging\SendMessage::validMentions([1, 2, 5, 9], $author, ['2', 2, 5, 7, 'x', 9]))->toBe([2, 9]);
+        expect(SendMessage::validMentions([1, 2, 5, 9], $author, ['2', 2, 5, 7, 'x', 9]))->toBe([2, 9]);
     });
 });

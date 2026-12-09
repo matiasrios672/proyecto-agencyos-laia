@@ -11,14 +11,14 @@ use App\Enums\SplitRule;
 use App\Http\Requests\ConvertQuoteRequest;
 use App\Http\Requests\QuoteRequest;
 use App\Mail\QuoteMail;
-use App\Support\MailTemplates;
 use App\Models\CatalogService;
 use App\Models\Client;
 use App\Models\Lead;
 use App\Models\Quote;
 use App\Models\User;
-use App\Support\Brand;
 use App\Services\QuotePdf;
+use App\Support\Brand;
+use App\Support\MailTemplates;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -155,7 +155,7 @@ class QuoteController extends Controller
             ],
             'share' => [
                 'whatsapp_url' => $phone !== '' ? 'https://wa.me/'.$phone.'?text='.rawurlencode(
-                    "Estimado/a {$quote->recipientName()}: le compartimos el presupuesto {$quote->number} de ".Brand::company().". Quedamos a su disposición ante cualquier consulta. Puede verlo aquí: "
+                    "Estimado/a {$quote->recipientName()}: le compartimos el presupuesto {$quote->number} de ".Brand::company().'. Quedamos a su disposición ante cualquier consulta. Puede verlo aquí: '
                     .URL::temporarySignedRoute('quotes.public_pdf', now()->addDays(30), ['quote' => $quote->id])
                 ) : null,
             ],

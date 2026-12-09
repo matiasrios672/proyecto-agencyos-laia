@@ -1,12 +1,15 @@
 <?php
 
 use App\Actions\Finance\MarkInvoicePaid;
+use App\Actions\Finance\SyncAccountStatus;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\TeamPayout;
 use App\Notifications\PayoutGenerated;
 use App\Notifications\PayoutSettled;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
     $this->duena = userWithRole('dueno');
@@ -96,7 +99,7 @@ describe('registrar un pago', function () {
     it('actualiza el semáforo del cliente al pagar', function () {
         $service = makeService();
         $invoice = makeInvoice(['service' => $service, 'due_date' => today()->subDays(3)->toDateString()]);
-        app(\App\Actions\Finance\SyncAccountStatus::class)->forClient($service->client);
+        app(SyncAccountStatus::class)->forClient($service->client);
         expect($service->client->fresh()->account_status->value)->toBe('deuda');
 
         payWith($this, $invoice);
@@ -127,7 +130,7 @@ describe('anular un cobro', function () {
     it('anula un cobro pendiente con motivo y recalcula el semáforo', function () {
         $service = makeService();
         $invoice = makeInvoice(['service' => $service, 'due_date' => today()->subDay()->toDateString()]);
-        app(\App\Actions\Finance\SyncAccountStatus::class)->forClient($service->client);
+        app(SyncAccountStatus::class)->forClient($service->client);
 
         $this->actingAs($this->duena)->post("/cobros/{$invoice->id}/anular", ['reason' => 'Servicio dado de baja'])->assertRedirect();
 
@@ -176,8 +179,8 @@ describe('liquidaciones', function () {
 
     it('sin permisos de liquidaciones no entra', function () {
         $sinPermiso = userWithRole('empleado');
-        \Spatie\Permission\Models\Role::findByName('empleado')->revokePermissionTo('payouts.view_own');
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        Role::findByName('empleado')->revokePermissionTo('payouts.view_own');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $this->actingAs($sinPermiso->fresh())->get('/liquidaciones')->assertForbidden();
     });
