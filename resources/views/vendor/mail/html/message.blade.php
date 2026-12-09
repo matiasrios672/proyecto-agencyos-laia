@@ -25,6 +25,11 @@
 </x-slot:cta>
 @endif
 
+{{-- Cierre: firma y áreas del estudio (estas, solo en correos comerciales) --}}
+<x-slot:closing>
+<x-mail::signature />
+</x-slot:closing>
+
 {{-- Footer --}}
 <x-slot:footer>
 <x-mail::footer :unsubscribe-url="$unsubscribeUrl" />

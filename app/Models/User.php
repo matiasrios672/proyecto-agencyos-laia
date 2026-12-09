@@ -68,6 +68,12 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    /** Presencia en línea: cambia cada ~30 s y no es un dato que auditar. */
+    protected function auditExcept(): array
+    {
+        return ['last_seen_at'];
+    }
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -115,6 +121,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
             'two_factor_secret' => 'encrypted',

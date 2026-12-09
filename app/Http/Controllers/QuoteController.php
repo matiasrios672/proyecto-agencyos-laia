@@ -155,7 +155,7 @@ class QuoteController extends Controller
             ],
             'share' => [
                 'whatsapp_url' => $phone !== '' ? 'https://wa.me/'.$phone.'?text='.rawurlencode(
-                    "Estimado/a {$quote->recipientName()}: le compartimos el presupuesto {$quote->number} de ".Brand::company().'. Quedamos a su disposición ante cualquier consulta. Puede verlo aquí: '
+                    "Hola {$quote->recipientName()}, le compartimos el presupuesto {$quote->number} de ".Brand::shortName().'. Puede verlo acá: '
                     .URL::temporarySignedRoute('quotes.public_pdf', now()->addDays(30), ['quote' => $quote->id])
                 ) : null,
             ],

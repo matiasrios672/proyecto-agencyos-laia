@@ -4,7 +4,7 @@
 <td class="cta-cell" align="left">
 <p class="cta-title">{{ $wa['title'] }}</p>
 <p class="cta-text">{{ $wa['text'] }}</p>
-<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener">Escríbanos por WhatsApp &rarr;</a>
+<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener">Escribirnos por WhatsApp &rarr;</a>
 </td>
 </tr>
 </table>

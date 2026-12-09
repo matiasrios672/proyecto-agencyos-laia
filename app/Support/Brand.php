@@ -13,13 +13,13 @@ class Brand
     /** Motivos de contacto: título del bloque, texto del botón y mensaje precargado por defecto. */
     public const MOTIVES = [
         'sales' => [
-            'title' => '¿Desea avanzar o ajustar la propuesta?',
-            'text' => 'Escríbanos y lo revisamos juntos.',
+            'title' => '¿Prefiere conversarlo por WhatsApp?',
+            'text' => 'Escríbanos y lo vemos.',
             'message' => 'Hola Laia, quiero consultar por el presupuesto que me enviaron.',
         ],
         'billing' => [
-            'title' => '¿Tiene dudas sobre su pago o ya transfirió?',
-            'text' => 'Escríbanos y lo resolvemos. Si ya abonó, puede enviarnos el comprobante.',
+            'title' => '¿Ya transfirió o tiene dudas?',
+            'text' => 'Envíenos el comprobante o su consulta por WhatsApp.',
             'message' => 'Hola Laia, les escribo por un pago.',
         ],
         'lead' => [
@@ -55,10 +55,16 @@ class Brand
         return self::value('brand.tagline');
     }
 
-    /** URL pública del logo (blanco, para la cabecera azul). Configurable; si no, el logo oficial incluido. */
+    /** Quién firma los correos. */
+    public static function signature(): string
+    {
+        return self::value('brand.signature_name') ?? 'Equipo de '.self::shortName();
+    }
+
+    /** URL pública del logo a color (sobre fondo blanco). Configurable; si no, el logo oficial incluido. */
     public static function logoUrl(): string
     {
-        return self::value('brand.logo_url') ?? rtrim((string) config('app.url'), '/').'/brand/logo-white.png';
+        return self::value('brand.logo_color_url') ?? rtrim((string) config('app.url'), '/').'/brand/logo-color.png';
     }
 
     /** @return array{website: ?string, email: ?string, phone: ?string, instagram: ?string, address: ?string} */

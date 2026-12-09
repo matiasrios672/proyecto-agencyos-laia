@@ -205,7 +205,8 @@ return [
         'Marca y contacto (correos)' => [
             'brand.company' => ['label' => 'Nombre de la empresa', 'type' => 'text', 'default' => 'Laia Estudio Creativo Digital'],
             'brand.tagline' => ['label' => 'Bajada de la marca (uso interno; los correos ya no la repiten bajo el logo)', 'type' => 'text', 'default' => 'Estudio creativo digital'],
-            'brand.logo_url' => ['label' => 'URL pública del logo blanco (vacío = logo oficial incluido)', 'type' => 'text', 'default' => ''],
+            'brand.signature_name' => ['label' => 'Firma de los correos (equipo o persona que firma)', 'type' => 'text', 'default' => 'Equipo de Laia'],
+            'brand.logo_color_url' => ['label' => 'URL pública del logo a color, para fondo blanco (vacío = logo oficial incluido)', 'type' => 'text', 'default' => ''],
             'brand.website' => ['label' => 'Sitio web (con https://)', 'type' => 'text', 'default' => ''],
             'brand.email' => ['label' => 'Email de contacto de Laia (se muestra en los correos y recibe las respuestas)', 'type' => 'text', 'default' => 'estudiocreativolaia@gmail.com'],
             'brand.phone' => ['label' => 'Teléfono (como querés que se vea)', 'type' => 'text', 'default' => ''],

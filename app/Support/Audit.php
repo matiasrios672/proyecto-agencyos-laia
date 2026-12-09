@@ -21,7 +21,7 @@ class Audit
     private const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'new_password', 'secret', 'token', 'code', 'recovery_code', 'two_factor_code', '_token', 'notes', 'html', 'body', 'message', 'content'];
 
     /** Rutas de ruido (latidos, suscripciones push, estado de lectura, escritura en vivo). */
-    private const SKIP = ['push.*', 'messages.typing', 'messages.read', 'notifications.read', 'notifications.read_all', 'broadcasting.auth'];
+    private const SKIP = ['push.*', 'presence.*', 'messages.typing', 'messages.read', 'notifications.read', 'notifications.read_all', 'broadcasting.auth'];
 
     /** Lecturas que también se auditan: descargas y exportaciones. */
     private const AUDITED_READS = ['*.pdf', '*.export', '*.download', 'admin.audit.export'];

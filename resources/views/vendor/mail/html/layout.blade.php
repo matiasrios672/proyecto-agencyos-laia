@@ -12,9 +12,11 @@
 @media only screen and (max-width: 640px) {
 .inner-body, .footer { width: 100% !important; }
 .body { padding: 0 !important; }
-.hero-cell { padding: 26px 22px 30px !important; border-radius: 0 !important; }
-.hero-title { font-size: 25px !important; }
-.content-cell { padding: 28px 22px !important; border-radius: 0 !important; }
+.brandbar { padding: 24px 22px 0 !important; }
+.hero-cell { padding: 24px 22px 0 !important; }
+.hero-title { font-size: 26px !important; }
+.content-cell { padding: 20px 22px 32px !important; }
+.footer-cell { padding: 18px 22px 26px !important; }
 .button { display: block !important; text-align: center !important; }
 .stat-value { font-size: 30px !important; }
 }
@@ -42,13 +44,14 @@
 {!! $subcopy ?? '' !!}
 
 {!! $cta ?? '' !!}
+
+{!! $closing ?? '' !!}
 </td>
 </tr>
+{!! $footer ?? '' !!}
 </table>
 </td>
 </tr>
-
-{!! $footer ?? '' !!}
 </table>
 </td>
 </tr>

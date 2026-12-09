@@ -25,6 +25,7 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadUnsubscribeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PayoutController;
+use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\QuoteController;
@@ -70,6 +71,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/passkeys/registro/opciones', [PasskeyController::class, 'registerOptions'])->middleware('throttle:20,1')->name('passkeys.register.options');
     Route::post('/passkeys', [PasskeyController::class, 'store'])->middleware('throttle:20,1')->name('passkeys.store');
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->name('passkeys.destroy');
+
+    Route::get('/presencia', [PresenceController::class, 'index'])->name('presence.index');
+    Route::post('/presencia/latido', [PresenceController::class, 'beat'])->middleware('throttle:30,1')->name('presence.beat');
 
     Route::get('/push', [PushController::class, 'show'])->name('push.show');
     Route::post('/push/suscribir', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');

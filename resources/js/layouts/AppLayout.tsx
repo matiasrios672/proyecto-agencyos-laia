@@ -30,7 +30,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Toaster, toast } from 'sonner';
 import { LaiaIso, LaiaLogo } from '@/components/brand/LaiaLogo';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
-import { ChatMenu, NotificationsMenu, PowerButton, ProfileMenu } from '@/components/layout/TopbarActions';
+import { ChatMenu, NotificationsMenu, PowerButton, PresenceMenu, ProfileMenu } from '@/components/layout/TopbarActions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -206,8 +206,10 @@ export default function AppLayout({ title, children }: { title: string; children
     );
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-dvh bg-background">
             <title>{title}</title>
+            {/* App instalada en iPhone: la barra de estado se dibuja sobre la página (iconos blancos). Esta franja marino la cubre para que se lea y nada quede tapado. */}
+            <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-sidebar md:hidden" />
             <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-sidebar md:block">{renderSidebar()}</aside>
 
             {/* Celular: hoja "Más" con todas las secciones agrupadas */}
@@ -255,12 +257,13 @@ export default function AppLayout({ title, children }: { title: string; children
             )}
 
             <div className="md:pl-64">
-                <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-8">
+                <header className="sticky top-[env(safe-area-inset-top)] z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-8">
                     <LaiaIso className="size-8 shrink-0 md:hidden" />
                     <h1 className="min-w-0 truncate font-display text-base font-bold tracking-tight" title={title}>{title}</h1>
 
                     <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
                         <GlobalSearch />
+                        <PresenceMenu />
                         <ChatMenu />
                         <NotificationsMenu />
                         <span className="mx-1.5 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
@@ -269,7 +272,7 @@ export default function AppLayout({ title, children }: { title: string; children
                     </div>
                 </header>
                 {viewAs && (
-                    <div role="status" className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-sm md:px-8">
+                    <div role="status" className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-warning/40 bg-warning/15 px-4 py-2 text-sm md:px-8">
                         <span>
                             <strong>Viendo como {viewAs.name}</strong> ({viewAs.role_label}). Es solo lectura: no se puede cambiar nada.
                         </span>
@@ -314,7 +317,7 @@ export default function AppLayout({ title, children }: { title: string; children
             <Toaster
                 position="top-right"
                 offset={{ top: 76, right: 20 }}
-                mobileOffset={{ top: 72, right: 12, left: 12 }}
+                mobileOffset={{ top: 'calc(4.5rem + env(safe-area-inset-top))', right: 12, left: 12 }}
                 theme="light"
                 richColors
                 closeButton
