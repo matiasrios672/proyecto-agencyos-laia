@@ -13,6 +13,7 @@ class LeadMessage
         return strtr($text, [
             '{nombre}' => $lead?->name ?? 'Estudio Rivera',
             '{rubro}' => $lead ? mb_strtolower($lead->industry ?? 'su rubro') : 'gastronomía',
+            '{ciudad}' => $lead?->location ?: 'su zona',
             '{empresa}' => Brand::shortName(),
         ]);
     }

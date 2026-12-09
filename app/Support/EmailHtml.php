@@ -36,6 +36,7 @@ class EmailHtml
         $html = strtr($html, [
             '{nombre}' => e($lead?->name ?? 'Estudio Rivera'),
             '{rubro}' => e($lead ? mb_strtolower($lead->industry ?? 'su rubro') : 'gastronomía'),
+            '{ciudad}' => e($lead?->location ?: 'su zona'),
             '{empresa}' => e(Brand::shortName()),
             '{baja}' => e($unsubscribeUrl),
         ]);

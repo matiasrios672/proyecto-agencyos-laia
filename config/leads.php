@@ -11,7 +11,7 @@ return [
             'subject' => '{nombre}: una propuesta para su comunicación digital',
             'title' => 'Hacemos que su negocio se vea como lo que es',
             'subtitle' => 'Estrategia, contenido y diseño para negocios de {rubro}.',
-            'message' => "Hola {nombre},\n\nSomos {empresa}. Trabajamos con negocios de {rubro} para que lo que comunican en redes y en la web se traduzca en consultas reales, no solo en seguidores.\n\nAsí empezamos:\n\n1. Una charla corta para entender su negocio y a quién quiere llegar.\n2. Una propuesta escrita, con alcance, plazos y valores claros.\n3. Puesta en marcha y reportes de resultados cada mes.",
+            'message' => "Hola {nombre},\n\nSomos {empresa}. Trabajamos con negocios de {rubro} para que lo que comunican en redes y en la web se traduzca en consultas reales, no solo en seguidores.\n\nNos gustaría contarle cómo podríamos trabajar juntos: una charla corta, una propuesta escrita con alcance, plazos y valores claros, y reportes de resultados cada mes.",
             'services' => true,
             'meeting' => true,
             'whatsapp' => 'Hola {nombre}, somos {empresa}. Trabajamos con negocios de {rubro} para que su comunicación en redes genere consultas. ¿Le cuento en dos líneas cómo podríamos ayudarle?',

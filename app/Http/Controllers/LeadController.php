@@ -31,21 +31,24 @@ class LeadController extends Controller
             'q' => trim((string) $request->query('q')),
             'status' => LeadStatus::tryFrom((string) $request->query('status'))?->value ?? '',
             'industry' => (string) $request->query('industry'),
+            'location' => (string) $request->query('location'),
         ];
 
         $like = '%'.addcslashes(mb_strtolower($filters['q']), '%_\\').'%';
 
         $leads = Lead::query()
             ->when($filters['q'] !== '', fn ($query) => $query->where(fn ($w) => $w
-                ->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like])->orWhere('phone', 'like', $like)))
+                ->whereRaw('lower(name) like ?', [$like])->orWhereRaw('lower(email) like ?', [$like])->orWhere('phone', 'like', $like)->orWhereRaw('lower(location) like ?', [$like])))
             ->when($filters['status'] !== '', fn ($query) => $query->where('status', $filters['status']))
             ->when($filters['industry'] !== '', fn ($query) => $query->where('industry', $filters['industry']))
+            ->when($filters['location'] !== '', fn ($query) => $query->where('location', $filters['location']))
             ->with(['quotes:id,lead_id,number,status', 'convertedClient:id,business_name,trade_name'])
             ->latest('id')->paginate(50)->withQueryString()
             ->through(fn (Lead $l) => [
                 'id' => $l->id,
                 'name' => $l->name,
                 'industry' => $l->industry,
+                'location' => $l->location,
                 'email' => $l->email,
                 'phone' => $l->phone,
                 'whatsapp' => $l->whatsapp,
@@ -66,6 +69,7 @@ class LeadController extends Controller
             'statuses' => LeadStatus::options(),
             'counts' => Lead::selectRaw('status, count(*) as total')->groupBy('status')->toBase()->pluck('total', 'status'),
             'industries' => Lead::whereNotNull('industry')->distinct()->orderBy('industry')->pluck('industry'),
+            'locations' => Lead::whereNotNull('location')->distinct()->orderBy('location')->pluck('location'),
             'services' => CatalogService::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'presets' => config('leads.presets'),
             'company' => Brand::shortName(),
@@ -137,6 +141,9 @@ class LeadController extends Controller
         $message = "Se cargaron {$r['imported']} ".($r['imported'] === 1 ? 'lead' : 'leads').'.';
         if ($r['duplicated']) {
             $message .= " {$r['duplicated']} ya estaban.";
+            if ($r['updated']) {
+                $message .= " A {$r['updated']} se les completó la ubicación.";
+            }
         }
         if ($r['skipped']) {
             $message .= " {$r['skipped']} filas sin nombre o sin contacto (filas ".implode(', ', $r['skipped_rows']).').';
@@ -224,6 +231,7 @@ class LeadController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'industry' => ['nullable', 'string', 'max:120'],
+            'location' => ['nullable', 'string', 'max:160'],
             'email' => ['nullable', 'required_without:phone', 'email', 'max:190', Rule::unique('leads', 'email')->whereNull('deleted_at')->ignore($lead)],
             'phone' => ['nullable', 'required_without:email', 'string', 'max:40'],
             'notes' => ['nullable', 'string', 'max:2000'],

@@ -1,5 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, SlidersHorizontal, Target, Trash2, Upload } from 'lucide-react';
+import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MapPin, MessageCircle, Pencil, Plus, Search, SlidersHorizontal, Target, Trash2, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -18,10 +18,11 @@ import { personalize, type Lead, type Preset } from './types';
 
 interface Props {
     leads: Paginated<Lead>;
-    filters: { q: string; status: string; industry: string };
+    filters: { q: string; status: string; industry: string; location: string };
     statuses: Options;
     counts: Record<string, number>;
     industries: string[];
+    locations: string[];
     services: { id: number; name: string }[];
     presets: Record<string, Preset>;
     company: string;
@@ -32,7 +33,7 @@ interface Props {
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 
-export default function Index({ leads, filters, statuses, counts, industries, services, presets, company, meetingUrl, remainingToday, can }: Props) {
+export default function Index({ leads, filters, statuses, counts, industries, locations, services, presets, company, meetingUrl, remainingToday, can }: Props) {
     const [selected, setSelected] = useState<number[]>([]);
     const [search, setSearch] = useState(filters.q);
     const [importing, setImporting] = useState(false);
@@ -94,6 +95,14 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                         </Select>
                     </div>
                 )}
+                {locations.length > 0 && (
+                    <div className="w-56">
+                        <Select aria-label="Ubicación" value={filters.location} onChange={(e) => filter({ location: e.target.value })}>
+                            <option value="">Todas las ubicaciones</option>
+                            {locations.map((i) => <option key={i} value={i}>{i}</option>)}
+                        </Select>
+                    </div>
+                )}
                 <Button type="submit" variant="secondary">Buscar</Button>
             </form>
 
@@ -117,7 +126,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                     <EmptyState
                         icon={Target}
                         title={total === 0 ? 'Todavía no hay leads' : 'Nada coincide con la búsqueda'}
-                        description={total === 0 ? 'Importá un CSV con las columnas nombre, rubro, email y telefono, o cargalos de a uno.' : 'Probá con otro texto o quitá los filtros.'}
+                        description={total === 0 ? 'Importá un CSV con las columnas nombre, rubro, ciudad o provincia, email y telefono, o cargalos de a uno.' : 'Probá con otro texto o quitá los filtros.'}
                     />
                 ) : (
                     <ul className="divide-y">
@@ -137,6 +146,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="font-medium">{lead.name}</span>
                                         {lead.industry && <Badge variant="primary">{lead.industry}</Badge>}
+                                        {lead.location && <Badge><MapPin className="mr-1 size-3" />{lead.location}</Badge>}
                                         {lead.unsubscribed && <Badge variant="danger">Pidió la baja</Badge>}
                                     </div>
                                     <p className="mt-0.5 break-all text-sm text-muted-foreground">{[lead.email, lead.phone].filter(Boolean).join(' · ')}</p>
@@ -237,7 +247,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
                 <form onSubmit={submit}>
                     <DialogHeader>
                         <DialogTitle>Importar leads</DialogTitle>
-                        <DialogDescription>Un CSV con las columnas nombre, rubro, email y telefono. Los repetidos se saltean.</DialogDescription>
+                        <DialogDescription>Un CSV con las columnas nombre, rubro, ciudad o provincia (opcional), email y telefono. Los repetidos se saltean, pero si les falta la ubicación se completa.</DialogDescription>
                     </DialogHeader>
                     <DialogBody>
                         <a href="/leads/plantilla.csv" className="flex items-center gap-2 text-sm font-medium underline"><Download className="size-4" /> Descargar plantilla de ejemplo</a>
@@ -258,7 +268,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
 }
 
 function LeadDialog({ lead, onClose }: { lead: Lead | null; onClose: () => void }) {
-    const form = useForm({ name: lead?.name ?? '', industry: lead?.industry ?? '', email: lead?.email ?? '', phone: lead?.phone ?? '', notes: lead?.notes ?? '' });
+    const form = useForm({ name: lead?.name ?? '', industry: lead?.industry ?? '', location: lead?.location ?? '', email: lead?.email ?? '', phone: lead?.phone ?? '', notes: lead?.notes ?? '' });
     const errors = { ...(usePage().props.errors as Record<string, string>), ...(form.errors as Record<string, string>) };
 
     const submit = (e: FormEvent) => {
@@ -268,7 +278,7 @@ function LeadDialog({ lead, onClose }: { lead: Lead | null; onClose: () => void 
         else form.post('/leads', options);
     };
 
-    const field = (key: 'name' | 'industry' | 'email' | 'phone', label: string, type = 'text') => (
+    const field = (key: 'name' | 'industry' | 'location' | 'email' | 'phone', label: string, type = 'text') => (
         <div className="flex flex-col gap-1.5">
             <Label htmlFor={`l-${key}`}>{label}</Label>
             <Input id={`l-${key}`} type={type} required={key === 'name'} value={form.data[key]} onChange={(e) => form.setData(key, e.target.value)} />
@@ -287,6 +297,7 @@ function LeadDialog({ lead, onClose }: { lead: Lead | null; onClose: () => void 
                     <DialogBody>
                         {field('name', 'Nombre *')}
                         {field('industry', 'Rubro')}
+                        {field('location', 'Ubicación (ciudad, provincia)')}
                         {field('email', 'Email', 'email')}
                         {field('phone', 'Teléfono')}
                         <div className="flex flex-col gap-1.5">

@@ -2,6 +2,7 @@ export interface Lead {
     id: number;
     name: string;
     industry: string | null;
+    location: string | null;
     email: string | null;
     phone: string | null;
     whatsapp: string | null;
@@ -29,4 +30,4 @@ export interface Preset {
 
 /** Mismas variables que reemplaza el servidor en los correos. */
 export const personalize = (text: string, lead: Lead, company: string) =>
-    text.replaceAll('{nombre}', lead.name).replaceAll('{rubro}', (lead.industry ?? 'su rubro').toLowerCase()).replaceAll('{empresa}', company);
+    text.replaceAll('{nombre}', lead.name).replaceAll('{rubro}', (lead.industry ?? 'su rubro').toLowerCase()).replaceAll('{ciudad}', lead.location ?? 'su zona').replaceAll('{empresa}', company);

@@ -16,7 +16,7 @@ class Lead extends Model
 {
     use Audited, SoftDeletes;
 
-    protected $fillable = ['name', 'industry', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id', 'converted_client_id'];
+    protected $fillable = ['name', 'industry', 'location', 'email', 'phone', 'status', 'notes', 'created_by', 'follow_up_at', 'follow_up_note', 'follow_up_user_id', 'converted_client_id'];
 
     protected $attributes = ['status' => 'nuevo'];
 
@@ -36,6 +36,7 @@ class Lead extends Model
         static::saving(function (Lead $lead) {
             $lead->name = self::clean($lead->name) ?? '';
             $lead->industry = self::clean($lead->industry);
+            $lead->location = self::clean($lead->location);
             $lead->email = $lead->email ? mb_strtolower(trim($lead->email)) : null;
             $lead->whatsapp = Phone::whatsapp($lead->phone);
         });

@@ -173,3 +173,13 @@ it('el remitente del panel vale aunque el SMTP venga del entorno, y se valida', 
     $this->actingAs($admin)->put('/admin/configuracion', ['values' => ['brand.email' => 'no-es-email']])
         ->assertSessionHasErrors('values.brand.email');
 });
+
+it('importa la ubicación (ciudad y provincia) y completa la de leads ya cargados', function () {
+    $csv = "nombre,rubro,ciudad,provincia,email\nCafé Sur,gastronomía,Paraná,Entre Ríos,sur@example.com\n";
+    $this->actingAs($this->duena)->post('/leads/importar', ['file' => csv($csv)])->assertSessionHasNoErrors();
+    expect(Lead::where('email', 'sur@example.com')->first()->location)->toBe('Paraná, Entre Ríos');
+
+    Lead::where('email', 'sur@example.com')->update(['location' => null]);
+    $this->actingAs($this->duena)->post('/leads/importar', ['file' => csv($csv)]);
+    expect(Lead::where('email', 'sur@example.com')->first()->location)->toBe('Paraná, Entre Ríos');
+});

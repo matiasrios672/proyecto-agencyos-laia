@@ -9,17 +9,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** Carga leads desde un CSV (nombre, rubro, email, teléfono), sin duplicar los que ya están. */
+/** Carga leads desde un CSV (nombre, rubro, ciudad o provincia, email, teléfono), sin duplicar los que ya están. */
 class ImportLeads
 {
     private const COLUMNS = [
         'name' => ['nombre', 'name', 'empresa', 'negocio', 'razon social', 'cliente'],
         'industry' => ['rubro', 'categoria', 'industria', 'actividad', 'sector'],
+        'location' => ['ubicacion', 'ciudad', 'localidad', 'zona', 'lugar', 'ciudad/provincia', 'location', 'city'],
+        'province' => ['provincia', 'estado', 'region', 'province', 'pais', 'country'],
         'email' => ['email', 'e-mail', 'mail', 'correo', 'correo electronico'],
         'phone' => ['telefono', 'tel', 'celular', 'whatsapp', 'phone', 'movil'],
     ];
 
-    /** @return array{imported: int, duplicated: int, skipped: int, skipped_rows: array<int>} */
+    /** @return array{imported: int, duplicated: int, skipped: int, skipped_rows: array<int>, updated: int} */
     public function handle(string $contents, User $actor): array
     {
         $rows = $this->parse($contents);
@@ -39,8 +41,7 @@ class ImportLeads
         $known = Lead::withTrashed()->where(fn ($q) => $q->whereNull('deleted_at')->orWhereNotNull('unsubscribed_at'))->get(['email', 'whatsapp']);
         $emails = $known->pluck('email')->filter()->flip()->all();
         $phones = $known->pluck('whatsapp')->filter()->flip()->all();
-
-        $result = ['imported' => 0, 'duplicated' => 0, 'skipped' => 0, 'skipped_rows' => []];
+        $result = ['imported' => 0, 'duplicated' => 0, 'skipped' => 0, 'skipped_rows' => [], 'updated' => 0];
 
         DB::transaction(function () use ($rows, $map, $actor, &$emails, &$phones, &$result) {
             foreach ($rows as $i => $row) {
@@ -61,8 +62,21 @@ class ImportLeads
                     continue;
                 }
 
+                $place = collect([$get('location'), $get('province')])->filter()->unique(fn ($p) => mb_strtolower($p))->implode(', ');
+
                 if (($email !== '' && isset($emails[$email])) || ($wa !== null && isset($phones[$wa]))) {
                     $result['duplicated']++;
+
+                    // Ya existía: si no tenía ubicación y el archivo la trae, se la completa.
+                    if ($place !== '') {
+                        $existing = Lead::query()->whereNull('location')
+                            ->where(fn ($q) => $q->when($email !== '', fn ($w) => $w->where('email', $email))->when($wa !== null, fn ($w) => $w->orWhere('whatsapp', $wa)))
+                            ->first();
+                        if ($existing) {
+                            $existing->update(['location' => mb_substr($place, 0, 160)]);
+                            $result['updated']++;
+                        }
+                    }
 
                     continue;
                 }
@@ -70,6 +84,7 @@ class ImportLeads
                 Lead::create([
                     'name' => mb_substr($name, 0, 160),
                     'industry' => mb_substr($get('industry'), 0, 120),
+                    'location' => mb_substr($place, 0, 160),
                     'email' => $email,
                     'phone' => $phone ?: null,
                     'created_by' => $actor->id,
