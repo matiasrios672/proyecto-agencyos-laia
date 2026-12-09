@@ -424,3 +424,7 @@ a { color: #1f4f9a; }
 li { font-size: 14px; line-height: 1.7; }
 .panel-content p, .panel-content li { font-size: 14px; }
 .panel-content ul { margin: 8px 0 0; padding-left: 20px; }
+
+.footer-cell, .footer-contact, .footer-note { text-align: center !important; }
+.brandbar { text-align: center; }
+.signature-name { text-align: center !important; }

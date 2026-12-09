@@ -397,3 +397,7 @@ img {
 .break-all {
     word-break: break-all;
 }
+
+.footer-cell, .footer-contact, .footer-note { text-align: center !important; }
+.brandbar { text-align: center; }
+.signature-name { text-align: center !important; }

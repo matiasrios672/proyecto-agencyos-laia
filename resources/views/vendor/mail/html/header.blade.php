@@ -5,15 +5,11 @@
 @if ($style === 'marino')
 {{-- Franja marino con el logo en blanco y la referencia a la derecha; el titular dentro de la franja; filete durazno al pie. --}}
 <tr>
-<td class="brandbar">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-<tr>
-<td align="left" valign="middle"><a href="{{ $url }}" style="display: inline-block;"><img src="{{ $whiteLogo }}" class="logo" alt="{{ \App\Support\Brand::company() }}" width="84"></a></td>
+<td class="brandbar" align="center">
+<a href="{{ $url }}" style="display: inline-block;"><img src="{{ $whiteLogo }}" class="logo" alt="{{ \App\Support\Brand::company() }}" width="84" style="margin:0 auto;"></a>
 @if ($hero && $hero['eyebrow'])
-<td align="right" valign="middle" class="brandbar-ref">{!! $hero['eyebrow'] !!}</td>
+<div style="margin-top:14px;"><div class="brandbar-ref">{!! $hero['eyebrow'] !!}</div></div>
 @endif
-</tr>
-</table>
 </td>
 </tr>
 @if ($hero)
@@ -36,15 +32,11 @@
 @else
 {{-- Moderno: logo y referencia en píldora, barra celeste y titular en negrita. --}}
 <tr>
-<td class="brandbar">
-<table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-<tr>
-<td align="left" valign="middle"><a href="{{ $url }}" style="display: inline-block;"><img src="{{ \App\Support\Brand::logoUrl() }}" class="logo" alt="{{ \App\Support\Brand::company() }}" width="76"></a></td>
+<td class="brandbar" align="center">
+<a href="{{ $url }}" style="display: inline-block;"><img src="{{ \App\Support\Brand::logoUrl() }}" class="logo" alt="{{ \App\Support\Brand::company() }}" width="76" style="margin:0 auto;"></a>
 @if ($hero && $hero['eyebrow'])
-<td align="right" valign="middle"><span class="brandbar-ref">{!! $hero['eyebrow'] !!}</span></td>
+<div style="margin-top:14px;"><span class="brandbar-ref">{!! $hero['eyebrow'] !!}</span></div>
 @endif
-</tr>
-</table>
 </td>
 </tr>
 @if ($hero)

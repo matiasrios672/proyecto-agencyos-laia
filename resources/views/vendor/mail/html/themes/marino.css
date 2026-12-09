@@ -414,3 +414,7 @@ body, .wrapper, .body { background-color: #e8ebf3; }
 .footer-note { color: #8f9cc9; }
 .cta { background-color: #f4f6fb; border-left: 3px solid #162660; }
 .panel { border-left: 3px solid #f5a773; }
+
+.footer-cell, .footer-contact, .footer-note { text-align: center !important; }
+.brandbar { text-align: center; }
+.signature-name { text-align: center !important; }

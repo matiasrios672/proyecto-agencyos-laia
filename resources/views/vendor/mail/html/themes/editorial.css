@@ -421,3 +421,7 @@ strong { color: #162660; }
 .footer-contact, .footer-note { text-align: center; color: #7d7667; }
 .footer-link { color: #162660; }
 .footer-sep { color: #c9bfa9; }
+
+.footer-cell, .footer-contact, .footer-note { text-align: center !important; }
+.brandbar { text-align: center; }
+.signature-name { text-align: center !important; }

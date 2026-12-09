@@ -11,7 +11,7 @@
     ]);
 @endphp
 <tr>
-<td class="footer-cell" align="left">
+<td class="footer-cell" align="center">
 @if ($parts)
 <p class="footer-contact">{!! implode('<span class="footer-sep">&nbsp;&nbsp;·&nbsp;&nbsp;</span>', $parts) !!}</p>
 @endif
