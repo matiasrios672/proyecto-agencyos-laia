@@ -63,7 +63,31 @@ MD,
 
 {servicios}
 
+## Laiá en números
+
+<x-detalle>
+Marcas que confían en nosotras: +14
+Seguidores en la marca más grande: 52,7 mil
+Rubros: turismo, moda, gastronomía y cosmética
+Alcance: todo el país, desde Entre Ríos
+</x-detalle>
+
+Somos un equipo chico y eso le conviene: atención personalizada, comunicación directa y una mirada que une estrategia, diseño y contenido.
+
+## Cómo empezamos
+
+<x-pasos>
+Diagnóstico estratégico: analizamos marca, audiencia, objetivos y canales.
+Plan de acción: una hoja de ruta con contenido, pauta y métricas.
+Ejecución y optimización: campañas y contenido, ajustados con datos reales.
+Reporte y escalado: reportes claros y oportunidades de mejora.
+</x-pasos>
+
+Trabajamos con tres packs (Básico, Intermedio y Premium) y nos adaptamos a lo que su marca necesita.
+
 {reunion}
+
+Puede ver nuestro trabajo en el [portfolio (PDF)](https://laiaestudiocreativo.com.ar/Portfolio.pdf) o en [Instagram](https://instagram.com/laia.estudiocreativo).
 MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del lead', 'sample' => 'Estudio Rivera'],
