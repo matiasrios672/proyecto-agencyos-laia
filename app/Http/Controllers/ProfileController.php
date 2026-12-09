@@ -31,6 +31,9 @@ class ProfileController extends Controller
             ],
             // Códigos de recuperación recién generados: se muestran una sola vez (flash de la sesión).
             'recoveryCodes' => $request->session()->get('recovery_codes'),
+            'passkeys' => $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])->map(fn ($k) => [
+                'id' => $k->id, 'name' => $k->name, 'last_used_at' => $k->last_used_at?->toIso8601String(), 'created_at' => $k->created_at?->toIso8601String(),
+            ]),
             'profile' => [
                 'name' => $user->name,
                 'email' => $user->email,

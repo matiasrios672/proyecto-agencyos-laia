@@ -78,7 +78,7 @@ it('del lead al cobro: recorrido completo', function () {
 
     // 7) Dirección le asigna una tarea: llega el aviso, aparece en «Mis tareas» y el inicio de ella.
     $this->actingAs($dir)->post("/clientes/{$client->id}/tablero/tarjetas", [
-        'title' => 'Calendario de julio', 'priority' => 'alta', 'assigned_user_id' => $emp->id, 'due_date' => today()->toDateString(),
+        'title' => 'Calendario de julio', 'priority' => 'alta', 'assigned_user_ids' => [$emp->id], 'due_date' => today()->toDateString(),
     ])->assertRedirect();
     $card = KanbanCard::firstOrFail();
     expect($emp->notifications()->where('type', CardAssigned::class)->count())->toBe(1);

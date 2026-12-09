@@ -72,19 +72,22 @@ class KanbanSeeder extends Seeder
                 $col = $columns[$column];
                 $position[$col->id] = $position[$col->id] ?? 0;
 
-                KanbanCard::create([
+                $card = KanbanCard::create([
                     'board_id' => $board->id,
                     'column_id' => $col->id,
                     'title' => $title,
                     'description' => $description,
-                    // Reparte las tarjetas entre quienes integran el equipo del cliente (sin equipo → sin responsable).
-                    'assigned_user_id' => $team->isEmpty() ? null : $team[$i % $team->count()]->id,
                     'due_date' => $days === null ? null : today()->addDays($days),
                     'priority' => $priority,
                     'position' => $position[$col->id]++,
                     'created_by' => $team->first()?->id,
                     'completed_at' => $column === 'publicado' ? now()->addDays($days ?? 0) : null,
                 ]);
+
+                // Reparte las tarjetas entre quienes integran el equipo del cliente (sin equipo → sin responsable).
+                if (! $team->isEmpty()) {
+                    $card->assignees()->attach($team[$i % $team->count()]->id);
+                }
             }
         }
 

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\SystemStatusController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\BankDetailsController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ClientAssetsController;
@@ -35,6 +36,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:auth')->name('login.store');
+    Route::post('/passkeys/ingreso/opciones', [PasskeyController::class, 'loginOptions'])->middleware('throttle:auth')->name('passkeys.login.options');
+    Route::post('/passkeys/ingreso', [PasskeyController::class, 'login'])->middleware('throttle:auth')->name('passkeys.login');
 });
 
 // Invitación de empleados (URL firmada). No requiere sesión.
@@ -64,6 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/perfil/contrasena', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notificaciones/leer', [NotificationController::class, 'markAllRead'])->name('notifications.read_all');
+    Route::post('/passkeys/registro/opciones', [PasskeyController::class, 'registerOptions'])->middleware('throttle:20,1')->name('passkeys.register.options');
+    Route::post('/passkeys', [PasskeyController::class, 'store'])->middleware('throttle:20,1')->name('passkeys.store');
+    Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->name('passkeys.destroy');
+
     Route::get('/push', [PushController::class, 'show'])->name('push.show');
     Route::post('/push/suscribir', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
     Route::post('/push/baja', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');

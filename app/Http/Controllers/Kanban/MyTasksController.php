@@ -16,7 +16,7 @@ class MyTasksController extends Controller
         $user = $request->user();
 
         $cards = KanbanCard::query()
-            ->where('assigned_user_id', $user->id)
+            ->whereHas('assignees', fn ($q) => $q->whereKey($user->id))
             ->whereNull('completed_at')
             // Solo clientes que el usuario puede ver hoy (si lo desasignaron del cliente, esas tarjetas no se muestran).
             ->whereHas('board.client', fn ($q) => $q->visibleTo($user)->where('is_active', true))

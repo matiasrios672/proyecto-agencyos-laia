@@ -1,11 +1,13 @@
 import { router, useForm } from '@inertiajs/react';
-import { Loader2, Trash2 } from 'lucide-react';
+import { Check, Loader2, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { Avatar } from '@/components/avatar';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import type { Options } from '@/types';
 import type { KanbanCardData, KanbanColumnData, TeamMember } from '@/types/kanban';
 
@@ -20,7 +22,7 @@ interface Props {
     onClose: () => void;
 }
 
-const blank = { title: '', description: '', assigned_user_id: '' as number | '', due_date: '', priority: 'media', column_id: '' as number | '' };
+const blank = { title: '', description: '', assigned_user_ids: [] as number[], due_date: '', priority: 'media', column_id: '' as number | '' };
 
 export function CardDialog({ target, clientId, columns, team, priorities, onClose }: Props) {
     const form = useForm(blank);
@@ -37,7 +39,7 @@ export function CardDialog({ target, clientId, columns, team, priorities, onClos
                 ? {
                       title: target.card.title,
                       description: target.card.description ?? '',
-                      assigned_user_id: target.card.assignee?.id ?? '',
+                      assigned_user_ids: target.card.assignees.map((a) => a.id),
                       due_date: target.card.due_date ?? '',
                       priority: target.card.priority,
                       column_id: target.card.column_id,
@@ -52,7 +54,7 @@ export function CardDialog({ target, clientId, columns, team, priorities, onClos
         form.transform((d) => ({
             title: d.title,
             description: d.description || null,
-            assigned_user_id: d.assigned_user_id === '' ? null : d.assigned_user_id,
+            assigned_user_ids: d.assigned_user_ids,
             due_date: d.due_date || null,
             priority: d.priority,
             // La columna solo se elige al crear; para mover una tarjeta existente se arrastra o se usa "Mover a…".
@@ -70,7 +72,7 @@ export function CardDialog({ target, clientId, columns, team, priorities, onClos
                     <form onSubmit={submit} className="flex min-h-0 flex-col">
                         <DialogHeader>
                             <DialogTitle>{card ? 'Editar tarjeta' : 'Nueva tarjeta'}</DialogTitle>
-                            <DialogDescription>El responsable recibe un aviso en su campana cuando se le asigna la tarjeta.</DialogDescription>
+                            <DialogDescription>Cada responsable recibe un aviso en su campana cuando se lo suma a la tarjeta.</DialogDescription>
                         </DialogHeader>
                         <DialogBody>
                             <div className="flex flex-col gap-1.5">
@@ -83,20 +85,38 @@ export function CardDialog({ target, clientId, columns, team, priorities, onClos
                                 <Textarea id="k-desc" rows={3} value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} />
                                 <FieldError message={form.errors.description} />
                             </div>
+                            <fieldset className="flex flex-col gap-2">
+                                <legend className="mb-1.5 text-sm font-medium">Responsables</legend>
+                                {team.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">Este cliente todavía no tiene equipo asignado.</p>
+                                ) : (
+                                    <div className="flex flex-wrap gap-2">
+                                        {team.map((m) => {
+                                            const on = form.data.assigned_user_ids.includes(m.id);
+                                            return (
+                                                <button
+                                                    key={m.id}
+                                                    type="button"
+                                                    aria-pressed={on}
+                                                    onClick={() =>
+                                                        form.setData('assigned_user_ids', on ? form.data.assigned_user_ids.filter((id) => id !== m.id) : [...form.data.assigned_user_ids, m.id])
+                                                    }
+                                                    className={cn(
+                                                        'flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition active:scale-95',
+                                                        on ? 'border-primary bg-primary/10 font-medium text-primary' : 'border-input text-muted-foreground hover:bg-muted',
+                                                    )}
+                                                >
+                                                    <Avatar name={m.name} className="size-6 text-[10px]" />
+                                                    <span>{m.name}</span>
+                                                    {on && <Check className="size-3.5" />}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                                <FieldError message={form.errors.assigned_user_ids} />
+                            </fieldset>
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="flex flex-col gap-1.5">
-                                    <Label htmlFor="k-assignee">Responsable</Label>
-                                    <Select id="k-assignee" value={form.data.assigned_user_id} onChange={(e) => form.setData('assigned_user_id', e.target.value ? Number(e.target.value) : '')}>
-                                        <option value="">Sin asignar</option>
-                                        {team.map((m) => (
-                                            <option key={m.id} value={m.id}>
-                                                {m.name}
-                                                {m.job_title ? ` · ${m.job_title}` : ''}
-                                            </option>
-                                        ))}
-                                    </Select>
-                                    <FieldError message={form.errors.assigned_user_id} />
-                                </div>
                                 <div className="flex flex-col gap-1.5">
                                     <Label htmlFor="k-due">Fecha límite</Label>
                                     <Input id="k-due" type="date" value={form.data.due_date} onChange={(e) => form.setData('due_date', e.target.value)} />

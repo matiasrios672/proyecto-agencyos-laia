@@ -132,6 +132,46 @@
         linear-gradient(160deg, #1d3380 0%, #162660 52%, #0e1944 100%);
 }
 
+/* Entrada del login: la hoja sube, los campos aparecen en cascada y los destellos de la cabecera flotan. */
+@keyframes sheet-up {
+    from { transform: translateY(2.5rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes rise-in {
+    from { transform: translateY(0.9rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes float-orb {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-0.6rem, 0.9rem, 0) scale(1.06); }
+}
+@keyframes shake-x {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+@keyframes ring-pulse {
+    0% { box-shadow: 0 0 0 0 rgb(245 167 115 / 0.55); }
+    100% { box-shadow: 0 0 0 1.1rem rgb(245 167 115 / 0); }
+}
+@keyframes scan-line {
+    0%, 100% { transform: translateY(-0.6rem); opacity: 0; }
+    20%, 80% { opacity: 1; }
+    50% { transform: translateY(0.6rem); }
+}
+
+.anim-fade { animation: fade-in 0.6s ease-out backwards; }
+.anim-sheet-up { animation: sheet-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.anim-rise { animation: rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 150ms); }
+.anim-float { animation: float-orb 9s ease-in-out infinite; }
+.anim-shake { animation: shake-x 0.4s ease-in-out; }
+.anim-ring { animation: ring-pulse 1.6s ease-out infinite; }
+.anim-scan { animation: scan-line 1.4s ease-in-out infinite; }
+
 /* Celebración al publicar una tarjeta (confeti). Con "reducir movimiento" las piezas desaparecen al instante. */
 @keyframes confetti-burst {
     0% {

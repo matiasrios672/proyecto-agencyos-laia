@@ -31,7 +31,7 @@ class KanbanController extends Controller
         $board = $client->ensureBoard();
         Gate::authorize('view', $board);
 
-        $columns = $board->columns()->with(['cards' => fn ($q) => $q->with('assignee:id,name')->orderBy('position')])->get();
+        $columns = $board->columns()->with(['cards' => fn ($q) => $q->with('assignees:id,name')->orderBy('position')])->get();
 
         return Inertia::render('Kanban/Board', [
             'client' => ['id' => $client->id, 'name' => $client->displayName()],
@@ -121,7 +121,8 @@ class KanbanController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'assigned_user_id' => ['nullable', 'integer'],
+            'assigned_user_ids' => ['nullable', 'array', 'max:20'],
+            'assigned_user_ids.*' => ['integer'],
             'due_date' => ['nullable', 'date'],
             'priority' => ['required', Rule::enum(KanbanPriority::class)],
             ...($withColumn ? ['column_id' => ['nullable', 'integer']] : []),
@@ -136,7 +137,7 @@ class KanbanController extends Controller
             'column_id' => $card->column_id,
             'title' => $card->title,
             'description' => $card->description,
-            'assignee' => $card->assignee ? ['id' => $card->assignee->id, 'name' => $card->assignee->name] : null,
+            'assignees' => $card->assignees->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])->values(),
             'due_date' => $card->due_date?->toDateString(),
             'priority' => $card->priority->value,
             'position' => $card->position,

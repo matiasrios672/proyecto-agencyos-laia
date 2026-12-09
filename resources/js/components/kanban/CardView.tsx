@@ -117,10 +117,17 @@ export function CardView({ card, handle, menu, onOpen, dragging, overlay, compac
                         <PriorityBadge priority={card.priority} />
                     )}
                     <DueChip card={card} />
-                    {card.assignee && (
-                        <span className="ml-auto flex items-center gap-1.5" title={card.assignee.name}>
-                            <Avatar name={card.assignee.name} className={cn('text-[10px]', compact ? 'size-5' : 'size-6')} />
-                            <span className="sr-only">Responsable: {card.assignee.name}</span>
+                    {card.assignees.length > 0 && (
+                        <span className="ml-auto flex items-center -space-x-1.5" title={card.assignees.map((a) => a.name).join(', ')}>
+                            {card.assignees.slice(0, 3).map((a) => (
+                                <Avatar key={a.id} name={a.name} className={cn('text-[10px] ring-2 ring-card', compact ? 'size-5' : 'size-6')} />
+                            ))}
+                            {card.assignees.length > 3 && (
+                                <span className={cn('flex items-center justify-center rounded-full bg-muted text-[10px] font-semibold text-muted-foreground ring-2 ring-card', compact ? 'size-5' : 'size-6')}>
+                                    +{card.assignees.length - 3}
+                                </span>
+                            )}
+                            <span className="sr-only">Responsables: {card.assignees.map((a) => a.name).join(', ')}</span>
                         </span>
                     )}
                 </div>

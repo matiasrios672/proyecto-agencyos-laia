@@ -28,6 +28,11 @@ class User extends Authenticatable
         'invited_at',
     ];
 
+    public function passkeys(): HasMany
+    {
+        return $this->hasMany(Passkey::class);
+    }
+
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);

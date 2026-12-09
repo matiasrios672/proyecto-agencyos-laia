@@ -246,12 +246,17 @@ describe('Mis tareas', function () {
     function task(string $title, ?string $due, array $extra = []): KanbanCard
     {
         $t = test();
+        $assignees = array_key_exists('assigned_user_id', $extra) ? array_filter([$extra['assigned_user_id']]) : [$t->camila->id];
+        unset($extra['assigned_user_id']);
 
-        return KanbanCard::create(array_replace([
+        $card = KanbanCard::create(array_replace([
             'board_id' => $t->board->id, 'column_id' => $t->col['pendientes']->id, 'title' => $title, 'priority' => 'media',
             'position' => KanbanCard::where('column_id', $t->col['pendientes']->id)->count(),
-            'assigned_user_id' => $t->camila->id, 'due_date' => $due,
+            'due_date' => $due,
         ], $extra));
+        $card->assignees()->sync($assignees);
+
+        return $card;
     }
 
     it('agrupa por vencimiento: vencidas, hoy, esta semana, más adelante y sin fecha', function () {
@@ -320,7 +325,7 @@ it('el seeder siembra tableros con responsables del equipo de cada cliente y sin
 
     $cards = KanbanCard::whereIn('board_id', $cliente->fresh()->board()->pluck('id'))->get();
     expect($cards)->not->toBeEmpty()
-        ->and($cards->pluck('assigned_user_id')->unique()->all())->toBe([$camila->id])
+        ->and($cards->every(fn ($c) => $c->assignees()->pluck('users.id')->all() === [$camila->id]))->toBeTrue()
         ->and($cards->where('column_id', $cliente->board->columns->firstWhere('key', 'publicado')->id)->every(fn ($c) => $c->completed_at !== null))->toBeTrue();
     expect($camila->notifications()->where('type', CardAssigned::class)->count())->toBe(0);
 });

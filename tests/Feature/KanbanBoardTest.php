@@ -23,8 +23,10 @@ function card(array $attrs = []): KanbanCard
 {
     $t = test();
     $columnId = $attrs['column_id'] ?? $t->col['pendientes']->id;
+    $assignees = (array) ($attrs['assigned_user_ids'] ?? []);
+    unset($attrs['assigned_user_ids']);
 
-    return KanbanCard::create(array_replace([
+    $card = KanbanCard::create(array_replace([
         'board_id' => $t->board->id,
         'column_id' => $columnId,
         'title' => 'Reel de lanzamiento',
@@ -32,6 +34,9 @@ function card(array $attrs = []): KanbanCard
         'position' => KanbanCard::where('column_id', $columnId)->count(),
         'created_by' => $t->duena->id,
     ], $attrs));
+    $card->assignees()->sync($assignees);
+
+    return $card;
 }
 
 function boardUrl(Client $client, string $suffix = ''): string
@@ -109,14 +114,14 @@ describe('crear tarjetas', function () {
         card(['title' => 'Existente']);
 
         $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload([
-            'description' => 'Plano cenital', 'due_date' => today()->addDays(3)->toDateString(), 'assigned_user_id' => $this->tomas->id,
+            'description' => 'Plano cenital', 'due_date' => today()->addDays(3)->toDateString(), 'assigned_user_ids' => [$this->tomas->id, $this->camila->id],
         ]))->assertRedirect();
 
         $card = KanbanCard::where('title', 'Reel de lanzamiento')->firstOrFail();
         expect($card->column_id)->toBe($this->col['pendientes']->id)
             ->and($card->position)->toBe(1)
             ->and($card->priority->value)->toBe('alta')
-            ->and($card->assigned_user_id)->toBe($this->tomas->id)
+            ->and($card->assignees()->pluck('users.id')->sort()->values()->all())->toBe(collect([$this->tomas->id, $this->camila->id])->sort()->values()->all())
             ->and($card->created_by)->toBe($this->camila->id)
             ->and($card->completed_at)->toBeNull();
         $this->assertDatabaseHas('activity_log', ['log_name' => 'kanban', 'description' => 'Tarjeta creada']);
@@ -129,8 +134,8 @@ describe('crear tarjetas', function () {
     });
 
     it('avisa al responsable, pero no a quien se asigna a sí mismo', function () use ($payload) {
-        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_id' => $this->tomas->id]));
-        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['title' => 'Para mí', 'assigned_user_id' => $this->camila->id]));
+        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_ids' => [$this->tomas->id]]));
+        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['title' => 'Para mí', 'assigned_user_ids' => [$this->camila->id]]));
 
         $n = $this->tomas->notifications()->first();
         expect($n->type)->toBe(CardAssigned::class)
@@ -145,10 +150,10 @@ describe('crear tarjetas', function () {
         $this->client->users()->attach($baja);
 
         foreach ([$fueraDelEquipo, $baja] as $user) {
-            $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_id' => $user->id]))
-                ->assertSessionHasErrors('assigned_user_id');
+            $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_ids' => [$user->id]]))
+                ->assertSessionHasErrors('assigned_user_ids');
         }
-        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_id' => 99999]))->assertSessionHasErrors('assigned_user_id');
+        $this->actingAs($this->camila)->post(boardUrl($this->client, '/tarjetas'), $payload(['assigned_user_ids' => [99999]]))->assertSessionHasErrors('assigned_user_ids');
 
         expect(KanbanCard::count())->toBe(0);
     });
@@ -190,20 +195,20 @@ describe('editar y eliminar', function () {
         $card = card();
 
         $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload([
-            'description' => 'Nueva descripción', 'due_date' => '2026-12-24', 'assigned_user_id' => $this->tomas->id,
+            'description' => 'Nueva descripción', 'due_date' => '2026-12-24', 'assigned_user_ids' => [$this->tomas->id],
         ]))->assertRedirect();
 
         $fresh = $card->fresh();
         expect($fresh->title)->toBe('Título nuevo')->and($fresh->priority->value)->toBe('baja')
-            ->and($fresh->due_date->toDateString())->toBe('2026-12-24')->and($fresh->assigned_user_id)->toBe($this->tomas->id)
+            ->and($fresh->due_date->toDateString())->toBe('2026-12-24')->and($fresh->assignees()->pluck('users.id')->all())->toBe([$this->tomas->id])
             ->and($fresh->column_id)->toBe($this->col['pendientes']->id);
     });
 
     it('avisa solo cuando cambia el responsable', function () use ($payload) {
         $card = card();
 
-        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['assigned_user_id' => $this->tomas->id]));
-        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['title' => 'Otro título', 'assigned_user_id' => $this->tomas->id]));
+        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['assigned_user_ids' => [$this->tomas->id]]));
+        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['title' => 'Otro título', 'assigned_user_ids' => [$this->tomas->id]]));
 
         expect($this->tomas->notifications()->count())->toBe(1);
     });
@@ -211,9 +216,9 @@ describe('editar y eliminar', function () {
     it('quien ya estaba asignado y fue dado de baja no bloquea editar el resto', function () use ($payload) {
         $baja = userWithRole('empleado', ['is_active' => false]);
         $this->client->users()->attach($baja);
-        $card = card(['assigned_user_id' => $baja->id]);
+        $card = card(['assigned_user_ids' => [$baja->id]]);
 
-        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['assigned_user_id' => $baja->id]))->assertSessionHasNoErrors();
+        $this->actingAs($this->camila)->put(boardUrl($this->client, "/tarjetas/{$card->id}"), $payload(['assigned_user_ids' => [$baja->id]]))->assertSessionHasNoErrors();
 
         expect($card->fresh()->title)->toBe('Título nuevo');
     });

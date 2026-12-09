@@ -5,7 +5,7 @@ export interface KanbanCardData {
     column_id: number;
     title: string;
     description: string | null;
-    assignee: { id: number; name: string } | null;
+    assignees: { id: number; name: string }[];
     due_date: string | null;
     priority: Priority;
     position: number;

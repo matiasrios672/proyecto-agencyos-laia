@@ -6,13 +6,14 @@ use App\Enums\KanbanPriority;
 use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class KanbanCard extends Model
 {
     use Audited;
 
     protected $fillable = [
-        'board_id', 'column_id', 'title', 'description', 'assigned_user_id', 'due_date', 'priority',
+        'board_id', 'column_id', 'title', 'description', 'due_date', 'priority',
         'position', 'created_by', 'completed_at',
     ];
 
@@ -36,9 +37,10 @@ class KanbanCard extends Model
         return $this->belongsTo(KanbanColumn::class, 'column_id');
     }
 
-    public function assignee(): BelongsTo
+    /** Responsables de la tarjeta (puede haber varios). */
+    public function assignees(): BelongsToMany
     {
-        return $this->belongsTo(User::class, 'assigned_user_id');
+        return $this->belongsToMany(User::class, 'kanban_card_user', 'kanban_card_id', 'user_id')->withTimestamps();
     }
 
     public function creator(): BelongsTo

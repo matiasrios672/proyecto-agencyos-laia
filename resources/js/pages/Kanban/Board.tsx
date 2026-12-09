@@ -285,7 +285,7 @@ export default function Board({ client, columns: serverColumns, team, priorities
         setColumns((cols) => cols.map((c) => ({ ...c, cards: c.cards.map((x) => (x.id === card.id ? { ...x, due_date: date, overdue } : x)) })));
         router.put(
             `/clientes/${client.id}/tablero/tarjetas/${card.id}`,
-            { title: card.title, description: card.description, assigned_user_id: card.assignee?.id ?? null, due_date: date, priority: card.priority },
+            { title: card.title, description: card.description, assigned_user_ids: card.assignees.map((a) => a.id), due_date: date, priority: card.priority },
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -309,8 +309,8 @@ export default function Board({ client, columns: serverColumns, team, priorities
             done: allCards.length - open.length,
             overdue: open.filter((c) => c.overdue).length,
             week: open.filter(inWeek).length,
-            unassigned: open.filter((c) => !c.assignee).length,
-            mine: allCards.filter((c) => c.assignee?.id === me).length,
+            unassigned: open.filter((c) => c.assignees.length === 0).length,
+            mine: allCards.filter((c) => c.assignees.some((a) => a.id === me)).length,
         };
     }, [allCards, me]);
     const progress = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
@@ -319,13 +319,13 @@ export default function Board({ client, columns: serverColumns, team, priorities
         if (query.trim() && !`${card.title} ${card.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
         switch (filter) {
             case 'mine':
-                return card.assignee?.id === me;
+                return card.assignees.some((a) => a.id === me);
             case 'overdue':
                 return card.overdue && !card.completed_at;
             case 'week':
                 return !card.completed_at && !!card.due_date && daysUntil(card.due_date) >= 0 && daysUntil(card.due_date) <= 7;
             case 'unassigned':
-                return !card.assignee && !card.completed_at;
+                return card.assignees.length === 0 && !card.completed_at;
             default:
                 return true;
         }

@@ -19,7 +19,7 @@ class TodayAgenda
 
         if ($user->can('content.view')) {
             $cards = KanbanCard::query()
-                ->where('assigned_user_id', $user->id)->whereNull('completed_at')
+                ->whereHas('assignees', fn ($q) => $q->whereKey($user->id))->whereNull('completed_at')
                 ->whereNotNull('due_date')->whereDate('due_date', '<=', today())
                 ->whereHas('board.client', fn ($q) => $q->visibleTo($user)->where('is_active', true))
                 ->with('board.client:id,business_name,trade_name')->orderBy('due_date')->get();
