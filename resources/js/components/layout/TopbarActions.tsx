@@ -355,7 +355,7 @@ export function PowerButton() {
         <Button
             variant="ghost"
             size="icon"
-            className="size-9 rounded-lg text-muted-foreground hover:bg-danger/10 hover:text-danger"
+            className="hidden size-9 rounded-lg text-muted-foreground hover:bg-danger/10 hover:text-danger sm:inline-flex"
             aria-label="Cerrar sesión"
             title="Cerrar sesión"
             onClick={() => router.post('/logout')}

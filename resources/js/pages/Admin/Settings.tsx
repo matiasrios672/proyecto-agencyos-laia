@@ -36,7 +36,7 @@ export default function Settings({ groups }: { groups: Record<string, Field[]> }
     };
 
     return (
-        <AppLayout title="Configuración del sistema">
+        <AppLayout title="Configuración">
             <form onSubmit={submit} className="flex flex-col gap-6">
                 <p className="text-sm text-muted-foreground">
                     Estos valores se guardan en la base de datos y se cachean en Redis. No hace falta tocar el <code>.env</code>.

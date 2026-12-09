@@ -121,7 +121,7 @@ export default function Show({ client, team, vault, vaultCategories, assignable,
                             {client.phone && <a href={`tel:${client.phone}`}><Button variant="outline" size="sm" className={ghost}><Phone /> Llamar</Button></a>}
                         </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex w-full flex-wrap gap-2 xl:w-auto">
                         {has('content.view') && (
                             <>
                                 <Link href={`/clientes/${client.id}/contenido`}><Button variant="outline" size="sm" className={ghost}><FileStack /> Contenido</Button></Link>

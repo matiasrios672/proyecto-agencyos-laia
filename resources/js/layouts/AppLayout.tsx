@@ -257,9 +257,9 @@ export default function AppLayout({ title, children }: { title: string; children
             <div className="md:pl-64">
                 <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/80 px-4 backdrop-blur-md md:px-8">
                     <LaiaIso className="size-8 shrink-0 md:hidden" />
-                    <h1 className="truncate font-display text-base font-bold tracking-tight">{title}</h1>
+                    <h1 className="min-w-0 truncate font-display text-base font-bold tracking-tight" title={title}>{title}</h1>
 
-                    <div className="ml-auto flex items-center gap-1">
+                    <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
                         <GlobalSearch />
                         <ChatMenu />
                         <NotificationsMenu />
