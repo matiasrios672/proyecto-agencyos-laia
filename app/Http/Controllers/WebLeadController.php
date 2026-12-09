@@ -31,6 +31,7 @@ class WebLeadController extends Controller
             'email' => ['nullable', 'required_without:phone', 'email', 'max:190'],
             'phone' => ['nullable', 'required_without:email', 'string', 'max:40'],
             'brand' => ['nullable', 'string', 'max:160'],
+            'location' => ['nullable', 'string', 'max:120'],
             'service' => ['nullable', 'string', 'max:120'],
             'pack' => ['nullable', 'string', 'max:60'],
             'details' => ['nullable', 'string', 'max:3000'],
@@ -42,6 +43,7 @@ class WebLeadController extends Controller
         $lines = array_filter([
             'Consulta desde el formulario de la web ('.now()->locale('es')->translatedFormat('j \d\e F Y, H:i').')',
             ! empty($data['brand']) ? 'Marca o negocio: '.$data['brand'] : null,
+            ! empty($data['location']) ? 'Lugar: '.$data['location'] : null,
             ! empty($data['service']) ? 'Le interesa: '.$data['service'] : null,
             ! empty($data['pack']) ? 'Pack: '.$data['pack'] : null,
             ! empty($data['details']) ? "Mensaje: {$data['details']}" : null,
@@ -53,12 +55,17 @@ class WebLeadController extends Controller
             ->first();
 
         if ($existing) {
-            $existing->update(['notes' => trim($note."\n\n".$existing->notes), 'source' => $existing->source ?? 'web']);
+            $existing->update([
+                'notes' => trim($note."\n\n".$existing->notes),
+                'source' => $existing->source ?? 'web',
+                'location' => $existing->location ?: ($data['location'] ?? null),
+            ]);
             $lead = $existing;
         } else {
             $lead = Lead::create([
                 'name' => $data['name'],
                 'industry' => $data['service'] ?? null,
+                'location' => $data['location'] ?? null,
                 'email' => $email,
                 'phone' => $data['phone'] ?? null,
                 'notes' => $note,

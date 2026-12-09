@@ -31,11 +31,12 @@ it('crea el lead con origen web y avisa a quien gestiona leads', function () {
     $duena->givePermissionTo('leads.edit');
     $otra = User::factory()->create(['is_active' => true]); // sin permiso: no recibe
 
-    webPost($this, ['name' => 'Ana Pérez', 'email' => 'ANA@example.com', 'phone' => '+54 9 343 555 0000', 'brand' => 'Café Sur', 'service' => 'Gestión de Redes', 'pack' => 'Premium', 'details' => 'Quiero más consultas'])
+    webPost($this, ['name' => 'Ana Pérez', 'email' => 'ANA@example.com', 'phone' => '+54 9 343 555 0000', 'brand' => 'Café Sur', 'location' => 'Paraná, Entre Ríos', 'service' => 'Gestión de Redes', 'pack' => 'Premium', 'details' => 'Quiero más consultas'])
         ->assertOk()->assertJson(['ok' => true]);
 
     $lead = Lead::first();
     expect($lead->source)->toBe('web')->and($lead->email)->toBe('ana@example.com')->and($lead->industry)->toBe('Gestión de Redes')
+        ->and($lead->location)->toBe('Paraná, Entre Ríos')
         ->and($lead->notes)->toContain('Café Sur')->toContain('Premium')->toContain('Quiero más consultas');
     Notification::assertSentTo($duena, NewWebLead::class);
     Notification::assertNotSentTo($otra, NewWebLead::class);
