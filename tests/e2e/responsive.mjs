@@ -6,7 +6,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
 const SHOTS = 'tests/e2e/screenshots/mobile';
 mkdirSync(SHOTS, { recursive: true });
 const sizes = [{ n: 'movil', w: 390, h: 844 }, { n: 'tablet', w: 768, h: 1024 }];
-const paths = ['/', '/clientes', '/clientes/1', '/leads', '/presupuestos', '/catalogo', '/equipo', '/finanzas', '/cobranzas', '/egresos', '/comunicados', '/mensajes', '/tareas', '/contenido', '/admin/auditoria', '/admin/permisos', '/admin/configuracion', '/admin/correos', '/admin/sistema', '/perfil'];
+const paths = ['/', '/clientes', '/clientes/1', '/leads', '/presupuestos', '/catalogo', '/equipo', '/finanzas', '/cobros?vista=avisos', '/egresos', '/comunicados', '/mensajes', '/tareas', '/contenido', '/admin/auditoria', '/admin/permisos', '/admin/configuracion', '/admin/correos', '/admin/sistema', '/perfil'];
 const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP localhost:8080 nginx:80, MAP localhost:8081 reverb:8081'] });
 for (const s of sizes) {
     const page = await (await browser.newContext({ viewport: { width: s.w, height: s.h } })).newPage();

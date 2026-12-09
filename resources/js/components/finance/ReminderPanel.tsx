@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, BellOff, BellRing, CalendarClock, Check, CheckCheck, CircleHelp, Eye, HandCoins, Landmark, Loader2, Mail, MailWarning, Send, Wallet, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BellOff, BellRing, CalendarClock, Check, CheckCheck, CircleHelp, Eye, HandCoins, Landmark, Loader2, Mail, MailWarning, Send, Wallet, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
@@ -9,8 +9,6 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { FinanceTabs } from '@/components/finance/FinanceTabs';
-import AppLayout from '@/layouts/AppLayout';
 import type { Options } from '@/types';
 
 interface Notice {
@@ -42,28 +40,21 @@ interface InvoiceRow {
     reminders: { antes?: string; mora?: string };
 }
 
-interface PayoutGroup {
-    user_id: number;
-    user: string;
-    count: number;
-    totals: string[];
-    ids: number[];
-    items: { id: number; client: string; invoice: string; amount_label: string }[];
-}
-
 interface Stat { count: number; totals: string[] }
 
-interface Props {
+export interface ReminderPanelData {
     auto: boolean;
     can: { manage: boolean };
-    stats: { upcoming: Stat; overdue: Stat; to_settle: Stat; notices: number };
+    stats: { upcoming: Stat; overdue: Stat; notices: number };
+    pending_payouts: Stat;
     notices: Notice[];
     overdue: InvoiceRow[];
     upcoming: InvoiceRow[];
-    payouts: PayoutGroup[];
     history: { id: number; type: string; sent_at: string; by: string; client: string | null; number: string | null }[];
     paymentMethods: Options;
 }
+
+interface Props { data: ReminderPanelData; canPay: boolean }
 
 const fmt = (iso: string) => new Date(iso.slice(0, 10) + 'T00:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -125,18 +116,17 @@ function HowItWorks({ onClose }: { onClose: () => void }) {
     const steps = [
         { icon: Mail, title: 'Avisás al cliente', text: 'Unos días antes del vencimiento (y si se pasa la fecha) te proponemos el correo. Lo revisás y lo mandás con un clic.' },
         { icon: Wallet, title: 'Registrás el pago', text: 'Cuando el cliente transfiere, marcás el cobro como pagado. Eso lo deja al día y calcula lo que le toca al equipo.' },
-        { icon: HandCoins, title: 'Liquidás al equipo', text: 'Cada pago registrado genera una liquidación. Cuando le pagás a la persona, la marcás como liquidada.' },
     ];
     return (
         <Card className="mb-6 border-sky/40 bg-sky/5 p-5">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <h2 className="font-display text-lg font-bold">Cómo funciona Cobranzas</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">Esta pantalla te dice qué hacer hoy, en orden. Solo seguí los pasos de arriba hacia abajo.</p>
+                    <h2 className="font-display text-lg font-bold">Cómo funciona «Para avisar»</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">Te dice qué avisar y qué cobrar hoy, en orden. Las liquidaciones al equipo están en Liquidaciones.</p>
                 </div>
                 <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label="Cerrar la guía" onClick={onClose}><X /></Button>
             </div>
-            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+            <ol className="mt-4 grid gap-4 md:grid-cols-2">
                 {steps.map((s, i) => (
                     <li key={s.title} className="flex gap-3">
                         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-navy text-white"><s.icon className="size-[18px]" /></span>
@@ -203,13 +193,13 @@ function Timeline({ row }: { row: InvoiceRow }) {
     );
 }
 
-export default function Index({ auto, can, stats, notices, overdue, upcoming, payouts, history, paymentMethods }: Props) {
+export function ReminderPanel({ data, canPay }: Props) {
+    const { auto, can, stats, notices, overdue, upcoming, history, paymentMethods, pending_payouts: payouts } = data;
     const [showHelp, setShowHelp] = useState(false);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [previewing, setPreviewing] = useState<Notice | null>(null);
     const [confirming, setConfirming] = useState(false);
     const [paying, setPaying] = useState<InvoiceRow | null>(null);
-    const [settling, setSettling] = useState<PayoutGroup | null>(null);
 
     useEffect(() => { setShowHelp(!readDismissed()); }, []);
 
@@ -228,23 +218,21 @@ export default function Index({ auto, can, stats, notices, overdue, upcoming, pa
         router.post('/cobranzas/avisos', { items: items.map((n) => ({ invoice_id: n.invoice_id, type: n.type })) }, { preserveScroll: true, onFinish: onDone });
     const pause = (clientId: number, paused: boolean) => router.post(`/clientes/${clientId}/avisos`, { paused }, { preserveScroll: true });
 
-    const nothingToDo = notices.length === 0 && overdue.length === 0 && upcoming.length === 0 && payouts.length === 0;
+    const nothingToDo = notices.length === 0 && overdue.length === 0 && upcoming.length === 0;
 
     return (
-        <AppLayout title="Cobranzas">
-            <FinanceTabs />
+        <>
             <div className="mb-5 flex flex-wrap items-center gap-3">
-                <p className="max-w-2xl text-sm text-muted-foreground">Todo lo que hay que hacer con la plata de los clientes y del equipo, en orden y sin vueltas.</p>
+                <p className="max-w-2xl text-sm text-muted-foreground">Qué avisar y qué cobrar a los clientes, en orden y sin vueltas.</p>
                 {!showHelp && <Button variant="outline" size="sm" className="ml-auto" onClick={openHelp}><CircleHelp /> ¿Cómo funciona?</Button>}
             </div>
 
             {showHelp && <HowItWorks onClose={closeHelp} />}
 
-            <div className="mb-6 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                 <Stat label="Avisos por enviar" stat={stats.notices} icon={Mail} tone="bg-accent text-accent-foreground" target="avisos" extra={stats.notices === 0 ? 'Todo al día' : 'Esperan tu revisión'} />
                 <Stat label="Vencen esta semana" stat={stats.upcoming} icon={CalendarClock} tone="bg-sky/20 text-navy" target="cobros" extra="Nada por vencer" />
                 <Stat label="En mora" stat={stats.overdue} icon={AlertTriangle} tone="bg-danger/15 text-danger" target="cobros" extra="Sin deuda vencida" />
-                <Stat label="Para liquidar al equipo" stat={stats.to_settle} icon={HandCoins} tone="bg-success/15 text-success" target="liquidar" extra="Nada pendiente" />
             </div>
 
             <ModeCard auto={auto} canManage={can.manage} />
@@ -254,8 +242,8 @@ export default function Index({ auto, can, stats, notices, overdue, upcoming, pa
                     <EmptyState
                         icon={CheckCheck}
                         title="Estás al día"
-                        description="No hay avisos, cobros pendientes ni liquidaciones. Los cobros mensuales se generan solos unos días antes del vencimiento, o podés crear uno manual desde Cobros."
-                        action={<Button variant="outline" size="sm" onClick={() => router.get('/cobros')}>Ir a Cobros</Button>}
+                        description="No hay avisos ni cobros pendientes. Los cobros mensuales se generan solos unos días antes del vencimiento, o podés crear uno manual desde «Todos los cobros»."
+                        action={<Button variant="outline" size="sm" onClick={() => router.get('/cobros')}>Ver todos los cobros</Button>}
                     />
                 </Card>
             )}
@@ -331,39 +319,22 @@ export default function Index({ auto, can, stats, notices, overdue, upcoming, pa
                     <Card><EmptyState icon={Wallet} title="No hay cobros esperando pago" description="Los cobros pendientes (en mora o por vencer esta semana) aparecen acá con su línea de tiempo." /></Card>
                 ) : (
                     <div className="grid gap-4">
-                        <InvoiceList title="En mora" tone="danger" rows={overdue} canManage={can.manage} onPay={setPaying} onPause={pause} />
-                        <InvoiceList title="Vencen esta semana" tone="neutral" rows={upcoming} canManage={can.manage} onPay={setPaying} onPause={pause} />
+                        <InvoiceList title="En mora" tone="danger" rows={overdue} canManage={can.manage} canPay={canPay} onPay={setPaying} onPause={pause} />
+                        <InvoiceList title="Vencen esta semana" tone="neutral" rows={upcoming} canManage={can.manage} canPay={canPay} onPay={setPaying} onPause={pause} />
                     </div>
                 )}
             </section>
 
-            {/* 3 · Liquidaciones */}
-            <section className="mb-8">
-                <SectionTitle id="liquidar" step={3} title="Liquidar al equipo" hint={<>Una <b>liquidación</b> es lo que le corresponde a cada persona del equipo por un pago que el cliente ya hizo. Se genera sola al registrar el pago; vos solo la marcás cuando le transferís.</>}>
-                    <Button variant="ghost" size="sm" onClick={() => router.get('/liquidaciones')}>Ver historial</Button>
-                </SectionTitle>
-                {payouts.length === 0 ? (
-                    <Card><EmptyState icon={HandCoins} title="No hay nada para liquidar" description="Cuando registres un pago de un servicio con empleado asignado, su parte aparece acá." /></Card>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {payouts.map((g) => (
-                            <Card key={g.user_id} className="p-4 sm:p-5">
-                                <div className="flex items-start justify-between gap-3">
-                                    <div>
-                                        <p className="font-medium">{g.user}</p>
-                                        <p className="text-sm text-muted-foreground">{plural(g.count, 'liquidación pendiente', 'liquidaciones pendientes')}</p>
-                                    </div>
-                                    <p className="text-right font-display text-lg font-extrabold tabular-nums">{g.totals.map((t) => <span key={t} className="block">{t}</span>)}</p>
-                                </div>
-                                <ul className="mt-3 space-y-1 border-t pt-3 text-sm text-muted-foreground">
-                                    {g.items.map((it) => <li key={it.id} className="flex justify-between gap-3"><span className="truncate">{it.client} · {it.invoice}</span><span className="tabular-nums">{it.amount_label}</span></li>)}
-                                </ul>
-                                {can.manage && <Button className="mt-4 w-full" onClick={() => setSettling(g)}><HandCoins /> Ya le pagué a {g.user.split(' ')[0]}</Button>}
-                            </Card>
-                        ))}
-                    </div>
-                )}
-            </section>
+            {/* Aviso: liquidar vive en Liquidaciones */}
+            {payouts.count > 0 && (
+                <Card className="mb-8 flex flex-wrap items-center gap-3 border-success/30 bg-success/5 p-4">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-success/15 text-success"><HandCoins className="size-[18px]" /></span>
+                    <p className="min-w-52 flex-1 text-sm">
+                        Hay <b>{plural(payouts.count, 'liquidación pendiente', 'liquidaciones pendientes')}</b>{payouts.totals.length > 0 && <> por <span className="tabular-nums">{payouts.totals.join(' + ')}</span></>}.
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => router.get('/liquidaciones')}>Ir a Liquidaciones <ArrowRight /></Button>
+                </Card>
+            )}
 
             {/* Historial */}
             <section className="mb-4">
@@ -388,12 +359,11 @@ export default function Index({ auto, can, stats, notices, overdue, upcoming, pa
             <PreviewDialog notice={previewing} onClose={() => setPreviewing(null)} canSend={can.manage} onSend={(n) => { send([n], () => setPreviewing(null)); }} />
             <ConfirmSendDialog open={confirming} notices={chosen} onClose={() => setConfirming(false)} onConfirm={(done) => send(chosen, () => { done(); setConfirming(false); setSelected(new Set()); })} />
             <PayDialog invoice={paying} methods={paymentMethods} onClose={() => setPaying(null)} />
-            <SettleDialog group={settling} onClose={() => setSettling(null)} />
-        </AppLayout>
+        </>
     );
 }
 
-function InvoiceList({ title, tone, rows, canManage, onPay, onPause }: { title: string; tone: 'danger' | 'neutral'; rows: InvoiceRow[]; canManage: boolean; onPay: (r: InvoiceRow) => void; onPause: (clientId: number, paused: boolean) => void }) {
+function InvoiceList({ title, tone, rows, canManage, canPay, onPay, onPause }: { title: string; tone: 'danger' | 'neutral'; rows: InvoiceRow[]; canManage: boolean; canPay: boolean; onPay: (r: InvoiceRow) => void; onPause: (clientId: number, paused: boolean) => void }) {
     if (rows.length === 0) return null;
     return (
         <Card className="overflow-hidden">
@@ -410,12 +380,14 @@ function InvoiceList({ title, tone, rows, canManage, onPay, onPause }: { title: 
                                 </p>
                             </div>
                             <p className="font-display text-base font-bold tabular-nums">{r.amount_label}</p>
-                            {canManage && (
+                            {(canManage || canPay) && (
                                 <div className="flex items-center gap-1">
-                                    <Button variant="ghost" size="icon" className="size-8" aria-label={r.paused ? `Reanudar avisos a ${r.client}` : `Pausar avisos a ${r.client}`} title={r.paused ? 'Avisos pausados: tocá para reanudar' : 'Pausar avisos a este cliente'} onClick={() => onPause(r.client_id, !r.paused)}>
-                                        {r.paused ? <BellOff className="text-danger" /> : <BellRing />}
-                                    </Button>
-                                    <Button size="sm" onClick={() => onPay(r)}><Wallet /> Registrar pago</Button>
+                                    {canManage && (
+                                        <Button variant="ghost" size="icon" className="size-8" aria-label={r.paused ? `Reanudar avisos a ${r.client}` : `Pausar avisos a ${r.client}`} title={r.paused ? 'Avisos pausados: tocá para reanudar' : 'Pausar avisos a este cliente'} onClick={() => onPause(r.client_id, !r.paused)}>
+                                            {r.paused ? <BellOff className="text-danger" /> : <BellRing />}
+                                        </Button>
+                                    )}
+                                    {canPay && <Button size="sm" onClick={() => onPay(r)}><Wallet /> Registrar pago</Button>}
                                 </div>
                             )}
                         </div>
@@ -546,45 +518,6 @@ function PayDialog({ invoice, methods, onClose }: { invoice: InvoiceRow | null; 
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                         <Button type="submit" disabled={form.processing}>{form.processing ? <Loader2 className="animate-spin" /> : <Wallet />} Registrar pago</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function SettleDialog({ group, onClose }: { group: PayoutGroup | null; onClose: () => void }) {
-    const form = useForm({ ids: [] as number[], note: '' });
-    const err = (k: string) => (form.errors as Record<string, string | undefined>)[k];
-
-    useEffect(() => { if (group) { form.clearErrors(); form.setData({ ids: group.ids, note: '' }); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [group]);
-
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-        form.post('/liquidaciones/liquidar', { preserveScroll: true, onSuccess: () => onClose() });
-    };
-
-    return (
-        <Dialog open={group !== null} onOpenChange={(o) => !o && onClose()}>
-            <DialogContent className="max-w-md">
-                <form onSubmit={submit} className="flex min-h-0 flex-col">
-                    <DialogHeader>
-                        <DialogTitle>Marcar como liquidado</DialogTitle>
-                        <DialogDescription>
-                            {group && <>Vas a marcar {plural(group.count, 'liquidación', 'liquidaciones')} de <span className="font-medium text-foreground">{group.user}</span> por <span className="font-medium text-foreground">{group.totals.join(' + ')}</span>. Hacelo cuando ya le hayas transferido. La persona recibe un aviso.</>}
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogBody>
-                        {err('ids') && <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">{err('ids')}</p>}
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="s-note">Nota (opcional)</Label>
-                            <Input id="s-note" maxLength={200} placeholder="Ej.: transferencia del 15/11" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
-                            <FieldError message={form.errors.note} />
-                        </div>
-                    </DialogBody>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-                        <Button type="submit" disabled={form.processing}>{form.processing ? <Loader2 className="animate-spin" /> : <HandCoins />} Confirmar</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

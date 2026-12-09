@@ -34,11 +34,11 @@ class TodayAgenda
 
         if ($user->can('finance.view')) {
             $overdue = Invoice::overdue()->with('client:id,business_name,trade_name')->orderBy('due_date')->get();
-            $sections[] = self::section('invoices', 'Cobros vencidos', $overdue->count(), '/cobranzas', 'danger',
+            $sections[] = self::section('invoices', 'Cobros vencidos', $overdue->count(), '/cobros?vista=avisos', 'danger',
                 $overdue->take(5)->map(fn (Invoice $i) => [
                     'label' => $i->client?->displayName() ?? 'Cliente',
                     'sub' => "Venció el {$i->due_date->format('d/m')}",
-                    'href' => '/cobranzas',
+                    'href' => '/cobros?vista=avisos',
                 ])->all());
         }
 

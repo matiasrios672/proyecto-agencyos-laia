@@ -106,7 +106,7 @@ describe('cuenta que ve el cliente en el correo de cobro', function () {
         $matias = userWithRole('empleado', ['name' => 'Matías Web', 'bank_alias' => 'matias.web']);
         makeInvoice(['service' => makeService(['assigned_user_id' => $matias->id]), 'due_date' => today()->addDay()->toDateString()]);
 
-        $this->actingAs(userWithRole('dueno'))->get('/cobranzas')->assertInertia(fn (Assert $p) => $p
-            ->where('notices.0.account.source', 'empleado')->where('notices.0.account.owner', 'Matías Web'));
+        $this->actingAs(userWithRole('dueno'))->get('/cobros?vista=avisos')->assertInertia(fn (Assert $p) => $p
+            ->where('avisos.notices.0.account.source', 'empleado')->where('avisos.notices.0.account.owner', 'Matías Web'));
     });
 });

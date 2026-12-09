@@ -1,5 +1,5 @@
-import { Link, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, Ban, BadgeCheck, ChevronLeft, ChevronRight, Clock, Loader2, Plus, Receipt, RefreshCw, Search, Wallet, type LucideIcon } from 'lucide-react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { AlertTriangle, Ban, BadgeCheck, ChevronLeft, ChevronRight, Clock, Loader2, Plus, Receipt, RefreshCw, Search, SlidersHorizontal, Wallet, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { InvoiceStatusBadge } from '@/components/status-badge';
@@ -9,8 +9,10 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { FinanceTabs } from '@/components/finance/FinanceTabs';
+import { ReminderPanel, type ReminderPanelData } from '@/components/finance/ReminderPanel';
 import AppLayout from '@/layouts/AppLayout';
-import type { Options, Paginated } from '@/types';
+import { cn } from '@/lib/utils';
+import type { Options, Paginated, SharedProps } from '@/types';
 
 interface Row {
     id: number;
@@ -28,7 +30,7 @@ interface Row {
     payouts: { user: string; amount_label: string; status: string }[];
 }
 
-interface Props {
+interface ListProps {
     invoices: Paginated<Row>;
     filters: { q: string; status: string; client: string };
     statusOptions: Options;
@@ -38,6 +40,8 @@ interface Props {
     summary: { pending: number; overdue: number; paid_month: number };
     can: { manage: boolean };
 }
+
+type Props = ({ vista: 'todos'; avisos: null } & ListProps) | { vista: 'avisos'; avisos: ReminderPanelData; can: { manage: boolean } };
 
 const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -54,7 +58,45 @@ function Kpi({ label, value, icon: Icon, tone }: { label: string; value: number;
     );
 }
 
-export default function Index({ invoices, filters, statusOptions, paymentMethods, currencies, clients, summary, can }: Props) {
+const views = [
+    { key: 'todos', label: 'Todos los cobros', href: '/cobros' },
+    { key: 'avisos', label: 'Para avisar', href: '/cobros?vista=avisos' },
+] as const;
+
+/** Una sola pantalla de Cobros con dos vistas (la vista queda en la URL: ?vista=avisos). */
+export default function Index(props: Props) {
+    const auth = usePage<SharedProps>().props.auth!;
+    const canSettings = auth.user.is_sysadmin || auth.permissions.includes('finance.collections');
+    return (
+        <AppLayout title="Cobros">
+            <FinanceTabs />
+            <nav aria-label="Vistas de Cobros" className="mb-5 flex items-center gap-1 rounded-xl bg-muted p-1 sm:flex">
+                {views.map((v) => (
+                    <Link
+                        key={v.key}
+                        href={v.href}
+                        preserveScroll
+                        aria-current={props.vista === v.key ? 'page' : undefined}
+                        className={cn(
+                            'flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:flex-none',
+                            props.vista === v.key && 'bg-card text-foreground shadow-xs',
+                        )}
+                    >
+                        {v.label}
+                        {v.key === 'avisos' && props.vista === 'avisos' && props.avisos.stats.notices > 0 && (
+                            <span className="ml-1.5 rounded-full bg-navy px-1.5 py-0.5 text-[11px] font-bold text-white">{props.avisos.stats.notices}</span>
+                        )}
+                    </Link>
+                ))}
+                {canSettings && <Link href="/cobros/ajustes" className="ml-auto hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground sm:inline-flex"><SlidersHorizontal className="size-4" /> Ajustes de mora</Link>}
+            </nav>
+            {canSettings && <Link href="/cobros/ajustes" className="-mt-2 mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground sm:hidden"><SlidersHorizontal className="size-4" /> Ajustes de mora</Link>}
+            {props.vista === 'avisos' ? <ReminderPanel data={props.avisos} canPay={props.can.manage} /> : <AllInvoices {...props} />}
+        </AppLayout>
+    );
+}
+
+function AllInvoices({ invoices, filters, statusOptions, paymentMethods, currencies, clients, summary, can }: ListProps) {
     const [q, setQ] = useState(filters.q);
     const [status, setStatus] = useState(filters.status);
     const [paying, setPaying] = useState<Row | null>(null);
@@ -76,8 +118,7 @@ export default function Index({ invoices, filters, statusOptions, paymentMethods
     const filtered = q !== '' || status !== '' || filters.client !== '';
 
     return (
-        <AppLayout title="Cobros">
-            <FinanceTabs />
+        <>
             <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-4">
                 <Kpi label="Pendientes" value={summary.pending} icon={Clock} tone="bg-accent text-accent-foreground" />
                 <Kpi label="Vencidos" value={summary.overdue} icon={AlertTriangle} tone="bg-danger/15 text-danger" />
@@ -160,7 +201,7 @@ export default function Index({ invoices, filters, statusOptions, paymentMethods
             <PayDialog invoice={paying} methods={paymentMethods} onClose={() => setPaying(null)} />
             <VoidDialog invoice={voiding} onClose={() => setVoiding(null)} />
             <CreateDialog open={creating} clients={clients} currencies={currencies} onClose={() => setCreating(false)} />
-        </AppLayout>
+        </>
     );
 }
 

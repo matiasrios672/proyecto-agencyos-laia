@@ -17,18 +17,24 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Inertia\Inertia;
-use Inertia\Response;
 
 /**
- * Panel guiado de cobranzas: qué avisos mandar, qué cobros esperan pago y qué liquidar al equipo.
+ * Avisos de cobro (vista «Para avisar» de Cobros, /cobros?vista=avisos): qué avisos mandar y qué cobros esperan pago.
+ * Las liquidaciones al equipo viven solo en Liquidaciones.
  * Ver: finance.view · enviar, pausar y cambiar el modo: finance.collections (rutas).
  */
 class CollectionsController extends Controller
 {
     private const UPCOMING_DAYS = 7;
 
-    public function index(Request $request, SendPaymentReminders $reminders): Response
+    /** Enlaces viejos (correos, push, favoritos): la pantalla ahora es una vista de Cobros. */
+    public function index(): RedirectResponse
+    {
+        return redirect('/cobros?vista=avisos', 302);
+    }
+
+    /** @return array<string, mixed> props de la vista «Para avisar» */
+    public function panel(Request $request, SendPaymentReminders $reminders): array
     {
         $notices = $reminders->notices()->map(fn (array $n) => ['account' => collect(BankAccount::forInvoice($n['invoice']))->only(['source', 'owner', 'missing_employee'])->all()] + [
             'key' => $n['invoice']->id.'-'.$n['type'],
@@ -49,33 +55,20 @@ class CollectionsController extends Controller
         $overdue = $pending->filter(fn (Invoice $i) => $i->isOverdue());
         $upcoming = $pending->filter(fn (Invoice $i) => ! $i->isOverdue() && $i->due_date->lte(today()->addDays(self::UPCOMING_DAYS)));
 
-        $payouts = TeamPayout::where('status', 'pendiente')->with(['user:id,name', 'invoice.client:id,business_name,trade_name'])->get();
+        $payouts = TeamPayout::where('status', 'pendiente')->get(['id', 'amount', 'currency']);
 
-        return Inertia::render('Collections/Index', [
+        return [
             'auto' => SendPaymentReminders::auto(),
+            'pending_payouts' => ['count' => $payouts->count(), 'totals' => $this->totals($payouts, 'amount')],
             'can' => ['manage' => $request->user()->can('finance.collections')],
             'stats' => [
                 'upcoming' => ['count' => $upcoming->count(), 'totals' => $this->totals($upcoming, 'amount')],
                 'overdue' => ['count' => $overdue->count(), 'totals' => $this->totals($overdue, 'amount')],
-                'to_settle' => ['count' => $payouts->count(), 'totals' => $this->totals($payouts, 'amount')],
                 'notices' => $notices->where('state', SendPaymentReminders::READY)->count(),
             ],
             'notices' => $notices,
             'overdue' => $overdue->map(fn (Invoice $i) => $this->invoiceRow($i))->values(),
             'upcoming' => $upcoming->map(fn (Invoice $i) => $this->invoiceRow($i))->values(),
-            'payouts' => $payouts->groupBy('user_id')->map(fn (Collection $rows) => [
-                'user_id' => $rows->first()->user_id,
-                'user' => $rows->first()->user->name,
-                'count' => $rows->count(),
-                'totals' => $this->totals($rows, 'amount'),
-                'ids' => $rows->pluck('id')->values(),
-                'items' => $rows->map(fn (TeamPayout $p) => [
-                    'id' => $p->id,
-                    'client' => $p->invoice->client->displayName(),
-                    'invoice' => $p->invoice->number,
-                    'amount_label' => Money::format($p->amount, $p->currency),
-                ])->values(),
-            ])->values(),
             'history' => ReminderLog::with(['sender:id,name', 'invoice.client'])->latest('sent_at')->limit(8)->get()->map(function (ReminderLog $log) {
                 $invoice = $log->invoice;
 
@@ -89,7 +82,7 @@ class CollectionsController extends Controller
                 ];
             }),
             'paymentMethods' => PaymentMethod::options(),
-        ]);
+        ];
     }
 
     /** Vista previa del correo tal como lo va a recibir el cliente (no envía nada). */

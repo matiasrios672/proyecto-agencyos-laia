@@ -79,7 +79,7 @@ const groups: NavGroup[] = [
         ],
     },
     {
-        // Cobranzas (el panel guiado de avisos) vive como pestaña de Cobros: ver FinanceTabs.
+        // Los avisos de cobranza son la vista «Para avisar» dentro de Cobros.
         id: 'finance',
         label: 'Finanzas',
         items: [
@@ -93,7 +93,7 @@ const groups: NavGroup[] = [
         id: 'comms',
         label: 'Comunicación',
         items: [
-            { label: 'Comunicados', href: '/comunicados', icon: Megaphone, permission: 'finance.view' },
+            { label: 'Comunicados', href: '/comunicados', icon: Megaphone, permission: 'communications.view' },
             { label: 'Plantillas de correo', href: '/admin/correos', icon: Mail, permission: 'admin.mail_templates' },
         ],
     },

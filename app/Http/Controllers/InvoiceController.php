@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Finance\GenerateInvoices;
 use App\Actions\Finance\MarkInvoicePaid;
+use App\Actions\Finance\SendPaymentReminders;
 use App\Actions\Finance\SyncAccountStatus;
 use App\Actions\Finance\VoidInvoice;
 use App\Enums\Currency;
@@ -24,13 +25,25 @@ use Inertia\Response;
 /** Cobros a clientes. Ver: finance.view · registrar pagos, anular y crear: finance.invoices (rutas). */
 class InvoiceController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, CollectionsController $collections, SendPaymentReminders $reminders): Response
     {
         $filters = $request->validate([
+            'vista' => ['nullable', Rule::in(['todos', 'avisos'])],
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(array_column(InvoiceStatus::cases(), 'value'))],
             'client' => ['nullable', 'integer'],
         ]);
+
+        $vista = $filters['vista'] ?? 'todos';
+
+        // «Para avisar»: el flujo guiado de avisos (antes Cobranzas). No arma el listado completo.
+        if ($vista === 'avisos') {
+            return Inertia::render('Invoices/Index', [
+                'vista' => 'avisos',
+                'avisos' => $collections->panel($request, $reminders),
+                'can' => ['manage' => $request->user()->can('finance.invoices')],
+            ]);
+        }
 
         $invoices = Invoice::query()->with(['client:id,business_name,trade_name', 'payouts.user:id,name'])
             ->when($filters['q'] ?? null, function (Builder $query, string $q) {
@@ -64,6 +77,8 @@ class InvoiceController extends Controller
             ]);
 
         return Inertia::render('Invoices/Index', [
+            'vista' => 'todos',
+            'avisos' => null,
             'invoices' => $invoices,
             'filters' => ['q' => $filters['q'] ?? '', 'status' => $filters['status'] ?? '', 'client' => $filters['client'] ?? ''],
             'statusOptions' => InvoiceStatus::options(),

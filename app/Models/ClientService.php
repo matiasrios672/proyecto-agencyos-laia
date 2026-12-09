@@ -20,7 +20,7 @@ class ClientService extends Model
 
     protected $fillable = [
         'client_id', 'quote_item_id', 'name', 'description', 'amount', 'currency', 'frequency', 'due_day', 'billing_timing',
-        'assigned_user_id', 'split_rule', 'split_percent', 'split_amount', 'status', 'started_at',
+        'catalog_service_id', 'assigned_user_id', 'split_rule', 'split_percent', 'split_amount', 'status', 'started_at',
     ];
 
     protected function casts(): array
@@ -41,6 +41,11 @@ class ClientService extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function catalogService(): BelongsTo
+    {
+        return $this->belongsTo(CatalogService::class);
     }
 
     public function assignee(): BelongsTo

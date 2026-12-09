@@ -55,14 +55,17 @@ return [
             'catalog.manage' => 'Crear, editar y quitar servicios del catálogo',
         ],
         'Finanzas' => [
-            'finance.view' => 'Ver finanzas: resumen, cobros, cobranzas, egresos y comunicados',
+            'finance.view' => 'Ver finanzas: resumen, cobros, cobranzas y egresos',
             'finance.invoices' => 'Emitir, cobrar y anular cobros',
             'finance.collections' => 'Enviar avisos de cobro y pausar recordatorios',
             'finance.expenses' => 'Cargar, editar y borrar egresos',
             'finance.payouts' => 'Liquidar al equipo',
-            'finance.announcements' => 'Crear y enviar comunicados a clientes',
+            'finance.announcements' => 'Crear y enviar comunicados a clientes (para verlos hace falta communications.view)',
             'finance.services' => 'Alta, edición y baja de servicios contratados (montos y reparto)',
             'payouts.view_own' => 'Ver mis propias liquidaciones',
+        ],
+        'Comunicación' => [
+            'communications.view' => 'Ver comunicados y su historial',
         ],
         'Integraciones' => [
             'laiatime.manage' => 'LaiaTime: sincronizar, suspender y reactivar',
@@ -102,7 +105,7 @@ return [
             'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete',
             'catalog.view', 'catalog.manage',
             'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services',
-            'payouts.view_own', 'laiatime.manage',
+            'communications.view', 'payouts.view_own', 'laiatime.manage',
             'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank',
             'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete',
             'messages.use',
@@ -141,7 +144,7 @@ return [
         'finance.collections' => ['finance.view'],
         'finance.expenses' => ['finance.view'],
         'finance.payouts' => ['finance.view'],
-        'finance.announcements' => ['finance.view'],
+        'finance.announcements' => ['communications.view'],
         'finance.services' => ['finance.view'],
         'laiatime.manage' => ['finance.view'],
         'employees.create' => ['employees.view'],
@@ -170,7 +173,7 @@ return [
         'administrativo' => [
             'label' => 'Administrativo / cobranzas',
             'description' => 'Cobros, cobranzas, egresos y comunicados sobre todos los clientes. No toca credenciales ni equipo.',
-            'permissions' => ['clients.view_all', 'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.announcements', 'quotes.view', 'payouts.view_own', 'messages.use'],
+            'permissions' => ['clients.view_all', 'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.announcements', 'communications.view', 'quotes.view', 'payouts.view_own', 'messages.use'],
         ],
         'solo_lectura' => [
             'label' => 'Solo lectura',
@@ -191,6 +194,13 @@ return [
     ],
     // Quien podía ver presupuestos ahora también ve el catálogo.
     'legacy_extra' => ['quotes.view' => ['catalog.view']],
+
+    // Grupos de ajustes que se editan junto a su módulo (no aparecen en /admin/configuracion).
+    // módulo => [grupos de 'settings']. Permiso de cada panel: ver routes/web.php.
+    'settings_modules' => [
+        'collections' => ['Mora y suspensión', 'Finanzas'],
+        'leads' => ['Leads (captación)'],
+    ],
 
     'settings' => [
         'Correo (SMTP)' => [

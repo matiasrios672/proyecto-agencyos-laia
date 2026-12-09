@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Comunicados / avisos varios a clientes. Ver: finance.view · crear y enviar: finance.announcements. */
+/** Comunicados / avisos varios a clientes. Ver: communications.view · crear y enviar: finance.announcements. */
 class AnnouncementController extends Controller
 {
     private const AUDIENCES = ['todos' => 'Todos los clientes activos', 'estado' => 'Por estado de cuenta', 'clientes' => 'Clientes elegidos'];

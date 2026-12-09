@@ -23,6 +23,7 @@ interface Service {
     frequency: string;
     frequency_label: string;
     is_active: boolean;
+    clients_count: number;
 }
 
 interface Props {
@@ -59,6 +60,7 @@ export default function Index({ services, currencies, frequencies, can }: Props)
                                         <span className={`font-medium ${s.is_active ? '' : 'text-muted-foreground line-through'}`}>{s.name}</span>
                                         <Badge variant="primary">{s.frequency_label}</Badge>
                                         {!s.is_active && <Badge>Inactivo</Badge>}
+                                        <span className="text-xs text-muted-foreground">{s.clients_count === 0 ? 'Sin clientes' : `${s.clients_count} ${s.clients_count === 1 ? 'cliente' : 'clientes'} activos`}</span>
                                     </div>
                                     {s.description && <p className="mt-0.5 text-sm text-muted-foreground">{s.description}</p>}
                                 </div>

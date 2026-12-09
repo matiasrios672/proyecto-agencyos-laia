@@ -1,5 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, Target, Trash2, Upload } from 'lucide-react';
+import { Building2, CalendarClock, ChevronLeft, ChevronRight, Download, FileText, Loader2, Mail, MessageCircle, Pencil, Plus, Search, SlidersHorizontal, Target, Trash2, Upload } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -59,6 +59,7 @@ export default function Index({ leads, filters, statuses, counts, industries, se
                 <p className="text-sm text-muted-foreground">Posibles clientes: cargalos, escribiles y seguí en qué están.</p>
                 {can.create && (
                     <div className="flex gap-2">
+                        {can.edit && <Link href="/leads/ajustes"><Button variant="ghost"><SlidersHorizontal /> Ajustes</Button></Link>}
                         <Button variant="outline" onClick={() => setImporting(true)}><Upload /> Importar CSV</Button>
                         <Button onClick={() => setEditing('new')}><Plus /> Nuevo lead</Button>
                     </div>

@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/select';
 import type { Options, PersonRef } from '@/types';
 
 export interface ServiceRow {
+    catalog_service_id?: number | null;
     id: number;
     name: string;
     frequency: string;
@@ -136,7 +137,7 @@ function ServiceDialog({ base, target, options, assignable, onClose }: { base: s
     const form = useForm({
         name: '', amount: '', currency: 'ARS', frequency: 'mensual', due_day: 10, billing_timing: 'adelantada',
         assigned_user_id: '' as number | '', split_rule: 'porcentaje', split_percent: '30', split_amount: '', status: 'activo',
-        save_to_catalog: false,
+        save_to_catalog: false, catalog_service_id: null as number | null,
     });
     // Alta: '' = todavía no eligió · id del catálogo · 'new' = escribirlo a mano. Al editar no se usa.
     const [pick, setPick] = useState<string>('');
@@ -144,14 +145,14 @@ function ServiceDialog({ base, target, options, assignable, onClose }: { base: s
     const choose = (value: string) => {
         setPick(value);
         if (value === 'new') {
-            form.setData((d) => ({ ...d, name: '', amount: '', save_to_catalog: false }));
+            form.setData((d) => ({ ...d, name: '', amount: '', save_to_catalog: false, catalog_service_id: null }));
             return;
         }
         const entry = options.catalog.find((c) => String(c.id) === value);
         if (entry) {
-            form.setData((d) => ({ ...d, name: entry.name, amount: entry.amount, currency: entry.currency, frequency: entry.frequency, save_to_catalog: false }));
+            form.setData((d) => ({ ...d, name: entry.name, amount: entry.amount, currency: entry.currency, frequency: entry.frequency, save_to_catalog: false, catalog_service_id: entry.id }));
         } else {
-            form.setData((d) => ({ ...d, name: '', amount: '', save_to_catalog: false }));
+            form.setData((d) => ({ ...d, name: '', amount: '', save_to_catalog: false, catalog_service_id: null }));
         }
     };
 
@@ -172,6 +173,7 @@ function ServiceDialog({ base, target, options, assignable, onClose }: { base: s
             split_amount: service?.split_amount ?? '',
             status: service?.status ?? 'activo',
             save_to_catalog: false,
+            catalog_service_id: service?.catalog_service_id ?? null,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [target]);

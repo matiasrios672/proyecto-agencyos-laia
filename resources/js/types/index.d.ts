@@ -34,7 +34,14 @@ export interface Paginated<T> {
     next_page_url: string | null;
 }
 
+export interface PendingItem {
+    key: string;
+    label: string;
+    tab: string;
+}
+
 export interface ClientRow {
+    pending_data: PendingItem[];
     id: number;
     name: string;
     business_name: string;

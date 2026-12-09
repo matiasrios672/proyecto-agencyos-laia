@@ -16,12 +16,14 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientServiceController;
 use App\Http\Controllers\ClientTeamController;
 use App\Http\Controllers\CollectionsController;
+use App\Http\Controllers\CollectionSettingsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadSettingsController;
 use App\Http\Controllers\LeadUnsubscribeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PayoutController;
@@ -65,6 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/perfil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/perfil/datos-bancarios', [BankDetailsController::class, 'updateOwn'])->name('profile.bank');
+    Route::put('/perfil/avisos', [PushController::class, 'updateNotices'])->name('profile.notices');
     Route::put('/perfil/contrasena', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
     Route::get('/notificaciones', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notificaciones/leer', [NotificationController::class, 'markAllRead'])->name('notifications.read_all');
@@ -99,10 +102,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/cobranzas/avisos/{invoice}/{type}/vista-previa', [CollectionsController::class, 'preview'])->name('collections.preview');
         Route::get('/cobros', [InvoiceController::class, 'index'])->name('invoices.index');
         Route::get('/egresos', [ExpenseController::class, 'index'])->name('expenses.index');
+    });
+    Route::middleware('can:communications.view')->group(function () {
         Route::get('/comunicados', [AnnouncementController::class, 'index'])->name('announcements.index');
         Route::get('/comunicados/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
     });
     Route::middleware('can:finance.collections')->group(function () {
+        Route::get('/cobros/ajustes', [CollectionSettingsController::class, 'index'])->name('collection-settings.index');
+        Route::put('/cobros/ajustes', [CollectionSettingsController::class, 'update'])->name('collection-settings.update');
         Route::post('/cobranzas/avisos', [CollectionsController::class, 'send'])->middleware('throttle:20,1')->name('collections.send');
         Route::post('/cobranzas/modo', [CollectionsController::class, 'mode'])->name('collections.mode');
         Route::post('/clientes/{client}/avisos', [CollectionsController::class, 'pause'])->name('collections.pause');
@@ -119,7 +126,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/egresos/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
         Route::delete('/egresos/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     });
-    Route::middleware('can:finance.announcements')->group(function () {
+    Route::middleware(['can:communications.view', 'can:finance.announcements'])->group(function () {
         Route::post('/comunicados', [AnnouncementController::class, 'store'])->name('announcements.store');
         Route::post('/comunicados/{announcement}/enviar', [AnnouncementController::class, 'send'])->middleware('throttle:10,1')->name('announcements.send');
         Route::delete('/comunicados/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
@@ -133,6 +140,8 @@ Route::middleware('auth')->group(function () {
 
     // Leads: posibles clientes.
     Route::get('/leads', [LeadController::class, 'index'])->middleware('can:leads.view')->name('leads.index');
+    Route::get('/leads/ajustes', [LeadSettingsController::class, 'index'])->middleware('can:leads.edit')->name('lead-settings.index');
+    Route::put('/leads/ajustes', [LeadSettingsController::class, 'update'])->middleware('can:leads.edit')->name('lead-settings.update');
     Route::prefix('/leads')->name('leads.')->group(function () {
         Route::middleware('can:leads.create')->group(function () {
             Route::post('/', [LeadController::class, 'store'])->name('store');

@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, Building2, FileStack, Palette, IdCard, KanbanSquare, KeyRound, Layers, Mail, MessageCircle, MessageSquare, Pencil, Phone, Receipt, Trash2, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Building2, ClipboardList, FileStack, Palette, IdCard, KanbanSquare, KeyRound, Layers, Mail, MessageCircle, MessageSquare, Pencil, Phone, Receipt, Trash2, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
-import type { ClientDetail, Options, PersonRef, SharedProps, VaultRow } from '@/types';
+import type { ClientDetail, Options, PendingItem, PersonRef, SharedProps, VaultRow } from '@/types';
 
 interface Summary {
     services_active: number;
@@ -26,6 +26,7 @@ interface Summary {
 
 interface Props {
     client: ClientDetail;
+    pending_data: PendingItem[];
     team: PersonRef[];
     vault: VaultRow[];
     vaultCategories: Options;
@@ -73,7 +74,7 @@ function Metric({ label, value, icon: Icon, tone, alert }: { label: string; valu
     );
 }
 
-export default function Show({ client, team, vault, vaultCategories, assignable, services, summary, serviceOptions, invoices, assets, can }: Props) {
+export default function Show({ client, pending_data, team, vault, vaultCategories, assignable, services, summary, serviceOptions, invoices, assets, can }: Props) {
     const [tab, setTab] = useState<Tab>('datos');
     const [confirmDelete, setConfirmDelete] = useState(false);
     const auth = usePage<SharedProps>().props.auth!;
@@ -97,6 +98,19 @@ export default function Show({ client, team, vault, vaultCategories, assignable,
             <Link href="/clientes" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="size-4" /> Clientes
             </Link>
+
+            {pending_data.length > 0 && (
+                <section aria-label="Datos pendientes" className="mb-5 rounded-xl border border-warning/40 bg-warning/10 p-4">
+                    <p className="flex items-center gap-2 text-sm font-semibold"><ClipboardList className="size-4 text-warning" /> Pendiente de completar ({pending_data.length})</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                        {pending_data.map((p) => (
+                            <li key={p.key}>
+                                <button type="button" onClick={() => setTab(p.tab as Tab)} className="rounded-full border bg-card px-3 py-1 text-xs font-medium transition-colors hover:border-primary hover:text-primary">{p.label} →</button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {/* Cabecera */}
             <section className="relative mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-navy via-navy to-[#22389a] p-5 text-white shadow-lg sm:p-7">

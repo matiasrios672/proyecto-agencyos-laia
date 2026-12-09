@@ -3,23 +3,27 @@
 use App\Mail\PaymentReminderMail;
 use App\Models\Client;
 use App\Models\ReminderLog;
+use App\Models\TeamPayout;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => Mail::fake());
 
-describe('panel de cobranzas', function () {
+describe('Cobros · vista Para avisar', function () {
     it('lista los avisos que corresponden y los cobros en mora, sin mandar nada solo', function () {
         makeInvoice(['due_date' => today()->addDay()->toDateString()]);
         makeInvoice(['due_date' => today()->subDays(2)->toDateString()]);
 
-        $this->actingAs(userWithRole('dueno'))->get('/cobranzas')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('Collections/Index')
-            ->where('auto', false)
-            ->has('notices', 2)
-            ->where('stats.overdue.count', 1)
-            ->where('stats.upcoming.count', 1));
+        $this->actingAs(userWithRole('dueno'))->get('/cobros?vista=avisos')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Invoices/Index')
+            ->where('vista', 'avisos')
+            ->where('avisos.auto', false)
+            ->has('avisos.notices', 2)
+            ->where('avisos.stats.overdue.count', 1)
+            ->where('avisos.stats.upcoming.count', 1)
+            ->where('avisos.pending_payouts.count', 0)
+            ->missing('invoices'));
 
         Mail::assertNothingQueued();
     });
@@ -101,11 +105,38 @@ describe('panel de cobranzas', function () {
         Mail::assertNothingQueued();
     });
 
+    it('/cobranzas redirige a la vista Para avisar de Cobros', function () {
+        $this->actingAs(userWithRole('dueno'))->get('/cobranzas')->assertStatus(302)->assertRedirect('/cobros?vista=avisos');
+    });
+
+    it('la vista Todos los cobros sigue siendo el listado', function () {
+        makeInvoice();
+        $this->actingAs(userWithRole('dueno'))->get('/cobros')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('vista', 'todos')->where('avisos', null)->has('invoices.data', 1));
+    });
+
+    it('avisa cuántas liquidaciones hay pendientes sin traer el detalle', function () {
+        $invoice = makeInvoice();
+        $user = userWithRole('empleado');
+        TeamPayout::forceCreate(['invoice_id' => $invoice->id, 'user_id' => $user->id, 'amount' => 5000, 'currency' => 'ARS', 'status' => 'pendiente', 'calculation' => '30 %']);
+
+        $this->actingAs(userWithRole('dueno'))->get('/cobros?vista=avisos')->assertInertia(fn (Assert $page) => $page
+            ->where('avisos.pending_payouts.count', 1)->missing('avisos.payouts'));
+    });
+
+    it('pausar avisos de un cliente requiere finance.collections', function () {
+        $client = Client::factory()->create();
+        $this->actingAs(userWithRole('empleado'))->post("/clientes/{$client->id}/avisos", ['paused' => true])->assertForbidden();
+        $this->actingAs(userWithRole('dueno'))->post("/clientes/{$client->id}/avisos", ['paused' => true])->assertRedirect();
+        expect($client->fresh()->reminders_paused)->toBeTrue();
+    });
+
     it('cambiar el modo y enviar requiere gestionar finanzas; ver el panel no', function () {
         $invoice = makeInvoice(['due_date' => today()->addDay()->toDateString()]);
         $empleado = userWithRole('empleado');
 
         $this->actingAs($empleado)->get('/cobranzas')->assertForbidden();
+        $this->actingAs($empleado)->get('/cobros?vista=avisos')->assertForbidden();
         $this->actingAs($empleado)->post('/cobranzas/modo', ['auto' => true])->assertForbidden();
         $this->actingAs($empleado)->post('/cobranzas/avisos', ['items' => [['invoice_id' => $invoice->id, 'type' => 'antes']]])->assertForbidden();
 

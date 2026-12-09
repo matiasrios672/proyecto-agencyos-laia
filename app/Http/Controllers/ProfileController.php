@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\NotificationPrefs;
 use App\Support\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,12 @@ class ProfileController extends Controller
                 'otpauth' => $pending ? $twoFactor->otpauthUrl($user, $user->two_factor_secret) : null,
             ],
             // Códigos de recuperación recién generados: se muestran una sola vez (flash de la sesión).
+            'notices' => [
+                'prefs' => NotificationPrefs::matrix($user),
+                'categories' => collect(config('push.categories'))->map(fn (string $label, string $key) => [
+                    'key' => $key, 'label' => $label, 'mail' => in_array($key, config('push.mail_categories'), true),
+                ])->values(),
+            ],
             'recoveryCodes' => $request->session()->get('recovery_codes'),
             'passkeys' => $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])->map(fn ($k) => [
                 'id' => $k->id, 'name' => $k->name, 'last_used_at' => $k->last_used_at?->toIso8601String(), 'created_at' => $k->created_at?->toIso8601String(),

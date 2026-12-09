@@ -2,7 +2,9 @@
 
 namespace App\Notifications\Concerns;
 
+use App\Models\User;
 use App\Support\MailTemplates;
+use App\Support\NotificationPrefs;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
@@ -16,10 +18,19 @@ trait SendsTemplateMail
     /** @return array<string, string|null> */
     abstract protected function templateVars(object $notifiable): array;
 
-    /** @return array<int, string> ['mail'] si la plantilla está activa y la persona tiene email. */
+    /** @return array<int, string> ['mail'] si la plantilla está activa, la persona tiene email y no apagó el correo para esta categoría. */
     protected function mailChannels(object $notifiable): array
     {
-        return MailTemplates::enabled($this->templateKey()) && filled($notifiable->email ?? null) ? ['mail'] : [];
+        if (! MailTemplates::enabled($this->templateKey()) || blank($notifiable->email ?? null)) {
+            return [];
+        }
+
+        // Seguridad (categoría null) siempre sale; el resto respeta lo que la persona eligió para el correo.
+        if ($notifiable instanceof User && ! NotificationPrefs::wants($notifiable, NotificationPrefs::categoryFor($this), 'mail')) {
+            return [];
+        }
+
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage

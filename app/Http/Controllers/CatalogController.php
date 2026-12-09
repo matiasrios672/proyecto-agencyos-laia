@@ -21,7 +21,7 @@ class CatalogController extends Controller
         Gate::authorize('viewAny', CatalogService::class);
 
         return Inertia::render('Catalog/Index', [
-            'services' => CatalogService::orderByDesc('is_active')->orderBy('name')->get()->map(fn (CatalogService $s) => [
+            'services' => CatalogService::withCount(['clientServices as clients_count' => fn ($q) => $q->where('status', 'activo')])->orderByDesc('is_active')->orderBy('name')->get()->map(fn (CatalogService $s) => [
                 'id' => $s->id,
                 'name' => $s->name,
                 'description' => $s->description,
@@ -31,6 +31,7 @@ class CatalogController extends Controller
                 'frequency' => $s->frequency->value,
                 'frequency_label' => $s->frequency->label(),
                 'is_active' => $s->is_active,
+                'clients_count' => $s->clients_count,
             ]),
             'currencies' => Currency::options(),
             'frequencies' => Frequency::options(),

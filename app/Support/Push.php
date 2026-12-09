@@ -38,21 +38,18 @@ class Push
     /** Categoría de un aviso según su clase; null = seguridad (siempre se envía). */
     public static function categoryFor(object $notification): ?string
     {
-        return config('push.map')[$notification::class] ?? null;
+        return NotificationPrefs::categoryFor($notification);
     }
 
     /** @return array<string, bool> categoría => activada (por defecto todas activadas). */
     public static function prefsFor(User $user): array
     {
-        $saved = (array) ($user->notification_prefs['push'] ?? []);
-
-        return collect(array_keys(config('push.categories')))
-            ->mapWithKeys(fn (string $c) => [$c => (bool) ($saved[$c] ?? true)])->all();
+        return NotificationPrefs::forChannel($user, 'push');
     }
 
     public static function wants(User $user, ?string $category): bool
     {
-        return $category === null || (self::prefsFor($user)[$category] ?? true);
+        return NotificationPrefs::wants($user, $category, 'push');
     }
 
     /**

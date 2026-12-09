@@ -3,30 +3,53 @@
 namespace App\Listeners;
 
 use App\Models\User;
+use App\Support\NotificationPrefs;
 use App\Support\Push;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\DatabaseNotification;
-use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Notifications\Events\NotificationSending;
+use Illuminate\Support\Facades\Log;
 
-/** Toda notificación interna (campanita) también sale como aviso push a los dispositivos de la persona. */
-class SendPushForNotification implements ShouldQueue
+/**
+ * Punto único de los avisos internos al preparar cada canal:
+ *  - 'database': dispara el push (independiente de la campana) y,
+ *  - 'database' / 'broadcast': corta el canal si la persona apagó la campana para esa categoría.
+ * Las notificaciones ya viajan por la cola, así que el envío del push corre en el worker.
+ */
+class SendPushForNotification
 {
-    public function handle(NotificationSent $event): void
+    public function handle(NotificationSending $event): ?bool
     {
-        if ($event->channel !== 'database' || ! $event->notifiable instanceof User || ! Push::enabled()) {
+        if (! $event->notifiable instanceof User || ! in_array($event->channel, ['database', 'broadcast'], true)) {
+            return null;
+        }
+
+        if ($event->channel === 'database') {
+            $this->push($event);
+        }
+
+        return NotificationPrefs::wants($event->notifiable, NotificationPrefs::categoryFor($event->notification), 'bell') ? null : false;
+    }
+
+    private function push(NotificationSending $event): void
+    {
+        if (! Push::enabled()) {
             return;
         }
 
-        $data = $event->response instanceof DatabaseNotification ? $event->response->data : [];
+        $n = $event->notification;
+        $data = method_exists($n, 'toDatabase') ? $n->toDatabase($event->notifiable) : (method_exists($n, 'toArray') ? $n->toArray($event->notifiable) : []);
         if (! isset($data['title'])) {
             return;
         }
 
-        Push::send($event->notifiable, [
-            'title' => $data['title'],
-            'body' => $data['body'] ?? '',
-            'url' => $data['url'] ?? null,
-            'tag' => $event->response->id,
-        ], Push::categoryFor($event->notification));
+        try {
+            Push::send($event->notifiable, [
+                'title' => $data['title'],
+                'body' => $data['body'] ?? '',
+                'url' => $data['url'] ?? null,
+                'tag' => $n->id,
+            ], Push::categoryFor($n));
+        } catch (\Throwable $e) {
+            Log::warning('Push: no se pudo enviar el aviso: '.$e->getMessage());
+        }
     }
 }

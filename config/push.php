@@ -24,6 +24,9 @@ return [
         'leads' => 'Seguimiento de leads',
     ],
 
+    // Categorías que además salen por correo (para mostrar u ocultar el interruptor de correo).
+    'mail_categories' => ['tareas', 'mensajes', 'finanzas'],
+
     // Clase de notificación => categoría (las que no figuran son de seguridad y salen siempre).
     'map' => [
         CardAssigned::class => 'tareas',

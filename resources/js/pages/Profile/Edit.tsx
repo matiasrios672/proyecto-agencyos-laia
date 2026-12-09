@@ -5,6 +5,7 @@ import { Avatar } from '@/components/avatar';
 import type { SharedProps } from '@/types';
 import { BankDetailsForm, type BankData } from '@/components/profile/BankDetailsForm';
 import { PasskeysCard, type PasskeyItem } from '@/components/profile/PasskeysCard';
+import { NotificationPrefsCard, type NoticesProps } from '@/components/profile/NotificationPrefsCard';
 import { PushCard } from '@/components/profile/PushCard';
 import { TwoFactorCard, type TwoFactorState } from '@/components/profile/TwoFactorCard';
 import { Badge } from '@/components/ui/badge';
@@ -19,9 +20,10 @@ interface Props {
     recoveryCodes: string[] | null;
     passkeys: PasskeyItem[];
     bank: BankData;
+    notices: NoticesProps;
 }
 
-export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys }: Props) {
+export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys, notices }: Props) {
     const mustChange = !!usePage<SharedProps>().props.auth?.user.must_change_password;
     const info = useForm({ name: profile.name, job_title: profile.job_title ?? '' });
     const pass = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -138,6 +140,7 @@ export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys
                     </Card>
 
                     <PasskeysCard passkeys={passkeys} />
+                    <NotificationPrefsCard notices={notices} />
                     <PushCard />
                     <TwoFactorCard twoFactor={twoFactor} recoveryCodes={recoveryCodes} />
                 </div>

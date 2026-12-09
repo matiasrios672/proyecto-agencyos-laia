@@ -6,6 +6,7 @@ use App\Enums\Currency;
 use App\Enums\Frequency;
 use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CatalogService extends Model
 {
@@ -23,5 +24,10 @@ class CatalogService extends Model
             'frequency' => Frequency::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    public function clientServices(): HasMany
+    {
+        return $this->hasMany(ClientService::class);
     }
 }

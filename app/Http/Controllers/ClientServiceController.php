@@ -29,6 +29,9 @@ class ClientServiceController extends Controller
             ->withProperties(['service' => $service->name])->log('Servicio contratado agregado');
 
         $savedToCatalog = $request->boolean('save_to_catalog') && $this->addToCatalog($request, $service);
+        if ($service->catalog_service_id === null && ($entry = CatalogService::whereRaw('lower(name) = ?', [mb_strtolower($service->name)])->first())) {
+            $service->forceFill(['catalog_service_id' => $entry->id])->save();
+        }
 
         return back()->with('success', $savedToCatalog ? 'Servicio agregado y guardado en el catálogo.' : 'Servicio agregado.');
     }
@@ -101,6 +104,7 @@ class ClientServiceController extends Controller
         }
 
         return [
+            'catalog_service_id' => $data['catalog_service_id'] ?? null,
             'name' => $data['name'],
             'amount' => $amount,
             'currency' => $data['currency'],

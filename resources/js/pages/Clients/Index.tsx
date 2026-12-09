@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Mail, MessageCircle, Phone, Plus, Search, Trash2, Users } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ClipboardList, ChevronLeft, ChevronRight, Clock, LayoutGrid, List, Mail, MessageCircle, Phone, Plus, Search, Trash2, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
@@ -106,6 +106,13 @@ function ClientCard({ c }: { c: ClientRow }) {
                             {(c.overdue_count ?? 0) > 0 ? 'En mora: ' : 'Por cobrar: '}
                             <span className="font-semibold tabular-nums">{c.pending.join(' + ')}</span>
                         </span>
+                    </p>
+                )}
+
+                {c.pending_data.length > 0 && (
+                    <p className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-foreground" title={c.pending_data.map((p) => p.label).join('\n')}>
+                        <ClipboardList className="size-4 shrink-0 text-warning" />
+                        <span className="min-w-0 truncate">{c.pending_data.length === 1 ? c.pending_data[0].label : `${c.pending_data.length} datos pendientes`}</span>
                     </p>
                 )}
 

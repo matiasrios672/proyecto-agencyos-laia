@@ -5,12 +5,11 @@ import type { SharedProps } from '@/types';
 const tabs = [
     { label: 'Resumen', href: '/finanzas', anyOf: ['finance.view'] },
     { label: 'Cobros', href: '/cobros', anyOf: ['finance.view'] },
-    { label: 'Cobranzas', hint: 'avisos', href: '/cobranzas', anyOf: ['finance.view'] },
     { label: 'Liquidaciones', href: '/liquidaciones', anyOf: ['payouts.view_own', 'finance.view'] },
     { label: 'Egresos', href: '/egresos', anyOf: ['finance.view'] },
 ];
 
-/** Pestañas comunes de Finanzas: una sola «puerta» para Resumen, Cobros, Cobranzas (avisos), Liquidaciones y Egresos. */
+/** Pestañas comunes de Finanzas: una sola «puerta» para Resumen, Cobros (con la vista «Para avisar»), Liquidaciones y Egresos. */
 export function FinanceTabs() {
     const page = usePage<SharedProps>();
     const { auth } = page.props;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PushSubscription;
+use App\Support\NotificationPrefs;
 use App\Support\Push;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class PushController extends Controller
             'categories' => collect(config('push.categories'))->map(fn (string $label, string $key) => [
                 'key' => $key, 'label' => $label, 'on' => Push::prefsFor($user)[$key] ?? true,
             ])->values(),
+            'prefs' => NotificationPrefs::matrix($user),
         ])->header('Cache-Control', 'no-store, private');
     }
 
@@ -65,12 +67,26 @@ class PushController extends Controller
         $keys = array_keys(config('push.categories'));
         $data = $request->validate(collect($keys)->mapWithKeys(fn ($k) => [$k => ['sometimes', 'boolean']])->all());
 
-        $user = $request->user();
-        $prefs = $user->notification_prefs ?? [];
-        $prefs['push'] = array_merge(Push::prefsFor($user), array_intersect_key($data, array_flip($keys)));
-        $user->forceFill(['notification_prefs' => $prefs])->save();
+        NotificationPrefs::update($request->user(), ['push' => array_intersect_key($data, array_flip($keys))]);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Tabla «tipo de aviso × canal» del Perfil: {bell|push|mail: {categoría: bool}}. */
+    public function updateNotices(Request $request): JsonResponse
+    {
+        $rules = [];
+        foreach (NotificationPrefs::CHANNELS as $ch) {
+            $rules[$ch] = ['sometimes', 'array:'.implode(',', NotificationPrefs::categories())];
+            foreach (NotificationPrefs::categories() as $c) {
+                $rules["$ch.$c"] = ['sometimes', 'boolean'];
+            }
+        }
+        $data = $request->validate($rules);
+
+        NotificationPrefs::update($request->user(), $data);
+
+        return response()->json(['ok' => true, 'prefs' => NotificationPrefs::matrix($request->user()->fresh())]);
     }
 
     public function test(Request $request): JsonResponse

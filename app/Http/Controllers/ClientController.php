@@ -37,11 +37,12 @@ class ClientController extends Controller
 
         $user = $request->user();
         $canFinance = $user->can('finance.view');
+        $canVault = $user->can('vault.view');
 
         $paginator = Client::query()
             ->visibleTo($user)
             ->with('users:id,name')
-            ->withCount('users')
+            ->withPendingCounts()
             ->when($filters['q'] ?? null, function ($query, $q) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(fn ($w) => $w
@@ -62,7 +63,7 @@ class ClientController extends Controller
             ? Invoice::pending()->whereIn('client_id', $ids)->get()->groupBy('client_id')
             : collect();
 
-        $clients = $paginator->through(function (Client $c) use ($activeServices, $pending, $canFinance) {
+        $clients = $paginator->through(function (Client $c) use ($activeServices, $pending, $canFinance, $canVault) {
             $services = $activeServices->get($c->id, collect());
             $due = $pending->get($c->id, collect());
             $sum = fn ($rows) => $rows->groupBy(fn ($r) => $r->currency->value)
@@ -79,6 +80,7 @@ class ClientController extends Controller
                 'account_status' => $c->account_status->value,
                 'is_active' => $c->is_active,
                 'team_count' => $c->users_count,
+                'pending_data' => $c->pendingData($canVault),
                 'team' => $c->users->take(4)->map(fn (User $u) => $u->name)->values(),
                 'services_count' => $services->count(),
                 // Montos solo para quien puede ver finanzas.
@@ -191,6 +193,7 @@ class ClientController extends Controller
                     'due_day' => $s->due_day,
                     'billing_timing' => $s->billing_timing->value,
                     'status' => $s->status,
+                    'catalog_service_id' => $s->catalog_service_id,
                     'assignee' => $s->assignee ? ['id' => $s->assignee->id, 'name' => $s->assignee->name] : null,
                 ] + ($canFinance ? [
                     // Montos y reparto solo para quien puede ver finanzas.
@@ -214,6 +217,7 @@ class ClientController extends Controller
                 ])
                 : [],
             // Indicadores de la cabecera de la ficha (solo con permiso de finanzas).
+            'pending_data' => Client::withPendingCounts()->find($client->id)->pendingData($canReveal),
             'summary' => $canFinance ? $this->financeSummary($client) : null,
             'serviceOptions' => $canFinance ? [
                 // Servicios del catálogo para elegir al contratar uno (precio y frecuencia sugeridos, editables).

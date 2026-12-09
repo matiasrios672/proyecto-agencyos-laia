@@ -92,6 +92,45 @@ class Client extends Model
         return $board;
     }
 
+    /**
+     * Datos que faltan para poder trabajar con este cliente. Se calculan solos (no se tildan a mano): al completarse desaparecen.
+     * Necesita los conteos `users_count`, `vault_items_count`, `active_services_count` y `unassigned_services_count` (withCount).
+     *
+     * @return list<array{key: string, label: string, tab: string}>
+     */
+    public function pendingData(bool $includeVault = true): array
+    {
+        $items = [];
+        $add = function (bool $missing, string $key, string $label, string $tab) use (&$items) {
+            if ($missing) {
+                $items[] = ['key' => $key, 'label' => $label, 'tab' => $tab];
+            }
+        };
+
+        $add(blank($this->email), 'email', 'Falta el email de contacto', 'datos');
+        $add(blank($this->phone) && blank($this->whatsapp), 'phone', 'Falta un teléfono o WhatsApp', 'datos');
+        $add(blank($this->contact_name), 'contact', 'Falta la persona de contacto', 'datos');
+        $add(blank($this->tax_id), 'tax_id', 'Falta el CUIT', 'datos');
+        $add((int) $this->active_services_count === 0, 'services', 'No tiene servicios activos', 'servicios');
+        $add((int) $this->unassigned_services_count > 0, 'service_owner', 'Hay servicios sin responsable asignado', 'servicios');
+        $add((int) $this->users_count === 0, 'team', 'No tiene equipo asignado', 'equipo');
+        if ($includeVault) {
+            $add((int) $this->vault_items_count === 0, 'vault', 'No tiene claves ni accesos cargados', 'boveda');
+        }
+
+        return $items;
+    }
+
+    /** Conteos que usa pendingData(). */
+    public function scopeWithPendingCounts(Builder $query): Builder
+    {
+        return $query->withCount([
+            'users', 'vaultItems',
+            'services as active_services_count' => fn ($q) => $q->where('status', 'activo'),
+            'services as unassigned_services_count' => fn ($q) => $q->where('status', 'activo')->whereNull('assigned_user_id'),
+        ]);
+    }
+
     /** Un empleado solo ve sus clientes asignados; quien tenga clients.view_all (o sea sysadmin) ve todos. */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {

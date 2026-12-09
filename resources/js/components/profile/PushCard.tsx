@@ -4,14 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
 
 interface PushState {
     enabled: boolean;
     problem: string | null;
     public_key: string | null;
     devices: number;
-    categories: { key: string; label: string; on: boolean }[];
 }
 
 /** La clave pública VAPID viaja en base64 URL-safe; el navegador la pide como bytes. */
@@ -26,7 +24,7 @@ function keyToBytes(key: string): Uint8Array<ArrayBuffer> {
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-/** Avisos push de este dispositivo: activar, probar y elegir qué tipos llegan. */
+/** Push de este dispositivo: activar, probar y diagnóstico. Qué tipos llegan se elige en NotificationPrefsCard. */
 export function PushCard() {
     const [state, setState] = useState<PushState | null>(null);
     const [subscribed, setSubscribed] = useState(false);
@@ -102,15 +100,10 @@ export function PushCard() {
         }
     };
 
-    const toggle = async (key: string, on: boolean) => {
-        setState((s) => (s ? { ...s, categories: s.categories.map((c) => (c.key === key ? { ...c, on } : c)) } : s));
-        await axios.put('/push/preferencias', { [key]: on }).catch(() => void refresh());
-    };
-
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="flex items-center gap-2"><BellRing className="size-4 text-primary" /> Avisos en el celular y la computadora</CardTitle>
+                <CardTitle className="flex items-center gap-2"><BellRing className="size-4 text-primary" /> Push en este dispositivo</CardTitle>
                 <CardDescription>Recibí un aviso cuando te asignan algo, te mencionan o hay un seguimiento para hacer, aunque no tengas la app abierta.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
@@ -141,16 +134,6 @@ export function PushCard() {
                             )}
                             {permission === 'denied' && !subscribed && <span className="text-xs text-danger">Bloqueados en el navegador: habilitalos desde la configuración del sitio.</span>}
                         </div>
-                        <fieldset className="flex flex-col gap-3 border-t pt-4">
-                            <legend className="sr-only">Qué avisos recibir</legend>
-                            <p className="text-xs text-muted-foreground">Elegí qué tipos de aviso recibir. Los de seguridad de tu cuenta se envían siempre.</p>
-                            {state.categories.map((c) => (
-                                <label key={c.key} className="flex items-center justify-between gap-3 text-sm">
-                                    <span>{c.label}</span>
-                                    <Switch checked={c.on} onCheckedChange={(on) => void toggle(c.key, on)} aria-label={c.label} />
-                                </label>
-                            ))}
-                        </fieldset>
                     </>
                 )}
             </CardContent>
