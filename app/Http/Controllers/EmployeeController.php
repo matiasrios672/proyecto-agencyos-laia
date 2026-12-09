@@ -133,11 +133,22 @@ class EmployeeController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'email' => ['sometimes', 'email', 'max:160', Rule::unique('users', 'email')->ignore($user->id)],
             'job_title' => ['nullable', 'string', 'max:120'],
             'role' => ['required', Rule::in($this->assignableRoles($request->user()))],
         ]);
 
         $user->update(['name' => $data['name'], 'job_title' => $data['job_title'] ?? null]);
+
+        // El correo es el usuario de ingreso: solo quien administra la seguridad puede cambiarlo.
+        $newEmail = isset($data['email']) ? mb_strtolower(trim($data['email'])) : null;
+        if ($newEmail !== null && $newEmail !== mb_strtolower($user->email)) {
+            abort_unless($request->user()->can('employees.security'), 403);
+            $old = $user->email;
+            $user->update(['email' => $newEmail]);
+            activity('employees')->performedOn($user)->causedBy($request->user())
+                ->withProperties(['anterior' => $old, 'nuevo' => $newEmail])->log('Correo de empleado modificado');
+        }
 
         if ($user->roleName() !== $data['role']) {
             $user->syncRoles([$data['role']]);

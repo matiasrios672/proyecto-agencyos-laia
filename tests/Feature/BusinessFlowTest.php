@@ -168,3 +168,16 @@ it('al cambiar la contraseña de alguien se puede exigir que la cambie al ingres
     $this->actingAs($admin)->postJson("/equipo/{$emp->id}/clave", ['mode' => 'generate', 'temporary' => false])->assertOk();
     expect($emp->fresh()->must_change_password)->toBeFalse();
 });
+
+it('permite corregir el correo de un empleado solo con permiso de seguridad', function () {
+    $owner = userWithRole('dueno');
+    $emp = userWithRole('empleado');
+
+    $this->actingAs($owner)->put("/equipo/{$emp->id}", ['name' => $emp->name, 'email' => 'Nuevo@Laia.com', 'role' => 'empleado'])
+        ->assertSessionHasNoErrors();
+    expect($emp->fresh()->email)->toBe('nuevo@laia.com');
+
+    $other = userWithRole('empleado');
+    $this->actingAs($owner)->put("/equipo/{$emp->id}", ['name' => $emp->name, 'email' => $other->email, 'role' => 'empleado'])
+        ->assertSessionHasErrors('email');
+});

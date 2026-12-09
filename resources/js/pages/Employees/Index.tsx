@@ -138,7 +138,7 @@ export default function Index({ employees, assignableRoles, invitationHours, can
                 )}
             </Card>
 
-            <EmployeeDialog target={dialog} roles={assignableRoles} canTemporary={can.security} onClose={() => setDialog(null)} />
+            <EmployeeDialog target={dialog} roles={assignableRoles} canTemporary={can.security} canEmail={can.security} onClose={() => setDialog(null)} />
             <PasswordDialog target={passwordFor} onClose={() => setPasswordFor(null)} />
 
             <ConfirmDialog
@@ -207,7 +207,7 @@ function BankDialog({ target, onClose }: { target: Employee | null; onClose: () 
     );
 }
 
-function EmployeeDialog({ target, roles, canTemporary, onClose }: { target: Employee | 'new' | null; roles: Options; canTemporary: boolean; onClose: () => void }) {
+function EmployeeDialog({ target, roles, canTemporary, canEmail, onClose }: { target: Employee | 'new' | null; roles: Options; canTemporary: boolean; canEmail: boolean; onClose: () => void }) {
     const employee = target && target !== 'new' ? target : null;
     const form = useForm({ name: '', email: '', job_title: '', role: 'empleado' });
     const [access, setAccess] = useState<'invite' | 'temporary'>('invite');
@@ -302,7 +302,8 @@ function EmployeeDialog({ target, roles, canTemporary, onClose }: { target: Empl
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="e-email">Email *</Label>
-                            <Input id="e-email" type="email" required disabled={!!employee} value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                            <Input id="e-email" type="email" required disabled={!!employee && !canEmail} value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                            {employee && canEmail && <p className="text-xs text-muted-foreground">Es el usuario con el que ingresa. Si la invitación seguía pendiente, reenviala al correo nuevo.</p>}
                             <FieldError message={form.errors.email} />
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
