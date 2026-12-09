@@ -1,0 +1,17 @@
+# Contexto del build de DESARROLLO (docker-compose.dev.yml). Distinto del .dockerignore de producción:
+# acá sí hace falta docker/php (php.dev.ini), que producción excluye de la imagen.
+.git
+.claude
+.idea
+.vscode
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+public/build
+public/hot
+storage/logs
+storage/framework
+storage/app
+tests/e2e/screenshots
