@@ -26,7 +26,7 @@ import {
     type LucideIcon,
     ScrollText,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Toaster, toast } from 'sonner';
 import { LaiaIso, LaiaLogo } from '@/components/brand/LaiaLogo';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
@@ -139,7 +139,44 @@ function usePersisted<T>(key: string, initial: T): [T, (v: T) => void] {
     return [value, set];
 }
 
+const TitleContext = createContext<(title: string) => void>(() => {});
+
+/**
+ * Marco de cada página: define el título y anima la entrada del contenido.
+ * El menú y la barra superior viven en AppShell (layout persistente de Inertia) y no se vuelven a montar al navegar.
+ */
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+    const setTitle = useContext(TitleContext);
+    const component = usePage().component;
+    useLayoutEffect(() => setTitle(title), [title, setTitle]);
+
+    return <div key={component} className="anim-page">{children}</div>;
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+    const [title, setTitle] = useState('');
+    const [navigating, setNavigating] = useState(false);
+
+    // Si una visita tarda más de un instante, el contenido se atenúa (en vez de quedar congelado) hasta que llega la nueva pantalla.
+    useEffect(() => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const off = [
+            router.on('start', (e) => {
+                const v = e.detail.visit;
+                if (v.method !== 'get' || v.preserveState === true || v.prefetch) return;
+                timer = setTimeout(() => setNavigating(true), 120);
+            }),
+            router.on('finish', () => {
+                clearTimeout(timer);
+                setNavigating(false);
+            }),
+        ];
+        return () => {
+            clearTimeout(timer);
+            off.forEach((f) => f());
+        };
+    }, []);
+
     const page = usePage<SharedProps>();
     const { auth, flash, view_as: viewAs } = page.props;
     const current = page.url.split('?')[0];
@@ -199,6 +236,7 @@ export default function AppLayout({ title, children }: { title: string; children
                                         <Link
                                             key={item.href}
                                             href={item.href}
+                                            prefetch="hover"
                                             aria-current={active ? 'page' : undefined}
                                             className={cn(
                                                 'relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
@@ -219,6 +257,7 @@ export default function AppLayout({ title, children }: { title: string; children
     );
 
     return (
+        <TitleContext.Provider value={setTitle}>
         <div className="min-h-dvh bg-background">
             <title>{title}</title>
             {/* App instalada en iPhone: la barra de estado se dibuja sobre la página (iconos blancos). Esta franja marino la cubre para que se lea y nada quede tapado. */}
@@ -251,6 +290,7 @@ export default function AppLayout({ title, children }: { title: string; children
                                             <Link
                                                 key={item.href}
                                                 href={item.href}
+                                            prefetch="hover"
                                                 aria-current={active ? 'page' : undefined}
                                                 className={cn(
                                                     'flex flex-col items-center gap-1.5 rounded-xl bg-sidebar-hover/60 px-2 py-3 text-center text-xs font-medium text-sidebar-foreground transition-colors active:bg-sidebar-hover',
@@ -292,7 +332,7 @@ export default function AppLayout({ title, children }: { title: string; children
                         <Button size="sm" variant="outline" onClick={() => router.post('/ver-como/salir')}>Volver a mi vista</Button>
                     </div>
                 )}
-                <main className="mx-auto w-full max-w-6xl px-4 py-7 pb-28 md:px-8 md:pb-7">{children}</main>
+                <main className={cn('mx-auto w-full max-w-6xl px-4 py-7 pb-28 transition-opacity duration-200 md:px-8 md:pb-7', navigating && 'opacity-60')}>{children}</main>
             </div>
 
             {/* Celular: barra inferior */}
@@ -304,6 +344,7 @@ export default function AppLayout({ title, children }: { title: string; children
                             <li key={item.href} className="flex-1">
                                 <Link
                                     href={item.href}
+                                            prefetch="hover"
                                     aria-current={active ? 'page' : undefined}
                                     className={cn('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-sidebar-muted', active && 'text-white')}
                                 >
@@ -342,5 +383,6 @@ export default function AppLayout({ title, children }: { title: string; children
                 }}
             />
         </div>
+        </TitleContext.Provider>
     );
 }

@@ -208,3 +208,10 @@ it('si el SMTP falla, la prueba muestra el motivo en vez de romper', function ()
     $this->actingAs($admin)->post('/admin/correos/'.array_key_first(config('mail_templates.templates')).'/prueba', [])
         ->assertSessionHas('error', fn ($m) => str_contains($m, 'API key is invalid'));
 });
+
+it('el correo de prueba de cada plantilla se renderiza sin errores', function () {
+    foreach (array_keys(config('mail_templates.templates')) as $key) {
+        $html = (new TemplatePreviewMail($key))->render();
+        expect($html)->toBeString()->not->toBeEmpty();
+    }
+});

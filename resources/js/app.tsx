@@ -2,9 +2,11 @@ import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
+import { AppShell } from '@/layouts/AppLayout';
 
-const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx', { eager: false });
+type Page = ComponentType & { layout?: (page: ReactNode) => ReactNode };
+const pages = import.meta.glob<{ default: Page }>('./pages/**/*.tsx', { eager: false });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -17,7 +19,10 @@ createInertiaApp({
     resolve: async (name) => {
         const loader = pages[`./pages/${name}.tsx`];
         if (!loader) throw new Error(`Página no encontrada: ${name}`);
-        return (await loader()).default;
+        const page = (await loader()).default;
+        // Layout persistente: el menú y la barra superior se montan una sola vez y no parpadean al navegar. El acceso (Auth/*) queda sin él.
+        if (page.layout === undefined && !name.startsWith('Auth/')) page.layout = (p) => <AppShell>{p}</AppShell>;
+        return page;
     },
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
