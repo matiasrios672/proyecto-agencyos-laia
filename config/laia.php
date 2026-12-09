@@ -112,6 +112,72 @@ return [
         ],
     ],
 
+    // Un permiso que solo sirve si la persona también tiene otro (alcanza con uno de la lista). La matriz avisa cuando falta.
+    'dependencies' => [
+        'clients.create' => ['clients.view', 'clients.view_all'],
+        'clients.edit' => ['clients.view', 'clients.view_all'],
+        'clients.assign' => ['clients.view', 'clients.view_all'],
+        'clients.delete' => ['clients.view', 'clients.view_all'],
+        'vault.view' => ['clients.view', 'clients.view_all'],
+        'vault.create' => ['clients.view', 'clients.view_all'],
+        'vault.edit' => ['clients.view', 'clients.view_all'],
+        'vault.delete' => ['clients.view', 'clients.view_all'],
+        'content.view' => ['clients.view', 'clients.view_all'],
+        'content.upload' => ['content.view'],
+        'content.status' => ['content.view'],
+        'content.share' => ['content.view'],
+        'content.delete' => ['content.view'],
+        'tasks.create' => ['content.view'],
+        'tasks.edit' => ['content.view'],
+        'tasks.delete' => ['content.view'],
+        'quotes.create' => ['quotes.view'],
+        'quotes.edit' => ['quotes.view'],
+        'quotes.send' => ['quotes.view'],
+        'quotes.resolve' => ['quotes.view'],
+        'quotes.delete' => ['quotes.view'],
+        'catalog.manage' => ['catalog.view'],
+        'finance.invoices' => ['finance.view'],
+        'finance.collections' => ['finance.view'],
+        'finance.expenses' => ['finance.view'],
+        'finance.payouts' => ['finance.view'],
+        'finance.announcements' => ['finance.view'],
+        'finance.services' => ['finance.view'],
+        'laiatime.manage' => ['finance.view'],
+        'employees.create' => ['employees.view'],
+        'employees.edit' => ['employees.view'],
+        'employees.deactivate' => ['employees.view'],
+        'employees.security' => ['employees.view'],
+        'employees.bank' => ['employees.view'],
+        'leads.create' => ['leads.view'],
+        'leads.edit' => ['leads.view'],
+        'leads.contact' => ['leads.view'],
+        'leads.delete' => ['leads.view'],
+    ],
+
+    // Plantillas por puesto: se aplican a una persona y le suman estos permisos (no le quitan nada).
+    'presets' => [
+        'community_manager' => [
+            'label' => 'Community manager',
+            'description' => 'Grillas y tarjetas de los clientes que tiene asignados, credenciales de redes y mensajería.',
+            'permissions' => ['clients.view', 'vault.view', 'content.view', 'content.upload', 'content.status', 'content.share', 'tasks.create', 'tasks.edit', 'tasks.delete', 'payouts.view_own', 'messages.use'],
+        ],
+        'ventas' => [
+            'label' => 'Ventas',
+            'description' => 'Leads completos, presupuestos (crear, editar y enviar) y catálogo. No aprueba ni ve finanzas.',
+            'permissions' => ['clients.view', 'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'catalog.view', 'messages.use'],
+        ],
+        'administrativo' => [
+            'label' => 'Administrativo / cobranzas',
+            'description' => 'Cobros, cobranzas, egresos y comunicados sobre todos los clientes. No toca credenciales ni equipo.',
+            'permissions' => ['clients.view_all', 'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.announcements', 'quotes.view', 'payouts.view_own', 'messages.use'],
+        ],
+        'solo_lectura' => [
+            'label' => 'Solo lectura',
+            'description' => 'Puede mirar clientes, grillas, presupuestos, catálogo y leads, pero no cambiar nada.',
+            'permissions' => ['clients.view_all', 'content.view', 'quotes.view', 'catalog.view', 'leads.view', 'messages.use'],
+        ],
+    ],
+
     // Permisos que existían antes de la división en acciones: a quien los tenía se le dan todos los nuevos.
     'legacy_permissions' => [
         'clients.manage' => ['clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore'],

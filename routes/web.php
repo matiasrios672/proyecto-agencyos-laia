@@ -178,6 +178,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/permisos/rol', [PermissionMatrixController::class, 'toggleRole'])->name('permissions.role');
         Route::post('/permisos/rol/grupo', [PermissionMatrixController::class, 'toggleRoleGroup'])->name('permissions.role_group');
         Route::post('/permisos/usuario/{user}', [PermissionMatrixController::class, 'toggleUser'])->name('permissions.user');
+        Route::post('/permisos/usuario/{user}/plantilla', [PermissionMatrixController::class, 'applyPreset'])->name('permissions.preset');
     });
 
     // Plantillas de correo y estado del sistema: el Superadministrador, o quien reciba el permiso.

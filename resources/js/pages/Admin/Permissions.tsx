@@ -8,6 +8,7 @@ import { Search } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import AppLayout from '@/layouts/AppLayout';
+import { timeAgo } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 interface UserRow {
@@ -23,17 +24,41 @@ interface Props {
     roles: Record<string, string[]>;
     roleLabels: Record<string, string>;
     users: UserRow[];
+    dependencies: Record<string, string[]>;
+    presets: { key: string; label: string; description: string; permissions: string[] }[];
+    history: { id: number; text: string; by: string | null; at: string }[];
 }
 
 type Tab = 'roles' | 'users';
 
-export default function Permissions({ catalog, roles, roleLabels, users }: Props) {
+export default function Permissions({ catalog, roles, roleLabels, users, dependencies, presets, history }: Props) {
     const [tab, setTab] = useState<Tab>('roles');
     const [roleState, setRoleState] = useState(roles);
     const [userState, setUserState] = useState(users);
     const [selected, setSelected] = useState<number | null>(users[0]?.id ?? null);
     const [busy, setBusy] = useState<string | null>(null);
     const [query, setQuery] = useState('');
+
+    const labelOf = (key: string) => Object.values(catalog).find((g) => key in g)?.[key] ?? key;
+    /** Si tiene el permiso pero le falta lo que necesita para usarlo, devuelve qué le falta (alcanza con uno). */
+    const missingFor = (key: string, has: string[]): string[] | null => {
+        const deps = dependencies[key];
+        return has.includes(key) && deps && !deps.some((d) => has.includes(d)) ? deps : null;
+    };
+
+    const applyPreset = async (u: UserRow, preset: Props['presets'][number]) => {
+        setBusy(`${u.id}:preset:${preset.key}`);
+        try {
+            const { data } = await axios.post<{ direct: string[] }>(`/admin/permisos/usuario/${u.id}/plantilla`, { preset: preset.key });
+            setUserState((st) => st.map((x) => (x.id === u.id ? { ...x, direct: data.direct } : x)));
+            router.reload({ only: ['history'] });
+            toast.success(`Plantilla «${preset.label}» aplicada a ${u.name}.`);
+        } catch {
+            toast.error('No se pudo aplicar la plantilla.');
+        } finally {
+            setBusy(null);
+        }
+    };
 
     // Filtro por texto: nombre del permiso, clave o grupo. Los grupos sin coincidencias se ocultan.
     const needle = query.trim().toLowerCase();
@@ -161,6 +186,15 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                                                 <td className="px-5 py-2.5">
                                                     <div>{label}</div>
                                                     <code className="text-xs text-muted-foreground">{key}</code>
+                                                    {Object.keys(roleState).map((r) => {
+                                                        const miss = missingFor(key, roleState[r]);
+                                                        return miss ? (
+                                                            <p key={r} className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-warning">
+                                                                <span>Para {roleLabels[r]} no sirve sin «{labelOf(miss[0])}».</span>
+                                                                <button type="button" className="font-medium underline" onClick={() => toggleRole(r, miss[0], true)}>Agregar</button>
+                                                            </p>
+                                                        ) : null;
+                                                    })}
                                                 </td>
                                                 {Object.keys(roleState).map((r) => (
                                                     <td key={r} className="px-5 py-2.5 text-center">
@@ -212,6 +246,24 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-5">
+                                <div className="rounded-lg border bg-muted/40 p-4">
+                                    <p className="text-sm font-medium">Plantillas por puesto</p>
+                                    <p className="mb-3 text-xs text-muted-foreground">Suman permisos a {user.name}; no le quitan ninguno. Después podés ajustar uno por uno.</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {presets.map((pr) => (
+                                            <button
+                                                key={pr.key}
+                                                type="button"
+                                                title={pr.description}
+                                                disabled={busy === `${user.id}:preset:${pr.key}`}
+                                                onClick={() => applyPreset(user, pr)}
+                                                className="rounded-md border bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-50"
+                                            >
+                                                {pr.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                                 {filtered.map(([group, perms]) => (
                                     <div key={group}>
                                         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</p>
@@ -223,6 +275,15 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                                                         <div className="flex items-center gap-2">
                                                             <span>{label}</span>
                                                             {inherited && <Badge variant="primary">rol</Badge>}
+                                                            {(() => {
+                                                                const miss = missingFor(key, [...user.inherited, ...user.direct]);
+                                                                return miss ? (
+                                                                    <span className="flex items-center gap-1.5 text-xs text-warning">
+                                                                        Necesita «{labelOf(miss[0])}».
+                                                                        <button type="button" className="font-medium underline" onClick={() => toggleUser(user, miss[0], true)}>Agregar</button>
+                                                                    </span>
+                                                                ) : null;
+                                                            })()}
                                                         </div>
                                                         <Switch
                                                             aria-label={`${label} para ${user.name}`}
@@ -241,6 +302,28 @@ export default function Permissions({ catalog, roles, roleLabels, users }: Props
                     )}
                 </div>
             )}
+            <Card className="mt-6">
+                <CardHeader>
+                    <CardTitle>Últimos cambios</CardTitle>
+                    <CardDescription>Quién modificó permisos y cuándo.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {history.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">Todavía no se modificó ningún permiso.</p>
+                    ) : (
+                        <ul className="divide-y text-sm">
+                            {history.map((h) => (
+                                <li key={h.id} className="flex items-start justify-between gap-3 py-2">
+                                    <span>
+                                        <span className="font-medium">{h.by ?? 'Sistema'}</span> {h.text}.
+                                    </span>
+                                    <time className="shrink-0 text-xs text-muted-foreground">{timeAgo(h.at)}</time>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
         </AppLayout>
     );
 }

@@ -269,3 +269,49 @@ it('se puede dar o quitar un grupo entero de permisos a un rol, y queda auditado
     $this->actingAs(userWithRole('dueno'))->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Leads', 'enabled' => true])->assertForbidden();
     expect(Activity::where('log_name', 'permissions')->count())->toBeGreaterThanOrEqual(2);
 });
+
+// ─── Ayuda de la matriz ──────────────────────────────────────────────────────
+
+it('las dependencias y las plantillas apuntan a permisos que existen', function () {
+    $defined = collect(config('laia.permissions'))->flatMap(fn ($g) => array_keys($g))->all();
+
+    foreach (config('laia.dependencies') as $perm => $needs) {
+        expect($defined)->toContain($perm)->and(array_diff($needs, $defined))->toBe([], "dependencia de {$perm}");
+    }
+    foreach (config('laia.presets') as $key => $preset) {
+        expect(array_diff($preset['permissions'], $defined))->toBe([], "plantilla {$key}");
+        // Una plantilla no debe dejar permisos que no sirven: cada uno trae lo que necesita.
+        foreach ($preset['permissions'] as $perm) {
+            $needs = config('laia.dependencies')[$perm] ?? null;
+            expect($needs === null || count(array_intersect($needs, $preset['permissions'])) > 0)->toBeTrue("{$key}: {$perm} sin ".($needs[0] ?? ''));
+        }
+    }
+});
+
+it('aplicar una plantilla suma permisos directos, no duplica los del rol y queda auditado', function () {
+    $s = userWithRole('sysadmin');
+    $emp = userWithRole('empleado');
+
+    $this->actingAs($s)->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'ventas'])->assertOk();
+    $emp = $emp->fresh();
+
+    expect($emp->can('leads.contact'))->toBeTrue()->and($emp->can('quotes.send'))->toBeTrue()
+        // clients.view ya lo daba el rol: no queda como permiso directo.
+        ->and($emp->permissions->pluck('name')->all())->not->toContain('clients.view')
+        // Sumar no quita: lo que ya tenía sigue.
+        ->and($emp->can('tasks.edit'))->toBeTrue();
+
+    $this->actingAs($s)->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'inventada'])->assertUnprocessable();
+    $this->actingAs($s)->postJson("/admin/permisos/usuario/{$s->id}/plantilla", ['preset' => 'ventas'])->assertStatus(422);
+    $this->actingAs(userWithRole('dueno'))->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'ventas'])->assertForbidden();
+});
+
+it('la matriz entrega dependencias, plantillas e historial legible', function () {
+    $s = userWithRole('sysadmin');
+    $this->actingAs($s)->postJson('/admin/permisos/rol', ['role' => 'empleado', 'permission' => 'leads.edit', 'enabled' => true])->assertOk();
+
+    $this->actingAs($s)->get('/admin/permisos')->assertOk()->assertInertia(fn ($p) => $p
+        ->has('dependencies')->has('presets', 4)
+        ->where('history.0.text', fn ($t) => str_contains($t, 'activó') && str_contains($t, 'Empleado'))
+        ->where('history.0.by', $s->name));
+});

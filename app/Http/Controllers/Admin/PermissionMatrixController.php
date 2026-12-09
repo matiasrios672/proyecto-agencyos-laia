@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -36,6 +37,9 @@ class PermissionMatrixController extends Controller
             'roles' => $roles,
             'roleLabels' => config('laia.role_labels'),
             'users' => $users,
+            'dependencies' => config('laia.dependencies'),
+            'presets' => collect(config('laia.presets'))->map(fn (array $p, string $key) => ['key' => $key] + $p)->values(),
+            'history' => $this->history(),
         ]);
     }
 
@@ -90,6 +94,44 @@ class PermissionMatrixController extends Controller
         $this->audit($request, "user:{$user->id}", $data);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Aplica una plantilla por puesto a una persona: suma permisos directos, sin quitar ninguno. */
+    public function applyPreset(Request $request, User $user): JsonResponse
+    {
+        abort_if($user->isSysadmin(), 422, 'El sysadmin siempre tiene acceso total.');
+
+        $data = $request->validate(['preset' => ['required', Rule::in(array_keys(config('laia.presets')))]]);
+        $permissions = config('laia.presets')[$data['preset']]['permissions'];
+
+        // Lo que ya le da el rol no se duplica como permiso directo.
+        $inherited = $user->getPermissionsViaRoles()->pluck('name')->all();
+        $user->givePermissionTo(array_values(array_diff($permissions, $inherited)));
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $this->audit($request, "user:{$user->id}", ['preset' => $data['preset'], 'permissions' => $permissions]);
+
+        return response()->json(['ok' => true, 'direct' => $user->fresh()->permissions->pluck('name')->all()]);
+    }
+
+    /** Últimos cambios de permisos, en una frase legible. @return list<array{id:int,text:string,by:string|null,at:string}> */
+    private function history(): array
+    {
+        $labels = config('laia.role_labels');
+        $names = User::withTrashed()->pluck('name', 'id');
+        $catalog = collect(config('laia.permissions'))->flatMap(fn ($g) => $g)->all();
+
+        return Activity::with('causer:id,name')->where('log_name', 'permissions')->latest('id')->limit(15)->get()
+            ->map(function (Activity $a) use ($labels, $names, $catalog) {
+                $p = $a->properties;
+                [$kind, $id] = array_pad(explode(':', (string) $p->get('target'), 2), 2, null);
+                $who = $kind === 'role' ? 'el rol '.($labels[$id] ?? $id) : ($names[(int) $id] ?? 'una persona');
+                $action = isset($p['preset']) ? 'aplicó la plantilla «'.(config("laia.presets.{$p['preset']}.label") ?? $p['preset'])."» a {$who}"
+                    : (isset($p['group']) ? ($p['enabled'] ? 'activó' : 'quitó')." el grupo {$p['group']} ".($p['enabled'] ? 'a ' : 'de ').$who
+                    : (($p['enabled'] ?? false) ? 'activó' : 'quitó').' «'.($catalog[$p['permission'] ?? ''] ?? ($p['permission'] ?? '?')).'» '.(($p['enabled'] ?? false) ? 'a ' : 'de ').$who);
+
+                return ['id' => $a->id, 'text' => $action, 'by' => $a->causer?->name, 'at' => $a->created_at?->toIso8601String()];
+            })->all();
     }
 
     /** @return list<string> */
