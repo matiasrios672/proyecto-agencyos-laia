@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Notifications\ClientAssigned;
 use App\Rules\Cuit;
 use App\Support\Money;
+use App\Support\Roles;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -180,7 +181,7 @@ class ConvertQuoteToClient
 
     private function ensureAssignable(int $userId, int $index): void
     {
-        $ok = User::role(['empleado', 'dueno'])->where('is_active', true)->whereKey($userId)->exists();
+        $ok = User::role(Roles::staff())->where('is_active', true)->whereKey($userId)->exists();
 
         if (! $ok) {
             throw ValidationException::withMessages(["items.{$index}.user_id" => 'Elegí un empleado activo.']);

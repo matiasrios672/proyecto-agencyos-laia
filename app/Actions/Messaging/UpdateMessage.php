@@ -15,7 +15,7 @@ class UpdateMessage
     public function handle(Message $message, User $author, string $body, array $mentionIds = []): Message
     {
         $conversation = $message->conversation;
-        $body = SendMessage::clean($body);
+        $body = SendMessage::clean($body, allowEmpty: $message->attachments()->exists());
         $eligible = $conversation->eligibleUsers();
         $mentions = SendMessage::validMentions($eligible->pluck('id')->all(), $author, $mentionIds);
         $new = array_values(array_diff($mentions, $message->mentions ?? []));
@@ -23,7 +23,7 @@ class UpdateMessage
         $message->forceFill(['body' => $body, 'mentions' => $mentions, 'edited_at' => now()])->save();
         $message->setRelation('user', $author);
 
-        event(new MessageUpdated($conversation->id, Presenter::message($message)));
+        event(new MessageUpdated($conversation->id, Presenter::message($message), $conversation->channelName()));
         foreach ($eligible->reject(fn (User $u) => $u->is($author)) as $recipient) {
             event(new InboxUpdated($recipient->id, $conversation->id));
         }

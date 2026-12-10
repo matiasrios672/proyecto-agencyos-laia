@@ -39,7 +39,7 @@ Dockerfile              imagen de producción (multi-stage)
 Clientes (con equipo asignado y papelera) · Bóveda de credenciales (cifrada con `APP_KEY`) · Contenido (grillas con PDF y
 enlaces compartibles) y tableros Kanban · Catálogo de servicios y servicios contratados · Presupuestos (PDF, envío y
 conversión) · Finanzas (facturación mensual automática, cobros, egresos, liquidaciones, recordatorios de mora) ·
-Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones · Integración LaiaTime ·
+Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones ·
 Administración (Configuración del sistema, matriz de permisos, estado del sistema) · Seguridad (2FA, recuperación de contraseña).
 
 ## Roles y permisos
@@ -230,7 +230,7 @@ Estado de los procesos dentro del contenedor: `supervisorctl -c /etc/supervisor/
 
 > ## ADVERTENCIA: respaldá la `APP_KEY`
 > **Si se pierde la `APP_KEY` (o se cambia), se pierde para siempre la bóveda de credenciales de los clientes, los secretos
-> de Configuración (SMTP, LaiaTime, etc.) y los secretos de 2FA.** Los datos quedan en la base pero no se pueden descifrar y
+> de Configuración (SMTP, etc.) y los secretos de 2FA.** Los datos quedan en la base pero no se pueden descifrar y
 > no hay recuperación. Guardala en un gestor de contraseñas **fuera del VPS** el mismo día que la generás, y nunca la rotes sin un plan.
 
 **PostgreSQL** (la base es la fuente de verdad; Redis es solo caché/colas/sesiones):

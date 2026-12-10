@@ -7,6 +7,7 @@ use App\Notifications\EmployeeInvitation;
 use App\Notifications\PasswordChangedByAdmin;
 use App\Notifications\TwoFactorWasReset;
 use App\Support\BankAccount;
+use App\Support\Roles;
 use App\Support\TwoFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,9 +24,10 @@ class EmployeeController extends Controller
     public function index(Request $request): Response
     {
         $actor = $request->user();
+        $labels = Roles::labels();
 
         $employees = User::with('roles')->withCount('clients')
-            ->role($actor->isSysadmin() ? ['sysadmin', 'dueno', 'empleado'] : ['dueno', 'empleado'])
+            ->role($actor->isSysadmin() ? ['sysadmin', ...Roles::staff()] : Roles::staff())
             ->orderByDesc('is_active')->orderBy('name')->get()
             ->map(fn (User $u) => [
                 'id' => $u->id,
@@ -33,7 +35,7 @@ class EmployeeController extends Controller
                 'email' => $u->email,
                 'job_title' => $u->job_title,
                 'role' => $u->roleName(),
-                'role_label' => config('laia.role_labels.'.$u->roleName()),
+                'role_label' => $labels[$u->roleName()] ?? null,
                 'state' => $u->accountState(),
                 'two_factor' => $u->hasTwoFactorEnabled(),
                 'clients_count' => $u->clients_count,
@@ -48,7 +50,7 @@ class EmployeeController extends Controller
         return Inertia::render('Employees/Index', [
             'employees' => $employees,
             'assignableRoles' => collect($this->assignableRoles($actor))
-                ->mapWithKeys(fn ($r) => [$r => config('laia.role_labels.'.$r)]),
+                ->mapWithKeys(fn ($r) => [$r => $labels[$r]]),
             'invitationHours' => EmployeeInvitation::VALID_HOURS,
             'can' => [
                 'create' => $actor->can('employees.create'),
@@ -137,6 +139,7 @@ class EmployeeController extends Controller
             'job_title' => ['nullable', 'string', 'max:120'],
             'role' => ['required', Rule::in($this->assignableRoles($request->user()))],
         ]);
+        abort_if($user->roleName() !== $data['role'] && $user->is($request->user()), 422, 'No podés cambiar tu propio rol.');
 
         $user->update(['name' => $data['name'], 'job_title' => $data['job_title'] ?? null]);
 
@@ -268,6 +271,6 @@ class EmployeeController extends Controller
     /** @return list<string> */
     private function assignableRoles(User $actor): array
     {
-        return $actor->isSysadmin() ? ['empleado', 'dueno'] : ['empleado'];
+        return Roles::assignableBy($actor);
     }
 }

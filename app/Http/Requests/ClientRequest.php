@@ -39,7 +39,6 @@ class ClientRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:5000'],
             // account_status no se edita: lo deriva el sistema de los cobros (App\Actions\Finance\SyncAccountStatus).
-            'laiatime_instance_id' => ['nullable', 'string', 'max:100'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

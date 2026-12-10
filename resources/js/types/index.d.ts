@@ -1,4 +1,5 @@
-export type Role = 'sysadmin' | 'dueno' | 'empleado';
+/** Nombre interno del rol: 'sysadmin', 'dueno', 'empleado' o uno creado desde «Roles y permisos». */
+export type Role = string;
 
 export interface AuthUser {
     id: number;
@@ -9,6 +10,7 @@ export interface AuthUser {
     role_label: string | null;
     is_sysadmin: boolean;
     must_change_password?: boolean;
+    geo_enabled: boolean;
 }
 
 export interface SharedProps {
@@ -77,7 +79,6 @@ export interface ClientDetail {
     city: string | null;
     notes: string | null;
     account_status: string;
-    laiatime_instance_id: string | null;
     is_active: boolean;
 }
 

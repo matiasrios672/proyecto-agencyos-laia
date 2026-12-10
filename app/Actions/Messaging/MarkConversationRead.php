@@ -12,10 +12,15 @@ class MarkConversationRead
     {
         $lastId = (int) $conversation->messages()->withTrashed()->max('id');
 
+        $read = ['last_read_at' => now(), 'last_read_message_id' => $lastId ?: null];
+
         // En los hilos los participantes son implícitos: la fila de lectura se crea la primera vez que alguien lo abre.
-        $conversation->participants()->syncWithoutDetaching([
-            $user->id => ['last_read_at' => now(), 'last_read_message_id' => $lastId ?: null],
-        ]);
+        // En chats y grupos la fila ES la membresía: solo se actualiza (un pedido atrasado no puede volver a meter a nadie).
+        if ($conversation->isThread()) {
+            $conversation->participants()->syncWithoutDetaching([$user->id => $read]);
+        } else {
+            $conversation->participants()->updateExistingPivot($user->id, $read);
+        }
 
         // Avisa a las demás pestañas de la misma persona para que actualicen sus contadores.
         if ($notify) {

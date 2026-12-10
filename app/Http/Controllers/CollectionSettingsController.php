@@ -16,7 +16,7 @@ class CollectionSettingsController extends Controller
         return Inertia::render('Invoices/Settings', [
             'groups' => SettingsPanel::fields(config('laia.settings_modules.collections')),
             'title' => 'Ajustes de mora y cobranza',
-            'description' => 'Cuándo avisar, cuánta gracia dar y si se suspende solo. Se aplican a Cobros y Cobranzas.',
+            'description' => 'Cuándo avisar. Se aplican a Cobros y Cobranzas.',
             'action' => '/cobros/ajustes',
             'back' => '/cobros',
         ]);

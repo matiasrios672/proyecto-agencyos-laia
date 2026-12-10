@@ -59,22 +59,14 @@ describe('configuración del sistema', function () {
             ->and(config('mail.from.address'))->toBe('hola@entorno.test');
     });
 
-    it('rechaza una URL de LaiaTime sin https y no guarda nada', function () {
-        $this->actingAs(userWithRole('sysadmin'))
-            ->put('/admin/configuracion', ['values' => ['bank.alias' => 'laia.estudio', 'laiatime.base_url' => 'http://time.example.com']])
-            ->assertSessionHasErrors('values.laiatime.base_url');
-
-        expect(Setting::count())->toBe(0);
-    });
-
     it('cifra los secretos en la base de datos', function () {
-        Settings::set('laiatime.api_key', 'sk_live_secreta');
+        Settings::set('smtp.password', 'sk_live_secreta');
 
-        $row = Setting::where('key', 'laiatime.api_key')->first();
+        $row = Setting::where('key', 'smtp.password')->first();
 
         expect($row->value)->not->toBe('sk_live_secreta')
             ->and(Crypt::decryptString($row->value))->toBe('sk_live_secreta')
-            ->and(Settings::get('laiatime.api_key'))->toBe('sk_live_secreta');
+            ->and(Settings::get('smtp.password'))->toBe('sk_live_secreta');
     });
 
     it('nunca envía los secretos al navegador', function () {
@@ -103,7 +95,7 @@ describe('configuración del sistema', function () {
     });
 
     it('usa el valor por defecto si no hay nada guardado', function () {
-        expect(Settings::get('dunning.grace_days'))->toBe('10');
+        expect(Settings::get('dunning.reminder_before_days'))->toBe('3');
     });
 });
 

@@ -16,7 +16,6 @@ import {
     Mail,
     MessagesSquare,
     Package,
-    Plug,
     Receipt,
     ShieldCheck,
     SlidersHorizontal,
@@ -30,7 +29,10 @@ import { createContext, useContext, useEffect, useLayoutEffect, useState, type R
 import { Toaster, toast } from 'sonner';
 import { LaiaIso, LaiaLogo } from '@/components/brand/LaiaLogo';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
+import { InstallApp } from '@/components/layout/InstallApp';
+import { PermissionsPrompt } from '@/components/layout/PermissionsPrompt';
 import { ChatMenu, NotificationsMenu, PowerButton, PresenceMenu, ProfileMenu } from '@/components/layout/TopbarActions';
+import { ChatDock } from '@/components/messages/ChatDock';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -111,7 +113,6 @@ const groups: NavGroup[] = [
         items: [
             { label: 'Auditoría', href: '/admin/auditoria', icon: ScrollText, permission: 'admin.audit' },
             { label: 'Clientes eliminados', href: '/clientes-eliminados', icon: ArchiveRestore, permission: 'clients.restore' },
-            { label: 'LaiaTime', href: '/admin/laiatime', icon: Plug, permission: 'finance.view' },
             { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
             { label: 'Estado', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
         ],
@@ -315,6 +316,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <h1 className="min-w-0 truncate font-display text-base font-bold tracking-tight" title={title}>{title}</h1>
 
                     <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+                        <InstallApp />
                         <GlobalSearch />
                         <PresenceMenu />
                         <ChatMenu />
@@ -367,6 +369,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </li>
                 </ul>
             </nav>
+
+            <PermissionsPrompt />
+            <ChatDock />
 
             <Toaster
                 position="top-right"

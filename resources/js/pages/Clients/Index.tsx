@@ -12,8 +12,10 @@ import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import type { ClientRow, Options, Paginated, SharedProps } from '@/types';
 
+type Row = ClientRow & { photo_url: string | null };
+
 interface Props {
-    clients: Paginated<ClientRow>;
+    clients: Paginated<Row>;
     filters: { q: string; status: string };
     statusOptions: Options;
     stats: { total: number; al_dia: number; por_vencer: number; deuda: number };
@@ -31,7 +33,7 @@ function readView(): View {
 const accent: Record<string, string> = { al_dia: 'bg-success', por_vencer: 'bg-warning', deuda: 'bg-danger' };
 
 /** Acciones rápidas de contacto: no abren la ficha, van directo al correo / teléfono / WhatsApp. */
-function QuickContact({ c }: { c: ClientRow }) {
+function QuickContact({ c }: { c: Row }) {
     const wa = (c.whatsapp ?? '').replace(/\D/g, '');
     const items = [
         c.email && { href: `mailto:${c.email}`, label: `Escribir a ${c.name}`, Icon: Mail },
@@ -69,13 +71,13 @@ function TeamStack({ names, total }: { names: string[]; total: number }) {
     );
 }
 
-function ClientCard({ c }: { c: ClientRow }) {
+function ClientCard({ c }: { c: Row }) {
     return (
         <Card className="group relative flex h-full min-w-0 flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg">
             <span aria-hidden className={cn('h-1 w-full', accent[c.account_status] ?? 'bg-border')} />
             <div className="flex min-w-0 flex-1 flex-col gap-4 p-5">
                 <div className="flex items-start gap-3.5">
-                    <Avatar name={c.name} className="size-12 text-base" />
+                    <Avatar name={c.name} src={c.photo_url} className="size-12 rounded-xl border text-base" />
                     <div className="min-w-0 flex-1">
                         {/* El enlace cubre toda la tarjeta; los botones de contacto quedan por encima. */}
                         <Link href={`/clientes/${c.id}`} className="line-clamp-2 font-display text-base font-bold leading-tight after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
@@ -128,11 +130,11 @@ function ClientCard({ c }: { c: ClientRow }) {
     );
 }
 
-function ClientRowItem({ c }: { c: ClientRow }) {
+function ClientRowItem({ c }: { c: Row }) {
     return (
         <li className="relative flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 transition-colors hover:bg-muted/50">
             <span aria-hidden className={cn('absolute inset-y-2 left-0 w-1 rounded-r-full', accent[c.account_status] ?? 'bg-border')} />
-            <Avatar name={c.name} className="size-10" />
+            <Avatar name={c.name} src={c.photo_url} className="size-10 rounded-lg border" />
             <div className="min-w-48 flex-1">
                 <Link href={`/clientes/${c.id}`} className="font-medium after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring">{c.name}</Link>
                 <p className="text-xs text-muted-foreground">{c.name !== c.business_name ? `${c.business_name} · ` : ''}{c.tax_id ?? 'Sin CUIT'}</p>
@@ -233,12 +235,12 @@ export default function Index({ clients, filters, stats, can }: Props) {
                     <EmptyState
                         icon={Users}
                         title={filtered ? 'Sin resultados' : 'Todavía no hay clientes'}
-                        description={filtered ? 'Probá con otra búsqueda o quitá los filtros.' : can.create ? 'Cargá el primero para empezar a gestionar su bóveda, contenido y cobros.' : 'Dirección todavía no te asignó ningún cliente.'}
+                        description={filtered ? 'Probá con otra búsqueda o quitá los filtros.' : can.create ? 'Cargá el primero para empezar a gestionar su bóveda, contenido y cobros.' : 'Todavía no tenés clientes asignados.'}
                         action={filtered ? <Button variant="outline" size="sm" onClick={() => { setQ(''); router.get('/clientes'); }}>Quitar filtros</Button> : undefined}
                     />
                 </Card>
             ) : view === 'cards' ? (
-                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {clients.data.map((c) => <li key={c.id} className="min-w-0"><ClientCard c={c} /></li>)}
                 </ul>
             ) : (

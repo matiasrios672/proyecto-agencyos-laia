@@ -13,7 +13,7 @@ class Inbox
 {
     /**
      * Conversaciones a las que el usuario tiene acceso:
-     * sus chats directos + los hilos (con al menos un mensaje) de los clientes que puede ver.
+     * sus chats directos y grupos + los hilos (con al menos un mensaje) de los clientes que puede ver.
      *
      * @return Builder<Conversation>
      */
@@ -26,7 +26,8 @@ class Inbox
         $threads = $user->can('clients.view') || $user->can('clients.view_all');
 
         return Conversation::query()->where(function (Builder $q) use ($user, $threads) {
-            $q->where(fn (Builder $d) => $d->where('type', Conversation::DIRECT)
+            // Chats directos y grupos: solo si participa (y nunca bajo «Ver como»).
+            $q->where(fn (Builder $d) => $d->whereIn('type', Conversation::privateHidden() ? [] : [Conversation::DIRECT, Conversation::GROUP])
                 ->whereHas('participants', fn (Builder $p) => $p->whereKey($user->id)));
 
             if ($threads) {
@@ -40,7 +41,7 @@ class Inbox
     /** @return list<array<string, mixed>> */
     public static function summaries(User $user, int $limit = 50): array
     {
-        $conversations = self::query($user)->with(['latestMessage.user', 'participants'])
+        $conversations = self::query($user)->with(['latestMessage.user', 'latestMessage.attachments', 'participants'])
             ->orderByRaw('last_message_at desc nulls last')->orderByDesc('id')->limit($limit)->get();
 
         $unread = self::unreadFor($user, $conversations->pluck('id')->all());

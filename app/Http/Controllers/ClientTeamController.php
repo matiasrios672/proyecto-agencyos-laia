@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\User;
 use App\Notifications\ClientAssigned;
+use App\Support\Roles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +23,7 @@ class ClientTeamController extends Controller
         ]);
 
         // Solo se pueden asignar usuarios activos con rol dueño/empleado.
-        $valid = User::role(['empleado', 'dueno'])->where('is_active', true)
+        $valid = User::role(Roles::staff())->where('is_active', true)
             ->whereIn('id', $data['user_ids'])->pluck('id')->all();
 
         $changes = $client->users()->sync($valid);

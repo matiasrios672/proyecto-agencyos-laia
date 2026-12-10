@@ -1,8 +1,9 @@
 import { router } from '@inertiajs/react';
 import axios from 'axios';
 // axios envía el token XSRF automáticamente desde la cookie de Laravel.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { RolesCard } from '@/components/admin/RolesCard';
 import { Badge } from '@/components/ui/badge';
 import { Search } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +24,7 @@ interface Props {
     catalog: Record<string, Record<string, string>>;
     roles: Record<string, string[]>;
     roleLabels: Record<string, string>;
+    baseRoles: string[];
     users: UserRow[];
     dependencies: Record<string, string[]>;
     presets: { key: string; label: string; description: string; permissions: string[] }[];
@@ -31,9 +33,11 @@ interface Props {
 
 type Tab = 'roles' | 'users';
 
-export default function Permissions({ catalog, roles, roleLabels, users, dependencies, presets, history }: Props) {
+export default function Permissions({ catalog, roles, baseRoles, roleLabels, users, dependencies, presets, history }: Props) {
     const [tab, setTab] = useState<Tab>('roles');
     const [roleState, setRoleState] = useState(roles);
+    // Al crear o borrar un rol cambian las columnas: se vuelve a tomar lo que manda el servidor.
+    useEffect(() => setRoleState(roles), [roles]);
     const [userState, setUserState] = useState(users);
     const [selected, setSelected] = useState<number | null>(users[0]?.id ?? null);
     const [busy, setBusy] = useState<string | null>(null);
@@ -151,11 +155,13 @@ export default function Permissions({ catalog, roles, roleLabels, users, depende
             </div>
             {filtered.length === 0 && <p className="mb-4 text-sm text-muted-foreground">Ningún permiso coincide con «{query}».</p>}
 
+            {tab === 'roles' && <RolesCard roles={Object.keys(roleState)} labels={roleLabels} baseRoles={baseRoles} />}
+
             {tab === 'roles' && (
                 <Card>
                     <CardHeader>
                         <CardTitle>Permisos por rol</CardTitle>
-                        <CardDescription>El Superadministrador siempre tiene acceso total y no se puede restringir.</CardDescription>
+                        <CardDescription>El Desarrollador siempre tiene acceso total y no se puede restringir.</CardDescription>
                     </CardHeader>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">

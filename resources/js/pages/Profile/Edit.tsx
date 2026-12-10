@@ -74,7 +74,7 @@ export default function Edit({ profile, twoFactor, recoveryCodes, bank, passkeys
                         <form onSubmit={saveInfo}>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2"><Briefcase className="size-4 text-muted-foreground" /> Datos personales</CardTitle>
-                                <CardDescription>El email y el rol los administra Dirección.</CardDescription>
+                                <CardDescription>El email y el rol se cambian desde Equipo.</CardDescription>
                             </CardHeader>
                             <CardContent className="grid gap-4 sm:grid-cols-2">
                                 <div className="flex flex-col gap-1.5">

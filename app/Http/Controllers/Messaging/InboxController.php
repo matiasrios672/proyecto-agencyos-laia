@@ -27,10 +27,21 @@ class InboxController extends Controller
         return Inertia::render('Messages/Index', [
             'selected' => $selected,
             'me' => ['id' => $user->id, 'name' => $user->name],
-            'teammates' => User::where('is_active', true)->whereKeyNot($user->id)->orderBy('name')->get(['id', 'name', 'job_title'])
-                ->filter(fn (User $u) => $u->can('messages.use'))->values()
-                ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'job_title' => $u->job_title]),
+            'teammates' => $this->teammatesOf($user),
         ]);
+    }
+
+    /** Compañeros con quienes se puede chatear o armar un grupo. */
+    public function teammates(Request $request): JsonResponse
+    {
+        return $this->noStore(['teammates' => $this->teammatesOf($request->user())]);
+    }
+
+    private function teammatesOf(User $user): array
+    {
+        return User::where('is_active', true)->whereKeyNot($user->id)->orderBy('name')->get(['id', 'name', 'job_title'])
+            ->filter(fn (User $u) => $u->can('messages.use'))->values()
+            ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'job_title' => $u->job_title])->all();
     }
 
     public function index(Request $request): JsonResponse

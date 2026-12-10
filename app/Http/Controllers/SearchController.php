@@ -29,7 +29,7 @@ class SearchController extends Controller
                     ->orWhereRaw('lower(coalesce(email, \'\')) like ?', [$like]))
                 ->orderBy('business_name')->limit(6)->get()
                 ->each(function (Client $c) use (&$results) {
-                    $results[] = ['type' => 'Cliente', 'label' => $c->displayName(), 'sub' => $c->email, 'href' => "/clientes/{$c->id}"];
+                    $results[] = ['type' => 'Cliente', 'label' => $c->displayName(), 'sub' => $c->email, 'href' => "/clientes/{$c->id}", 'image' => $c->photoUrl()];
                 });
         }
 

@@ -59,12 +59,6 @@ class SettingsPanel
         ]);
         $values = array_intersect_key($data['values'], $allowed);
 
-        // La API key de LaiaTime viaja en cada pedido: la URL tiene que ser cifrada. Se valida antes de guardar nada.
-        $url = trim((string) ($values['laiatime.base_url'] ?? ''));
-        if ($url !== '' && ! str_starts_with(strtolower($url), 'https://')) {
-            throw ValidationException::withMessages(['values.laiatime.base_url' => 'La URL de LaiaTime tiene que empezar con https://']);
-        }
-
         foreach (['brand.email', 'smtp.from_address'] as $key) {
             $email = trim((string) ($values[$key] ?? ''));
             if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {

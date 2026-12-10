@@ -4,6 +4,10 @@ import { Bell, BellOff, Building2, CheckCheck, Eye, MessageSquare, Power, User a
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Avatar } from '@/components/avatar';
+import { ConversationAvatar } from '@/components/messages/ConversationAvatar';
+import { openChat } from '@/components/messages/dock';
+import { GroupDialog } from '@/components/messages/GroupDialog';
+import type { ConversationDto } from '@/components/messages/types';
 import { useConversations } from '@/components/messages/useMessaging';
 import { NOTIFICATION_EVENT, useEchoChannel, useRealtimeStatus } from '@/lib/echo';
 import { playChime } from '@/lib/sound';
@@ -27,15 +31,25 @@ const iconBtn =
 /* ───────────────────────────── Chat ───────────────────────────── */
 
 export function ChatMenu() {
-    const { auth } = usePage<SharedProps>().props;
+    const page = usePage<SharedProps>();
+    const { auth } = page.props;
     const allowed = auth!.user.is_sysadmin || auth!.permissions.includes('messages.use');
     const [open, setOpen] = useState(false);
-    // Contador y lista en vivo (pista `inbox.updated` por Reverb; respaldo por consulta periódica).
-    const { conversations, unread, loading, error } = useConversations(allowed);
+    const [newGroup, setNewGroup] = useState(false);
+    // Contador y lista en vivo (la mantiene al día ChatDock).
+    const { conversations, unread, loading, error } = useConversations();
 
     if (!allowed) return null;
 
+    // Abre la ventana acoplada; en la página de mensajes se muestra ahí mismo.
+    const show = (c: ConversationDto) => {
+        setOpen(false);
+        if (page.component === 'Messages/Index') router.visit(`/mensajes?c=${c.id}`);
+        else openChat(c);
+    };
+
     return (
+        <>
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger className={iconBtn} aria-label={unread > 0 ? `Mensajes, ${unread} sin leer` : 'Mensajes'}>
                 <MessageSquare className="size-[18px]" />
@@ -47,7 +61,17 @@ export function ChatMenu() {
             </PopoverTrigger>
             <PopoverContent className="w-[min(24rem,calc(100vw-1.5rem))]">
                 <div className="flex items-center justify-between border-b px-4 py-3">
-                    <p className="font-display text-sm font-semibold">Mensajes</p>
+                    <p className="mr-auto font-display text-sm font-semibold">Mensajes</p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setOpen(false);
+                            setNewGroup(true);
+                        }}
+                        className="mr-3 text-xs font-medium text-primary hover:underline"
+                    >
+                        Nuevo grupo
+                    </button>
                     <Link href="/mensajes" onClick={() => setOpen(false)} className="text-xs font-medium text-primary hover:underline">
                         Abrir todos
                     </Link>
@@ -80,19 +104,10 @@ export function ChatMenu() {
                         {conversations.slice(0, 6).map((c) => (
                             <li key={c.id}>
                                 <button
-                                    onClick={() => {
-                                        setOpen(false);
-                                        router.visit(`/mensajes?c=${c.id}`);
-                                    }}
+                                    onClick={() => show(c)}
                                     className={cn('flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted', c.unread > 0 && 'bg-accent/50')}
                                 >
-                                    {c.type === 'thread' ? (
-                                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                                            <Building2 className="size-4" />
-                                        </span>
-                                    ) : (
-                                        <Avatar name={c.title} className="size-9 shrink-0" />
-                                    )}
+                                    <ConversationAvatar type={c.type} title={c.title} className="size-9" />
                                     <span className="min-w-0 flex-1">
                                         <span className="flex items-baseline justify-between gap-2">
                                             <span className={cn('truncate text-sm', c.unread > 0 ? 'font-bold' : 'font-medium')}>{c.title}</span>
@@ -112,6 +127,15 @@ export function ChatMenu() {
                 )}
             </PopoverContent>
         </Popover>
+        <GroupDialog
+            open={newGroup}
+            onClose={() => setNewGroup(false)}
+            onCreated={(g) => {
+                setNewGroup(false);
+                show(g);
+            }}
+        />
+        </>
     );
 }
 
@@ -325,7 +349,7 @@ export function ProfileMenu() {
                         <DropdownMenuSeparator />
                         <DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground"><Eye className="size-3.5" /> Ver como (solo lectura)</DropdownMenuLabel>
                         <DropdownMenuItem asChild>
-                            <Link href="/equipo" className="text-xs text-muted-foreground">Primero creá una cuenta de Dirección y una de Empleado en Equipo.</Link>
+                            <Link href="/equipo" className="text-xs text-muted-foreground">Primero creá la cuenta de otra persona en Equipo.</Link>
                         </DropdownMenuItem>
                     </>
                 )}

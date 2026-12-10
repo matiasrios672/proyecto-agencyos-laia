@@ -17,9 +17,9 @@ const users = {
 
 // Rutas por rol: [ruta, esperado]  (esperado: 200 o 403)
 const matrix = {
-    sysadmin: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/admin/laiatime', 200], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/clientes-eliminados', 200], ['/finanzas', 200], ['/cobros', 200], ['/liquidaciones', 200], ['/egresos', 200], ['/comunicados', 200], ['/presupuestos', 200], ['/presupuestos/1', 200], ['/catalogo', 200], ['/', 200], ['/admin/configuracion', 200], ['/admin/permisos', 200], ['/admin/sistema', 200], ['/clientes', 200], ['/clientes/create', 200], ['/equipo', 200], ['/perfil', 200]],
-    dueno: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/admin/laiatime', 200], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/clientes-eliminados', 200], ['/finanzas', 200], ['/cobros', 200], ['/liquidaciones', 200], ['/egresos', 200], ['/comunicados', 200], ['/comunicados/1', 200], ['/presupuestos', 200], ['/presupuestos/create', 200], ['/presupuestos/1', 200], ['/presupuestos/1/edit', 200], ['/catalogo', 200], ['/', 200], ['/admin/configuracion', 403], ['/admin/permisos', 403], ['/admin/sistema', 403], ['/clientes', 200], ['/clientes/create', 200], ['/clientes/1', 200], ['/clientes/1/edit', 200], ['/equipo', 200], ['/perfil', 200]],
-    empleado: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/admin/laiatime', 403], ['/clientes-eliminados', 403], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/finanzas', 403], ['/cobros', 403], ['/liquidaciones', 200], ['/egresos', 403], ['/comunicados', 403], ['/presupuestos', 403], ['/presupuestos/create', 403], ['/catalogo', 403], ['/', 200], ['/admin/configuracion', 403], ['/admin/permisos', 403], ['/admin/sistema', 403], ['/clientes', 200], ['/clientes/create', 403], ['/equipo', 403], ['/perfil', 200]],
+    sysadmin: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/clientes-eliminados', 200], ['/finanzas', 200], ['/cobros', 200], ['/liquidaciones', 200], ['/egresos', 200], ['/comunicados', 200], ['/presupuestos', 200], ['/presupuestos/1', 200], ['/catalogo', 200], ['/', 200], ['/admin/configuracion', 200], ['/admin/permisos', 200], ['/admin/sistema', 200], ['/clientes', 200], ['/clientes/create', 200], ['/equipo', 200], ['/perfil', 200]],
+    dueno: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/clientes-eliminados', 200], ['/finanzas', 200], ['/cobros', 200], ['/liquidaciones', 200], ['/egresos', 200], ['/comunicados', 200], ['/comunicados/1', 200], ['/presupuestos', 200], ['/presupuestos/create', 200], ['/presupuestos/1', 200], ['/presupuestos/1/edit', 200], ['/catalogo', 200], ['/', 200], ['/admin/configuracion', 403], ['/admin/permisos', 403], ['/admin/sistema', 403], ['/clientes', 200], ['/clientes/create', 200], ['/clientes/1', 200], ['/clientes/1/edit', 200], ['/equipo', 200], ['/perfil', 200]],
+    empleado: [['/contenido', 200], ['/mis-tareas', 200], ['/mensajes', 200], ['/clientes-eliminados', 403], ['/clientes/1/contenido', 200], ['/clientes/1/tablero', 200], ['/finanzas', 403], ['/cobros', 403], ['/liquidaciones', 200], ['/egresos', 403], ['/comunicados', 403], ['/presupuestos', 403], ['/presupuestos/create', 403], ['/catalogo', 403], ['/', 200], ['/admin/configuracion', 403], ['/admin/permisos', 403], ['/admin/sistema', 403], ['/clientes', 200], ['/clientes/create', 403], ['/equipo', 403], ['/perfil', 200]],
 };
 
 const viewports = [
@@ -327,7 +327,7 @@ async function newSession(email, opts = {}) {
     await p.waitForURL(/\/clientes\/\d+$/, { timeout: 10000 }).catch(() => flow('conversion', 'no redirigió al nuevo cliente'));
     const clientUrl = p.url();
     must((await p.locator('h2').first().innerText()).includes(name), 'conversion', 'el nuevo cliente no tiene el nombre del prospecto');
-    await p.getByRole('tab', { name: /Servicios\s*\(?2\)?/ }).click();
+    await p.getByRole('tab', { name: /Servicios( y cobros)?\s*\(?2\)?/ }).click();
     const servicesText = await p.locator('main').innerText();
     must(servicesText.includes('Camila Sosa') && /40\s?%/.test(servicesText), 'conversion', 'los servicios no muestran empleado y reparto');
     await p.waitForTimeout(300);
@@ -481,7 +481,7 @@ async function newSession(email, opts = {}) {
 
     // Dirección asigna a Camila mientras ella tiene la app abierta
     await duena.page.goto(`${BASE}${raul}`, { waitUntil: 'networkidle' });
-    await duena.page.getByRole('tab', { name: /Equipo/ }).click();
+    await duena.page.getByRole('tab', { name: /Datos y equipo/ }).click();
     await duena.page.getByLabel(/Camila Sosa/).check();
     await duena.page.getByRole('button', { name: 'Guardar equipo' }).click();
     await duena.page.getByText('Equipo actualizado').first().waitFor({ timeout: 8000 }).catch(() => flow('topbar', 'no se guardó el equipo'));

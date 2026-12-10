@@ -23,7 +23,6 @@ interface ClientForm {
     address: string | null;
     city: string | null;
     notes: string | null;
-    laiatime_instance_id: string | null;
     is_active: boolean;
 }
 
@@ -58,7 +57,6 @@ export default function Form({ client, taxConditions }: Props) {
         address: client?.address ?? '',
         city: client?.city ?? '',
         notes: client?.notes ?? '',
-        laiatime_instance_id: client?.laiatime_instance_id ?? '',
         is_active: client?.is_active ?? true,
     });
 
@@ -140,9 +138,6 @@ export default function Form({ client, taxConditions }: Props) {
                             <CardTitle>Estado</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4 sm:grid-cols-2">
-                            <Field label="ID de instancia en LaiaTime" htmlFor="laiatime_instance_id" error={errors.laiatime_instance_id}>
-                                <Input {...text('laiatime_instance_id')} />
-                            </Field>
                             <div className="flex items-center gap-3">
                                 <Switch id="is_active" checked={data.is_active} onCheckedChange={(c) => setData('is_active', c)} />
                                 <Label htmlFor="is_active">Cliente activo</Label>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -18,7 +19,8 @@ class PermissionMatrixController extends Controller
 {
     public function index(): Response
     {
-        $roles = Role::with('permissions')->whereIn('name', ['dueno', 'empleado'])->get()
+        $roles = Role::with('permissions')->whereIn('name', Roles::staff())->get()
+            ->sortBy(fn (Role $r) => array_search($r->name, Roles::staff(), true))
             ->mapWithKeys(fn (Role $r) => [$r->name => $r->permissions->pluck('name')->all()]);
 
         $users = User::with(['roles', 'permissions'])->orderBy('name')->get()
@@ -35,7 +37,8 @@ class PermissionMatrixController extends Controller
         return Inertia::render('Admin/Permissions', [
             'catalog' => config('laia.permissions'),
             'roles' => $roles,
-            'roleLabels' => config('laia.role_labels'),
+            'roleLabels' => Roles::labels(),
+            'baseRoles' => config('laia.roles'),
             'users' => $users,
             'dependencies' => config('laia.dependencies'),
             'presets' => collect(config('laia.presets'))->map(fn (array $p, string $key) => ['key' => $key] + $p)->values(),
@@ -46,7 +49,7 @@ class PermissionMatrixController extends Controller
     public function toggleRole(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'role' => ['required', Rule::in(['dueno', 'empleado'])],
+            'role' => ['required', Rule::in(Roles::staff())],
             'permission' => ['required', Rule::in($this->allPermissions())],
             'enabled' => ['required', 'boolean'],
         ]);
@@ -64,7 +67,7 @@ class PermissionMatrixController extends Controller
     public function toggleRoleGroup(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'role' => ['required', Rule::in(['dueno', 'empleado'])],
+            'role' => ['required', Rule::in(Roles::staff())],
             'group' => ['required', Rule::in(array_keys(config('laia.permissions')))],
             'enabled' => ['required', 'boolean'],
         ]);
@@ -117,7 +120,7 @@ class PermissionMatrixController extends Controller
     /** Últimos cambios de permisos, en una frase legible. @return list<array{id:int,text:string,by:string|null,at:string}> */
     private function history(): array
     {
-        $labels = config('laia.role_labels');
+        $labels = Roles::labels();
         $names = User::withTrashed()->pluck('name', 'id');
         $catalog = collect(config('laia.permissions'))->flatMap(fn ($g) => $g)->all();
 
@@ -126,9 +129,10 @@ class PermissionMatrixController extends Controller
                 $p = $a->properties;
                 [$kind, $id] = array_pad(explode(':', (string) $p->get('target'), 2), 2, null);
                 $who = $kind === 'role' ? 'el rol '.($labels[$id] ?? $id) : ($names[(int) $id] ?? 'una persona');
-                $action = isset($p['preset']) ? 'aplicó la plantilla «'.(config("laia.presets.{$p['preset']}.label") ?? $p['preset'])."» a {$who}"
+                $action = isset($p['change']) ? rtrim(lcfirst((string) $p['change']), '.')
+                    : (isset($p['preset']) ? 'aplicó la plantilla «'.(config("laia.presets.{$p['preset']}.label") ?? $p['preset'])."» a {$who}"
                     : (isset($p['group']) ? ($p['enabled'] ? 'activó' : 'quitó')." el grupo {$p['group']} ".($p['enabled'] ? 'a ' : 'de ').$who
-                    : (($p['enabled'] ?? false) ? 'activó' : 'quitó').' «'.($catalog[$p['permission'] ?? ''] ?? ($p['permission'] ?? '?')).'» '.(($p['enabled'] ?? false) ? 'a ' : 'de ').$who);
+                    : (($p['enabled'] ?? false) ? 'activó' : 'quitó').' «'.($catalog[$p['permission'] ?? ''] ?? ($p['permission'] ?? '?')).'» '.(($p['enabled'] ?? false) ? 'a ' : 'de ').$who));
 
                 return ['id' => $a->id, 'text' => $action, 'by' => $a->causer?->name, 'at' => $a->created_at?->toIso8601String()];
             })->all();

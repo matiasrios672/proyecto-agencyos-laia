@@ -19,7 +19,7 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect('/login')->with('error', 'Tu cuenta fue desactivada. Contactá a Dirección.');
+            return redirect('/login')->with('error', 'Tu cuenta fue desactivada. Contactá a un administrador.');
         }
 
         return $next($request);

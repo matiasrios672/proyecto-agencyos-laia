@@ -15,11 +15,11 @@ class MessageUpdated implements ShouldBroadcast
     public int $timeout = 10;
 
     /** @param  array<string, mixed>  $message */
-    public function __construct(public int $conversationId, public array $message) {}
+    public function __construct(public int $conversationId, public array $message, public ?string $channel = null) {}
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel("conversations.{$this->conversationId}")];
+        return [new PrivateChannel($this->channel ?? "conversations.{$this->conversationId}")];
     }
 
     public function broadcastAs(): string

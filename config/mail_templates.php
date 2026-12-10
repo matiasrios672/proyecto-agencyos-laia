@@ -671,40 +671,5 @@ MD,
                 'url' => ['label' => 'Enlace al perfil', 'sample' => 'https://agencyos.example.com/perfil'],
             ],
         ],
-
-        // ---------------------------------------------------------------- Sistema
-        'system.laiatime_alert' => [
-            'group' => 'Sistema',
-            'label' => 'Alerta de LaiaTime',
-            'description' => 'Avisos de la integración con LaiaTime (sincronización, deudas). Viene desactivado: llega dentro de la app.',
-            'audience' => 'equipo',
-            'motive' => null,
-            'locked' => false,
-            'enabled' => false,
-            'subject' => '{titulo} · {empresa}',
-            'body' => <<<'MD'
-<x-portada etiqueta="LaiaTime">
-{titulo}
-Aviso de la integración con LaiaTime.
-</x-portada>
-
-Hola {nombre},
-
-{detalle}
-
-Puede revisar el estado de la integración desde el panel.
-
-[[boton: Abrir LaiaTime | {url}]]
-
-Saludos cordiales,<br>
-**{empresa}**
-MD,
-            'variables' => [
-                'nombre' => ['label' => 'Nombre de la persona', 'sample' => 'Matías Ríos'],
-                'titulo' => ['label' => 'Título de la alerta', 'sample' => 'Cliente suspendido por mora'],
-                'detalle' => ['label' => 'Detalle de la alerta', 'sample' => 'Estudio Rivera pasó a estado «Suspendido» por falta de pago.'],
-                'url' => ['label' => 'Enlace a LaiaTime', 'sample' => 'https://agencyos.example.com/admin/laiatime'],
-            ],
-        ],
     ],
 ];

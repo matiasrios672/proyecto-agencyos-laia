@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Messaging;
 
 use App\Actions\Messaging\DeleteMessage;
+use App\Actions\Messaging\ReactToMessage;
 use App\Actions\Messaging\SendMessage;
 use App\Actions\Messaging\UpdateMessage;
+use App\Events\UserTyping;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MessageRequest;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageReaction;
 use App\Support\Messaging\Presenter;
+use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MessageController extends Controller
 {
@@ -19,7 +24,9 @@ class MessageController extends Controller
     {
         abort_unless($conversation->isAccessibleBy($request->user()), 403);
 
-        $message = $send->handle($conversation, $request->user(), $request->validated('body'), $request->validated('mentions') ?? []);
+        $reply = $request->validated('reply_to_id');
+        $message = $send->handle($conversation, $request->user(), (string) $request->validated('body'), $request->validated('mentions') ?? [],
+            array_values($request->file('attachments') ?? []), $reply === null ? null : (int) $reply);
 
         return response()->json(['message' => Presenter::message($message)], 201);
     }
@@ -28,7 +35,7 @@ class MessageController extends Controller
     {
         $this->authorizeOwn($request, $message);
 
-        $message = $update->handle($message, $request->user(), $request->validated('body'), $request->validated('mentions') ?? []);
+        $message = $update->handle($message, $request->user(), (string) $request->validated('body'), $request->validated('mentions') ?? []);
 
         return response()->json(['message' => Presenter::message($message)]);
     }
@@ -38,6 +45,31 @@ class MessageController extends Controller
         $this->authorizeOwn($request, $message);
 
         $delete->handle($message, $request->user());
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Reaccionar (o quitar la reacción) a cualquier mensaje vigente de una conversación a la que se tiene acceso. */
+    public function react(Request $request, Message $message, ReactToMessage $react): JsonResponse
+    {
+        abort_unless($message->conversation->isAccessibleBy($request->user()), 403);
+
+        $data = $request->validate(['reaction' => ['present', 'nullable', Rule::in(MessageReaction::TYPES)]]);
+
+        return response()->json(['reactions' => $react->handle($message, $request->user(), $data['reaction'])]);
+    }
+
+    /** Aviso efímero de «está escribiendo…». Si el tiempo real no responde, no pasa nada. */
+    public function typing(Request $request, Conversation $conversation): JsonResponse
+    {
+        $me = $request->user();
+        abort_unless($conversation->isAccessibleBy($me), 403);
+
+        try {
+            event(new UserTyping($conversation->channelName(), $me->id, $me->name));
+        } catch (BroadcastException) {
+            // Reverb caído: es solo un indicador.
+        }
 
         return response()->json(['ok' => true]);
     }

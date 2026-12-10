@@ -1,14 +1,15 @@
-import { Loader2, Send } from 'lucide-react';
+import { FileText, Loader2, Paperclip, Send, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { MAX_MESSAGE_LENGTH, type ChatUser } from './types';
+import { drafts } from './drafts';
+import { ACCEPTED_FILES, MAX_FILE_BYTES, MAX_FILES, MAX_MESSAGE_LENGTH, MAX_TOTAL_BYTES, type ChatUser } from './types';
 import { apiError } from './useMessaging';
 
 interface Props {
     mentionables: ChatUser[];
-    onSubmit: (body: string, mentions: number[]) => Promise<void>;
+    onSubmit: (body: string, mentions: number[], files: File[]) => Promise<void>;
     placeholder?: string;
     initialValue?: string;
     initialMentions?: { id: number; name: string }[];
@@ -16,6 +17,17 @@ interface Props {
     submitLabel?: string;
     onCancel?: () => void;
     disabled?: boolean;
+    /** Permite adjuntar fotos y archivos. */
+    attachments?: boolean;
+    /** Si se indica, lo escrito se conserva al desmontar (minimizar o cambiar de chat). */
+    draftKey?: string;
+    /** Al editar un mensaje con archivos el texto puede quedar vacío. */
+    allowEmpty?: boolean;
+    /** Ventana acoplada: sin la ayuda de teclado. */
+    compact?: boolean;
+    onTyping?: () => void;
+    /** Cada valor nuevo (p. ej. el mensaje que se responde) vuelve a enfocar el campo. */
+    focusKey?: number;
 }
 
 /** "Camila Sosa" → "camila sosa" (sin tildes), para buscar sin importar acentos ni mayúsculas. */
@@ -31,9 +43,12 @@ function detectMention(value: string, caret: number): { query: string; from: num
  * Compositor con @menciones accesibles (combobox + listbox con flechas, Enter/Tab y Escape).
  * Enter envía, Shift+Enter hace un salto de línea. Solo se proponen las personas con acceso a la conversación.
  */
-export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un mensaje…', initialValue = '', initialMentions = [], autoFocus, submitLabel = 'Enviar', onCancel, disabled }: Props) {
-    const [text, setText] = useState(initialValue);
-    const [picked, setPicked] = useState<Map<string, number>>(() => new Map(initialMentions.map((m) => [m.name, m.id])));
+export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un mensaje…', initialValue = '', initialMentions = [], autoFocus, submitLabel = 'Enviar', onCancel, disabled, attachments, draftKey, allowEmpty, compact, onTyping, focusKey }: Props) {
+    const saved = draftKey ? drafts.get(draftKey) : undefined;
+    const [text, setText] = useState(saved?.text ?? initialValue);
+    const [picked, setPicked] = useState<Map<string, number>>(() => new Map(saved?.mentions ?? initialMentions.map((m) => [m.name, m.id])));
+    const [files, setFiles] = useState<File[]>(saved?.files ?? []);
+    const fileInput = useRef<HTMLInputElement>(null);
     const [trigger, setTrigger] = useState<{ query: string; from: number } | null>(null);
     const [active, setActive] = useState(0);
     const [busy, setBusy] = useState(false);
@@ -61,6 +76,28 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
         if (autoFocus) ref.current?.focus();
     }, [autoFocus]);
 
+    useEffect(() => {
+        if (focusKey !== undefined) ref.current?.focus();
+    }, [focusKey]);
+
+    useEffect(() => {
+        if (!draftKey) return;
+        if (text === '' && files.length === 0) drafts.delete(draftKey);
+        else drafts.set(draftKey, { text, mentions: [...picked], files });
+    }, [draftKey, text, picked, files]);
+
+    const addFiles = (incoming: File[]) => {
+        if (!attachments || disabled || incoming.length === 0) return;
+        const next = [...files, ...incoming];
+        if (next.length > MAX_FILES) return setError(`Podés adjuntar hasta ${MAX_FILES} archivos por mensaje.`);
+        const big = incoming.find((f) => f.size > MAX_FILE_BYTES);
+        if (big) return setError(`«${big.name}» pesa más de ${MAX_FILE_BYTES / 1024 / 1024} MB.`);
+        if (next.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL_BYTES) return setError(`Los archivos suman más de ${MAX_TOTAL_BYTES / 1024 / 1024} MB.`);
+        setError(null);
+        setFiles(next);
+        ref.current?.focus();
+    };
+
     const pick = (user: ChatUser) => {
         const el = ref.current;
         if (!el || !trigger) return;
@@ -79,13 +116,16 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
 
     const submit = async () => {
         const body = text.trim();
-        if (!body || busy || disabled) return;
+        if ((!body && files.length === 0 && !allowEmpty) || busy || disabled) return;
         // Solo cuentan las menciones que siguen escritas en el texto (si borró "@Ana", no se la menciona).
         const mentions = [...picked].filter(([name]) => body.includes(`@${name}`)).map(([, id]) => id);
         setBusy(true);
         setError(null);
         try {
-            await onSubmit(body, mentions);
+            await onSubmit(body, mentions, files);
+            // Se borra acá y no solo por el efecto: la ventana pudo minimizarse mientras se enviaba.
+            if (draftKey) drafts.delete(draftKey);
+            setFiles([]);
             setText('');
             setPicked(new Map());
             ref.current?.focus();
@@ -130,6 +170,12 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
     return (
         <form
             className="relative"
+            onDragOver={(e) => attachments && e.preventDefault()}
+            onDrop={(e) => {
+                if (!attachments) return;
+                e.preventDefault();
+                addFiles([...e.dataTransfer.files]);
+            }}
             onSubmit={(e) => {
                 e.preventDefault();
                 void submit();
@@ -161,7 +207,39 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
                 </ul>
             )}
 
-            <div className={cn('flex items-end gap-2', !onCancel && 'rounded-3xl border border-input bg-card p-1.5 pl-4 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring')}>
+            {files.length > 0 && (
+                <ul className="mb-2 flex flex-wrap gap-2" aria-label="Archivos para enviar">
+                    {files.map((f, i) => (
+                        <li key={`${f.name}-${i}`} className="flex max-w-full items-center gap-2 rounded-lg border bg-card py-1 pl-1.5 pr-1 text-xs">
+                            <FilePreview file={f} />
+                            <span className="max-w-36 truncate">{f.name}</span>
+                            <button type="button" className="rounded p-1 text-muted-foreground hover:bg-muted" aria-label={`Quitar ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>
+                                <X className="size-3.5" />
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div className={cn('flex items-end gap-2', !onCancel && 'rounded-3xl border border-input bg-card p-1.5 shadow-xs transition-shadow focus-within:ring-2 focus-within:ring-ring', !onCancel && !attachments && 'pl-4')}>
+                {attachments && (
+                    <>
+                        <input
+                            ref={fileInput}
+                            type="file"
+                            multiple
+                            accept={ACCEPTED_FILES}
+                            className="hidden"
+                            onChange={(e) => {
+                                addFiles([...(e.target.files ?? [])]);
+                                e.target.value = '';
+                            }}
+                        />
+                        <Button variant="ghost" size="icon" className="size-9 shrink-0 rounded-full" disabled={disabled} aria-label="Adjuntar fotos o archivos" onClick={() => fileInput.current?.click()}>
+                            <Paperclip />
+                        </Button>
+                    </>
+                )}
                 <textarea
                     ref={ref}
                     rows={1}
@@ -179,11 +257,17 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
                         setText(e.target.value);
                         setTrigger(detectMention(e.target.value, e.target.selectionStart));
                         setActive(0);
+                        if (e.target.value.trim() !== '') onTyping?.();
+                    }}
+                    onPaste={(e) => {
+                        if (!attachments || e.clipboardData.files.length === 0) return;
+                        e.preventDefault();
+                        addFiles([...e.clipboardData.files]);
                     }}
                     onSelect={(e) => setTrigger(detectMention(e.currentTarget.value, e.currentTarget.selectionStart))}
                     onKeyDown={onKeyDown}
                     className={cn(
-                        'max-h-40 min-h-9 flex-1 resize-none bg-transparent py-2 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-50',
+                        'max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-50',
                         onCancel && 'min-h-10 rounded-lg border border-input bg-card px-3 shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                     )}
                 />
@@ -192,14 +276,14 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
                         Cancelar
                     </Button>
                 )}
-                <Button type="submit" disabled={busy || disabled || !text.trim()} aria-label={submitLabel} className={cn(!onCancel && 'size-9 shrink-0 rounded-full px-0')}>
+                <Button type="submit" disabled={busy || disabled || (!text.trim() && files.length === 0 && !allowEmpty)} aria-label={submitLabel} className={cn(!onCancel && 'size-9 shrink-0 rounded-full px-0')}>
                     {busy ? <Loader2 className="animate-spin" /> : <Send />}
                     {onCancel && <span>{submitLabel}</span>}
                 </Button>
             </div>
 
-            <div className="mt-1.5 flex items-start justify-between gap-3 px-3 text-xs text-muted-foreground">
-                <p className="hidden sm:block">
+            <div className={cn('flex items-start justify-between gap-3 px-3 text-xs text-muted-foreground', (!compact || nearLimit) && 'mt-1.5')}>
+                <p className={cn('hidden', !compact && 'sm:block')}>
                     <kbd className="font-sans">Enter</kbd> envía · <kbd className="font-sans">Shift + Enter</kbd> salto de línea · <kbd className="font-sans">@</kbd> menciona
                 </p>
                 {nearLimit && <span className={cn('tabular-nums', text.length >= MAX_MESSAGE_LENGTH && 'font-medium text-danger')}>{text.length}/{MAX_MESSAGE_LENGTH}</span>}
@@ -211,4 +295,17 @@ export function Composer({ mentionables, onSubmit, placeholder = 'Escribí un me
             )}
         </form>
     );
+}
+
+/** Miniatura local (o ícono) de un archivo todavía sin enviar. */
+function FilePreview({ file }: { file: File }) {
+    const [url, setUrl] = useState<string | null>(null);
+    useEffect(() => {
+        if (!file.type.startsWith('image/')) return;
+        const u = URL.createObjectURL(file);
+        setUrl(u);
+        return () => URL.revokeObjectURL(u);
+    }, [file]);
+
+    return url ? <img src={url} alt="" className="size-8 rounded object-cover" /> : <FileText className="size-5 shrink-0 text-muted-foreground" />;
 }

@@ -18,7 +18,7 @@ class Audit
     ];
 
     /** Campos cuyo valor jamás se guarda. */
-    private const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'new_password', 'secret', 'token', 'code', 'recovery_code', 'two_factor_code', '_token', 'notes', 'html', 'body', 'message', 'content'];
+    private const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'new_password', 'secret', 'token', 'code', 'recovery_code', 'two_factor_code', '_token', 'notes', 'html', 'body', 'message', 'content', 'attachments'];
 
     /** Rutas de ruido (latidos, suscripciones push, estado de lectura, escritura en vivo). */
     private const SKIP = ['push.*', 'presence.*', 'profile.location', 'profile.location.destroy', 'messages.typing', 'messages.read', 'notifications.read', 'notifications.read_all', 'broadcasting.auth'];

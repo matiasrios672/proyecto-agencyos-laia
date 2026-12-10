@@ -11,8 +11,8 @@ return [
     'web_leads_token' => env('WEB_LEADS_TOKEN', ''),
 
     'role_labels' => [
-        'sysadmin' => 'Superadministrador',
-        'dueno' => 'Dirección',
+        'sysadmin' => 'Desarrollador',
+        'dueno' => 'CEO',
         'empleado' => 'Empleado',
     ],
 
@@ -70,9 +70,6 @@ return [
         'Comunicación' => [
             'communications.view' => 'Ver comunicados y su historial',
         ],
-        'Integraciones' => [
-            'laiatime.manage' => 'LaiaTime: sincronizar, suspender y reactivar',
-        ],
         'Equipo' => [
             'employees.view' => 'Ver el equipo y la actividad reciente',
             'employees.create' => 'Dar de alta e invitar empleados',
@@ -108,7 +105,7 @@ return [
             'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete',
             'catalog.view', 'catalog.manage',
             'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services',
-            'communications.view', 'payouts.view_own', 'laiatime.manage',
+            'communications.view', 'payouts.view_own',
             'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank',
             'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete',
             'messages.use',
@@ -149,7 +146,6 @@ return [
         'finance.payouts' => ['finance.view'],
         'finance.announcements' => ['communications.view'],
         'finance.services' => ['finance.view'],
-        'laiatime.manage' => ['finance.view'],
         'employees.create' => ['employees.view'],
         'employees.edit' => ['employees.view'],
         'employees.deactivate' => ['employees.view'],
@@ -191,7 +187,7 @@ return [
         'vault.manage' => ['vault.create', 'vault.edit', 'vault.delete'],
         'content.manage' => ['content.upload', 'content.status', 'content.share', 'content.delete', 'tasks.create', 'tasks.edit', 'tasks.delete'],
         'quotes.manage' => ['quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete', 'catalog.manage'],
-        'finance.manage' => ['finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services', 'laiatime.manage'],
+        'finance.manage' => ['finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services'],
         'employees.manage' => ['employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank'],
         'leads.manage' => ['leads.create', 'leads.edit', 'leads.contact', 'leads.delete'],
     ],
@@ -234,23 +230,17 @@ return [
             'brand.whatsapp_msg_billing' => ['label' => 'Mensaje precargado: Cobranzas', 'type' => 'text', 'default' => 'Hola Laia, les escribo por un pago.'],
             'brand.whatsapp_msg_support' => ['label' => 'Mensaje precargado: Soporte', 'type' => 'text', 'default' => 'Hola Laia, necesito ayuda con mi acceso a Agency OS.'],
         ],
-        'LaiaTime' => [
-            'laiatime.base_url' => ['label' => 'URL de la API', 'type' => 'text', 'default' => ''],
-            'laiatime.api_key' => ['label' => 'API Key', 'type' => 'password', 'secret' => true, 'default' => ''],
-        ],
         'Leads (captación)' => [
             'leads.meeting_url' => ['label' => 'Enlace para agendar reuniones (https://, ej. tu agenda de Google o Calendly)', 'type' => 'text', 'default' => ''],
             'leads.daily_email_limit' => ['label' => 'Máximo de correos a leads por día', 'type' => 'number', 'default' => '50'],
         ],
         'Mora y suspensión' => [
-            'dunning.auto_suspend' => ['label' => 'Suspender automáticamente por mora', 'type' => 'boolean', 'default' => '0'],
-            'dunning.grace_days' => ['label' => 'Días de gracia antes de suspender', 'type' => 'number', 'default' => '10'],
             'dunning.reminders_auto' => ['label' => 'Enviar avisos de cobro automáticamente (si está apagado, los revisás y enviás desde Cobranzas)', 'type' => 'boolean', 'default' => '0'],
             'dunning.reminder_before_days' => ['label' => 'Recordatorio previo (días antes)', 'type' => 'number', 'default' => '3'],
             'dunning.reminder_after_days' => ['label' => 'Recordatorio de mora (días después)', 'type' => 'number', 'default' => '1'],
         ],
         'Seguridad' => [
-            'security.require_2fa_privileged' => ['label' => 'Exigir verificación en dos pasos al Superadministrador y a Dirección', 'type' => 'boolean', 'default' => '0'],
+            'security.require_2fa_privileged' => ['label' => 'Exigir verificación en dos pasos al Desarrollador y al CEO', 'type' => 'boolean', 'default' => '0'],
         ],
         'Finanzas' => [
             'finance.invoice_lead_days' => ['label' => 'Emitir cobros mensuales con (días de anticipación)', 'type' => 'number', 'default' => '10'],

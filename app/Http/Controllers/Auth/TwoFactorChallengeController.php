@@ -44,7 +44,7 @@ class TwoFactorChallengeController extends Controller
         if (! User::where('is_active', true)->whereKey($pending['id'])->exists()) {
             $request->session()->forget(self::SESSION_KEY);
 
-            return redirect()->route('login')->with('error', 'Tu cuenta no está activa. Contactá a Dirección.');
+            return redirect()->route('login')->with('error', 'Tu cuenta no está activa. Contactá a un administrador.');
         }
 
         $key = "two-factor|{$pending['id']}|{$request->ip()}";

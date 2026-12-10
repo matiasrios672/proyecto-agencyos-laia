@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { enablePush, PUSH_CHANGED, pushErrorMessage, pushNeedsInstall, pushSupported } from '@/lib/device-permissions';
 
 interface PushState {
     enabled: boolean;
@@ -12,18 +13,6 @@ interface PushState {
     devices: number;
 }
 
-/** La clave pública VAPID viaja en base64 URL-safe; el navegador la pide como bytes. */
-function keyToBytes(key: string): Uint8Array<ArrayBuffer> {
-    const padded = (key + '='.repeat((4 - (key.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
-    const raw = atob(padded);
-    const bytes = new Uint8Array(new ArrayBuffer(raw.length));
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    return bytes;
-}
-
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-
 /** Push de este dispositivo: activar, probar y diagnóstico. Qué tipos llegan se elige en NotificationPrefsCard. */
 export function PushCard() {
     const [state, setState] = useState<PushState | null>(null);
@@ -31,9 +20,8 @@ export function PushCard() {
     const [busy, setBusy] = useState(false);
     const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
 
-    const supported = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    // En iPhone y iPad el push solo existe con la app instalada en la pantalla de inicio.
-    const needsInstall = isIos() && !isStandalone();
+    const supported = pushSupported();
+    const needsInstall = pushNeedsInstall();
 
     const refresh = useCallback(async () => {
         const { data } = await axios.get<PushState>('/push');
@@ -46,29 +34,25 @@ export function PushCard() {
     }, [supported]);
 
     useEffect(() => {
-        void refresh().catch(() => undefined);
+        const reload = () => void refresh().catch(() => undefined);
+        reload();
+        window.addEventListener(PUSH_CHANGED, reload);
+        return () => window.removeEventListener(PUSH_CHANGED, reload);
     }, [refresh]);
 
     const activate = async () => {
         if (!state?.public_key) return;
         setBusy(true);
         try {
-            const result = await Notification.requestPermission();
+            const result = await enablePush(state.public_key);
             setPermission(result);
             if (result !== 'granted') {
                 toast.error('El navegador bloqueó los avisos. Podés permitirlos desde la configuración del sitio.');
                 return;
             }
-            const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register('/sw.js'));
-            await navigator.serviceWorker.ready;
-            const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(state.public_key) }));
-            await axios.post('/push/suscribir', sub.toJSON());
             toast.success('Avisos activados en este dispositivo.');
-            await refresh();
         } catch (e) {
-            const status = (e as { response?: { status?: number } }).response?.status;
-            const why = status === 503 ? 'El servidor no tiene las claves de avisos.' : e instanceof Error ? `${e.name}: ${e.message}` : 'Error desconocido.';
-            toast.error(`No se pudieron activar los avisos en este dispositivo. ${why}`);
+            toast.error(pushErrorMessage(e));
         } finally {
             setBusy(false);
         }

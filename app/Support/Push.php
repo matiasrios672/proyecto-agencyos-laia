@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\PushSubscription;
 use App\Models\User;
+use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
@@ -82,7 +83,7 @@ class Push
                 'subject' => config('push.subject'),
                 'publicKey' => config('push.public_key'),
                 'privateKey' => config('push.private_key'),
-            ]], ['TTL' => 86400, 'urgency' => 'normal'], 10);
+            ]], ['TTL' => 86400, 'urgency' => 'normal'], new Client(['timeout' => 10, 'allow_redirects' => false]));
         } catch (\Throwable $e) {
             Log::warning('Push: claves VAPID inválidas: '.$e->getMessage());
             $problems[] = 'Las claves VAPID no son válidas: '.$e->getMessage();

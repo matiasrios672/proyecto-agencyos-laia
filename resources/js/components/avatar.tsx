@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const gradients = [
@@ -25,18 +26,21 @@ export function initials(name: string) {
         .toUpperCase();
 }
 
-/** Avatar con iniciales y un degradé estable por persona. */
-export function Avatar({ name, className }: { name: string; className?: string }) {
+/** Avatar con iniciales y un degradé estable por persona; con `src` muestra la imagen (y vuelve a las iniciales si falla). */
+export function Avatar({ name, src, className }: { name: string; src?: string | null; className?: string }) {
+    const [failed, setFailed] = useState<string | null>(null);
+    const image = src && failed !== src ? src : null;
+
     return (
         <span
             aria-hidden="true"
             className={cn(
-                'grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-semibold text-white',
-                gradients[hash(name) % gradients.length],
+                'grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-semibold text-white',
+                image ? 'bg-white' : cn('bg-gradient-to-br', gradients[hash(name) % gradients.length]),
                 className,
             )}
         >
-            {initials(name)}
+            {image ? <img src={image} alt="" className="size-full object-cover" onError={() => setFailed(image)} /> : initials(name)}
         </span>
     );
 }

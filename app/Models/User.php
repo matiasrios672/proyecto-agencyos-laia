@@ -92,7 +92,9 @@ class User extends Authenticatable
             return $actor->isSysadmin();
         }
 
-        return true;
+        // Nadie gestiona (ni cambia la contraseña) a quien tiene más acceso que él: sería una forma de tomar su cuenta.
+        return $actor->isSysadmin()
+            || $this->getAllPermissions()->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isEmpty();
     }
 
     public function hasTwoFactorEnabled(): bool

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Notifications\Concerns\SendsTemplateMail;
 use App\Support\MailTemplates;
+use App\Support\Roles;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -36,7 +37,7 @@ class EmployeeInvitation extends Notification implements ShouldQueue
             'ficha' => MailTemplates::detail([
                 'Su usuario' => $notifiable->email,
                 'Puesto' => $notifiable->job_title,
-                'Rol' => $notifiable->roleName() ? ucfirst((string) $notifiable->roleName()) : null,
+                'Rol' => Roles::label($notifiable->roleName()),
                 'El enlace vence' => now()->addHours(self::VALID_HOURS)->locale('es')->translatedFormat('j \\d\\e F, H:i').' h',
             ]),
         ];

@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import axios from 'axios';
 import { Loader2, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Avatar } from '@/components/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
 interface Result {
@@ -9,6 +10,8 @@ interface Result {
     label: string;
     sub: string | null;
     href: string;
+    /** Solo en clientes: foto o logo (null = iniciales). */
+    image?: string | null;
 }
 
 /** Búsqueda global (Ctrl+K o la lupa): clientes, leads y presupuestos. */
@@ -109,6 +112,7 @@ export function GlobalSearch() {
                                     className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${i === active ? 'bg-muted' : ''}`}
                                 >
                                     <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">{r.type}</span>
+                                    {r.image !== undefined && <Avatar name={r.label} src={r.image} className="size-8 rounded-lg" />}
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate font-medium">{r.label}</span>
                                         {r.sub && <span className="block truncate text-xs text-muted-foreground">{r.sub}</span>}

@@ -15,11 +15,11 @@ class MessageDeleted implements ShouldBroadcast
 
     public int $timeout = 10;
 
-    public function __construct(public int $conversationId, public int $messageId) {}
+    public function __construct(public int $conversationId, public int $messageId, public ?string $channel = null) {}
 
     public function broadcastOn(): array
     {
-        return [new PrivateChannel("conversations.{$this->conversationId}")];
+        return [new PrivateChannel($this->channel ?? "conversations.{$this->conversationId}")];
     }
 
     public function broadcastAs(): string

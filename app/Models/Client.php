@@ -21,7 +21,7 @@ class Client extends Model
 
     protected $fillable = [
         'business_name', 'trade_name', 'tax_id', 'tax_condition', 'contact_name', 'email', 'phone',
-        'whatsapp', 'website', 'address', 'city', 'notes', 'account_status', 'laiatime_instance_id', 'is_active',
+        'whatsapp', 'website', 'address', 'city', 'notes', 'account_status', 'is_active',
     ];
 
     protected function casts(): array
@@ -32,16 +32,27 @@ class Client extends Model
             'is_active' => 'boolean',
             'brand' => 'array',
             'reminders_paused' => 'boolean',
-            'laiatime_synced_at' => 'datetime',
-            'laiatime_suspended_at' => 'datetime',
-            'laiatime_suspended_by_system' => 'boolean',
-            'laiatime_override_until' => 'date',
         ];
     }
 
-    public function hasLaiaTime(): bool
+    /** La ruta del archivo no aporta nada en la auditoría: el cambio de foto se registra aparte. */
+    protected function auditExcept(): array
     {
-        return filled($this->laiatime_instance_id);
+        return ['photo_path'];
+    }
+
+    /** URL (con sesión y permiso) de la foto o logo; cambia cada vez que cambia el archivo. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path === null ? null : "/clientes/{$this->id}/foto?v=".substr(basename($this->photo_path), 0, 16);
+    }
+
+    /** Porcentaje del perfil completo según los mismos datos que revisa pendingData(). */
+    public function profileCompletion(bool $includeVault = true): int
+    {
+        $total = $includeVault ? 8 : 7;
+
+        return (int) floor(($total - count($this->pendingData($includeVault))) * 100 / $total);
     }
 
     public function users(): BelongsToMany

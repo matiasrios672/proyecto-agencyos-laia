@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\NotificationPrefs;
+use App\Support\Roles;
 use App\Support\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'job_title' => $user->job_title,
-                'role_label' => config('laia.role_labels.'.$user->roleName()),
+                'role_label' => Roles::label($user->roleName()),
                 'member_since' => $user->created_at?->toIso8601String(),
                 'clients_count' => $user->clients()->count(),
             ],

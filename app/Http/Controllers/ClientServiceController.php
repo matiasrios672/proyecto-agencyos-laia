@@ -10,6 +10,7 @@ use App\Models\ClientService;
 use App\Models\User;
 use App\Notifications\ClientAssigned;
 use App\Support\Money;
+use App\Support\Roles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -91,7 +92,7 @@ class ClientServiceController extends Controller
         $amount = Money::toCents($data['amount']);
         $userId = $data['assigned_user_id'] ?? null;
 
-        if ($userId !== null && ! User::role(['empleado', 'dueno'])->where('is_active', true)->whereKey($userId)->exists()) {
+        if ($userId !== null && ! User::role(Roles::staff())->where('is_active', true)->whereKey($userId)->exists()) {
             throw ValidationException::withMessages(['assigned_user_id' => 'Elegí un empleado activo.']);
         }
 

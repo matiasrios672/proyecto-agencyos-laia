@@ -1,9 +1,11 @@
 import { router } from '@inertiajs/react';
 import axios from 'axios';
-import { Building2, Inbox, Loader2, MessageSquarePlus, RefreshCw, Search } from 'lucide-react';
+import { Inbox, Loader2, MessageSquarePlus, RefreshCw, Search, UsersRound } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Avatar } from '@/components/avatar';
+import { ConversationAvatar } from '@/components/messages/ConversationAvatar';
 import { ConversationView } from '@/components/messages/ConversationView';
+import { GroupDialog } from '@/components/messages/GroupDialog';
 import type { ChatUser, ConversationDto } from '@/components/messages/types';
 import { apiError, useConversations } from '@/components/messages/useMessaging';
 import { Button } from '@/components/ui/button';
@@ -25,6 +27,7 @@ export default function Index({ selected, teammates }: Props) {
     const [current, setCurrent] = useState<number | null>(selected);
     const [filter, setFilter] = useState('');
     const [newChat, setNewChat] = useState(false);
+    const [newGroup, setNewGroup] = useState(false);
     const { conversations, loading, error, refresh } = useConversations();
 
     const select = (id: number | null) => {
@@ -46,9 +49,14 @@ export default function Index({ selected, teammates }: Props) {
                 <aside className={cn('flex min-h-0 w-full flex-col lg:w-80 lg:shrink-0 lg:border-r', current !== null && 'hidden lg:flex')} aria-label="Conversaciones">
                     <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
                         <h2 className="font-display text-base font-bold">Mensajes</h2>
-                        <Button size="sm" onClick={() => setNewChat(true)}>
-                            <MessageSquarePlus /> Nuevo chat
-                        </Button>
+                        <div className="flex gap-1.5">
+                            <Button size="sm" variant="outline" onClick={() => setNewGroup(true)}>
+                                <UsersRound /> Grupo
+                            </Button>
+                            <Button size="sm" onClick={() => setNewChat(true)}>
+                                <MessageSquarePlus /> Nuevo chat
+                            </Button>
+                        </div>
                     </div>
                     <div className="border-b p-3">
                         <div className="relative">
@@ -97,7 +105,16 @@ export default function Index({ selected, teammates }: Props) {
                 {/* Conversación */}
                 <div className={cn('min-w-0 flex-1', current === null && 'hidden lg:flex')}>
                     {current !== null ? (
-                        <ConversationView key={current} conversationId={current} onRead={() => void refresh()} onBack={() => select(null)} className="h-full w-full" />
+                        <ConversationView
+                            key={current}
+                            conversationId={current}
+                            onBack={() => select(null)}
+                            onGone={() => {
+                                select(null);
+                                void refresh();
+                            }}
+                            className="h-full w-full"
+                        />
                     ) : (
                         <div className="m-auto flex flex-col items-center gap-2 px-6 text-center">
                             <span className="grid size-12 place-items-center rounded-full bg-accent text-accent-foreground">
@@ -109,6 +126,15 @@ export default function Index({ selected, teammates }: Props) {
                     )}
                 </div>
             </div>
+
+            <GroupDialog
+                open={newGroup}
+                onClose={() => setNewGroup(false)}
+                onCreated={(g) => {
+                    setNewGroup(false);
+                    select(g.id);
+                }}
+            />
 
             <NewChatDialog
                 open={newChat}
@@ -131,13 +157,7 @@ function ConversationRow({ conversation: c, active, onSelect }: { conversation: 
             aria-current={active ? 'true' : undefined}
             className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', active && 'bg-accent hover:bg-accent')}
         >
-            {c.type === 'thread' ? (
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                    <Building2 className="size-4" />
-                </span>
-            ) : (
-                <Avatar name={c.title} className="size-10 shrink-0" />
-            )}
+            <ConversationAvatar type={c.type} title={c.title} className="size-10" />
             <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                     <span className={cn('truncate text-sm', c.unread > 0 ? 'font-bold' : 'font-medium')}>{c.title}</span>
@@ -145,7 +165,7 @@ function ConversationRow({ conversation: c, active, onSelect }: { conversation: 
                 </span>
                 <span className="flex items-center justify-between gap-2">
                     <span className={cn('truncate text-xs', c.unread > 0 ? 'text-foreground' : 'text-muted-foreground')}>
-                        {c.last ? `${c.last.mine ? 'Vos: ' : c.type === 'thread' && c.last.author ? `${c.last.author.split(' ')[0]}: ` : ''}${c.last.preview}` : 'Sin mensajes todavía'}
+                        {c.last ? `${c.last.mine ? 'Vos: ' : c.type !== 'direct' && c.last.author ? `${c.last.author.split(' ')[0]}: ` : ''}${c.last.preview}` : 'Sin mensajes todavía'}
                     </span>
                     {c.unread > 0 && (
                         <span className="grid min-w-5 shrink-0 place-items-center rounded-full bg-peach px-1.5 text-[11px] font-bold leading-5 text-navy" aria-label={`${c.unread} sin leer`}>

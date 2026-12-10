@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AccountStatus;
 use App\Models\Client;
 use App\Models\User;
+use App\Support\Roles;
 use App\Support\TodayAgenda;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class DashboardController extends Controller
                 'by_status' => collect(AccountStatus::cases())
                     ->mapWithKeys(fn ($s) => [$s->value => (int) ($counts[$s->value] ?? 0)]),
                 'team' => $user->can('employees.view')
-                    ? User::role(['empleado', 'dueno'])->where('is_active', true)->count()
+                    ? User::role(Roles::staff())->where('is_active', true)->count()
                     : null,
             ] : null,
             // Clientes que requieren atención primero (deuda, por vencer), dentro de lo que el usuario puede ver.

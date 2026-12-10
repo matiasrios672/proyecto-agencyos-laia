@@ -77,8 +77,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/passkeys/{passkey}', [PasskeyController::class, 'destroy'])->name('passkeys.destroy');
 
     Route::get('/presencia', [PresenceController::class, 'index'])->name('presence.index');
-    Route::post('/presencia/latido', [PresenceController::class, 'beat'])->middleware('throttle:30,1')->name('presence.beat');
-    Route::post('/presencia/salida', [PresenceController::class, 'leave'])->middleware('throttle:30,1')->name('presence.leave');
+    Route::post('/presencia/latido', [PresenceController::class, 'beat'])->middleware('throttle:60,1,presence')->name('presence.beat');
+    Route::post('/presencia/salida', [PresenceController::class, 'leave'])->middleware('throttle:60,1,presence')->name('presence.leave');
     Route::put('/perfil/ubicacion', [LocationController::class, 'update'])->middleware('throttle:20,1')->name('profile.location');
     Route::delete('/perfil/ubicacion', [LocationController::class, 'destroy'])->name('profile.location.destroy');
 
@@ -86,7 +86,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/push/suscribir', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
     Route::post('/push/baja', [PushController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
     Route::put('/push/preferencias', [PushController::class, 'preferences'])->name('push.preferences');
-    Route::post('/push/prueba', [PushController::class, 'test'])->middleware('throttle:5,1')->name('push.test');
+    Route::post('/push/prueba', [PushController::class, 'test'])->middleware('throttle:5,1,push-test')->name('push.test');
     Route::get('/buscar', SearchController::class)->middleware('throttle:60,1')->name('search');
     Route::post('/notificaciones/{id}/leer', [NotificationController::class, 'markRead'])->name('notifications.read');
 
@@ -242,6 +242,6 @@ Route::middleware('auth')->group(function () {
 });
 
 // Rutas por módulo (cada archivo tiene un único responsable; ver .claude/agent-rules.md).
-foreach (['security', 'content', 'integrations', 'messaging', 'kanban'] as $module) {
+foreach (['security', 'content', 'integrations', 'messaging', 'kanban', 'client-profile', 'roles'] as $module) {
     require __DIR__."/{$module}.php";
 }

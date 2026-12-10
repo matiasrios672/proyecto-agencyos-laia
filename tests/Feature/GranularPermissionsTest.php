@@ -147,12 +147,6 @@ it('cada acción financiera tiene su permiso', function () {
     $this->actingAs($egresos)->post('/egresos', [])->assertSessionHasErrors();
 });
 
-it('LaiaTime se maneja con su propio permiso', function () {
-    $ver = conPermisos('finance.view');
-    $this->actingAs($ver)->get('/admin/laiatime')->assertOk()->assertInertia(fn ($p) => $p->where('can.manage', false));
-    $this->actingAs($ver)->post('/admin/laiatime/sincronizar')->assertForbidden();
-});
-
 // ─── Equipo ──────────────────────────────────────────────────────────────────
 
 it('ver el equipo no permite invitar, editar, dar de baja ni cambiar claves', function () {

@@ -9,8 +9,6 @@ Schedule::command('finance:generate-invoices')
 Schedule::command('finance:send-reminders')
     ->dailyAt('09:00')->timezone('America/Argentina/Buenos_Aires')->withoutOverlapping();
 
-// LaiaTime: suspende por mora y reactiva a quienes regularizaron (cada hora).
-Schedule::command('laiatime:sync')->hourly()->withoutOverlapping();
 
 // Leads: avisa los seguimientos que toca hacer hoy.
 Schedule::command('leads:follow-ups')

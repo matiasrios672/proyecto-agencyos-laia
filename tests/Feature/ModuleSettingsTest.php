@@ -19,23 +19,23 @@ function userWithPerms(array $perms): User
 describe('ajustes de mora en Cobros', function () {
     it('exige finance.collections', function () {
         $this->actingAs(userWithPerms(['finance.view']))->get('/cobros/ajustes')->assertForbidden();
-        $this->actingAs(userWithPerms(['finance.view']))->put('/cobros/ajustes', ['values' => ['dunning.grace_days' => '5']])->assertForbidden();
+        $this->actingAs(userWithPerms(['finance.view']))->put('/cobros/ajustes', ['values' => ['dunning.reminder_before_days' => '5']])->assertForbidden();
         $this->actingAs(userWithPerms(['finance.view', 'finance.collections']))->get('/cobros/ajustes')
             ->assertOk()->assertInertia(fn ($p) => $p->component('Invoices/Settings')->has('groups.Mora y suspensión')->has('groups.Finanzas')->missing('groups.Seguridad'));
     });
 
     it('guarda y audita', function () {
         $u = userWithPerms(['finance.view', 'finance.collections']);
-        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.grace_days' => '7', 'dunning.auto_suspend' => '1']])->assertRedirect();
+        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.reminder_before_days' => '7', 'dunning.reminders_auto' => '1']])->assertRedirect();
 
-        expect(Settings::get('dunning.grace_days'))->toBe('7')->and(Settings::get('dunning.auto_suspend'))->toBe('1');
+        expect(Settings::get('dunning.reminder_before_days'))->toBe('7')->and(Settings::get('dunning.reminders_auto'))->toBe('1');
         $this->assertDatabaseHas('activity_log', ['log_name' => 'settings', 'causer_id' => $u->id]);
     });
 
     it('valida números e ignora claves de otros módulos', function () {
         $u = userWithPerms(['finance.view', 'finance.collections']);
-        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.grace_days' => '-3']])->assertSessionHasErrors('values.dunning.grace_days');
-        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.grace_days' => 'abc']])->assertSessionHasErrors('values.dunning.grace_days');
+        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.reminder_before_days' => '-3']])->assertSessionHasErrors('values.dunning.reminder_before_days');
+        $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['dunning.reminder_before_days' => 'abc']])->assertSessionHasErrors('values.dunning.reminder_before_days');
 
         $this->actingAs($u)->put('/cobros/ajustes', ['values' => ['smtp.host' => 'malo.test', 'leads.daily_email_limit' => '1']])->assertRedirect();
         expect(Settings::get('smtp.host'))->not->toBe('malo.test')->and(Settings::get('leads.daily_email_limit'))->toBe('50');
@@ -62,11 +62,11 @@ describe('ajustes de leads', function () {
 it('Configuración ya no muestra los grupos movidos ni los guarda', function () {
     $admin = userWithRole('sysadmin');
     $this->actingAs($admin)->get('/admin/configuracion')->assertOk()->assertInertia(fn ($p) => $p
-        ->has('groups.Correo (SMTP)')->has('groups.Marca y contacto (correos)')->has('groups.LaiaTime')
+        ->has('groups.Correo (SMTP)')->has('groups.Marca y contacto (correos)')
         ->missing('groups.Mora y suspensión')->missing('groups.Leads (captación)')->missing('groups.Finanzas'));
 
-    $this->actingAs($admin)->put('/admin/configuracion', ['values' => ['dunning.grace_days' => '99', 'smtp.host' => 'smtp.ok.test']])->assertRedirect();
-    expect(Settings::get('dunning.grace_days'))->toBe('10')->and(Settings::get('smtp.host'))->toBe('smtp.ok.test');
+    $this->actingAs($admin)->put('/admin/configuracion', ['values' => ['dunning.reminder_before_days' => '99', 'smtp.host' => 'smtp.ok.test']])->assertRedirect();
+    expect(Settings::get('dunning.reminder_before_days'))->toBe('3')->and(Settings::get('smtp.host'))->toBe('smtp.ok.test');
 });
 
 describe('communications.view', function () {

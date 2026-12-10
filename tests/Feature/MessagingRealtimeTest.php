@@ -36,7 +36,7 @@ describe('eventos de broadcast', function () {
             expect($e->broadcastOn()[0]->name)->toBe("private-conversations.{$this->hilo->id}")
                 ->and($e->broadcastAs())->toBe('message.sent')
                 ->and(array_keys($e->broadcastWith()))->toBe(['message'])
-                ->and(array_keys($e->broadcastWith()['message']))->toBe(['id', 'conversation_id', 'user', 'body', 'deleted', 'mentions', 'edited', 'created_at'])
+                ->and(array_keys($e->broadcastWith()['message']))->toBe(['id', 'conversation_id', 'user', 'body', 'deleted', 'mentions', 'edited', 'created_at', 'reply_to', 'reactions', 'attachments'])
                 ->and(array_keys($e->broadcastWith()['message']['user']))->toBe(['id', 'name']);
 
             return $e->broadcastWith()['message']['body'] === 'Hola equipo';

@@ -42,7 +42,6 @@ class DatabaseSeeder extends Seeder
         $this->call(FinanceSeeder::class);
         $this->call(ContentSeeder::class);
         $this->call(KanbanSeeder::class);
-        $this->call(LaiaTimeSeeder::class);
         $this->call(MessagingSeeder::class);
 
         activity()->enableLogging();

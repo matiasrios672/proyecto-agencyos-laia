@@ -57,12 +57,12 @@ class ConversationController extends Controller
 
         $before = $request->integer('before') ?: null;
 
-        $page = $conversation->messages()->withTrashed()->with('user')
+        $page = $conversation->messages()->withTrashed()->with(['user', 'attachments', 'reactions.user', 'replyTo.user', 'replyTo.attachments'])
             ->when($before, fn ($q, $id) => $q->where('id', '<', $id))
             ->orderByDesc('id')->limit(self::PAGE_SIZE + 1)->get();
 
         return $this->json([
-            'conversation' => Presenter::conversation($conversation, $me),
+            'conversation' => Presenter::conversation($conversation, $me, detail: true),
             'messages' => Presenter::messages($page->take(self::PAGE_SIZE)->reverse()->values()),
             'has_more' => $page->count() > self::PAGE_SIZE,
             'mentionables' => $conversation->eligibleUsers()->reject(fn (User $u) => $u->is($me))->sortBy('name')

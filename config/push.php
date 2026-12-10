@@ -2,7 +2,6 @@
 
 use App\Notifications\CardAssigned;
 use App\Notifications\ClientAssigned;
-use App\Notifications\LaiaTimeAlert;
 use App\Notifications\LeadFollowUpDue;
 use App\Notifications\MentionedInMessage;
 use App\Notifications\NewWebLead;
@@ -21,7 +20,7 @@ return [
     'categories' => [
         'tareas' => 'Tareas y clientes asignados',
         'mensajes' => 'Menciones y mensajes',
-        'finanzas' => 'Cobros, liquidaciones y LaiaTime',
+        'finanzas' => 'Cobros y liquidaciones',
         'leads' => 'Seguimiento de leads',
     ],
 
@@ -35,7 +34,6 @@ return [
         MentionedInMessage::class => 'mensajes',
         PayoutGenerated::class => 'finanzas',
         PayoutSettled::class => 'finanzas',
-        LaiaTimeAlert::class => 'finanzas',
         LeadFollowUpDue::class => 'leads',
         NewWebLead::class => 'leads',
     ],

@@ -20,6 +20,7 @@ use App\Services\QuotePdf;
 use App\Support\Brand;
 use App\Support\MailTemplates;
 use App\Support\Money;
+use App\Support\Roles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -168,7 +169,7 @@ class QuoteController extends Controller
             ],
             'expired' => $quote->isExpired(),
             'convert' => [
-                'assignable' => User::role(['empleado', 'dueno'])->where('is_active', true)->orderBy('name')->get(['id', 'name', 'job_title']),
+                'assignable' => User::role(Roles::staff())->where('is_active', true)->orderBy('name')->get(['id', 'name', 'job_title']),
                 'splitRules' => SplitRule::options(),
             ],
         ]);

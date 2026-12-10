@@ -16,10 +16,12 @@ use App\Models\ClientLink;
 use App\Models\ClientService;
 use App\Models\ContentGrid;
 use App\Models\Invoice;
+use App\Models\KanbanCard;
 use App\Models\User;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -72,6 +74,7 @@ class ClientController extends Controller
             return [
                 'id' => $c->id,
                 'name' => $c->displayName(),
+                'photo_url' => $c->photoUrl(),
                 'business_name' => $c->business_name,
                 'tax_id' => $c->tax_id,
                 'email' => $c->email,
@@ -142,12 +145,16 @@ class ClientController extends Controller
 
         $canAssets = Gate::forUser($user)->allows('viewForClient', [ContentGrid::class, $client]);
 
+        // Conteos para los datos pendientes; sin permiso de bóveda, esta no cuenta ni se nombra.
+        $completion = Client::withPendingCounts()->find($client->id);
+
         return Inertia::render('Clients/Show', [
             'client' => [
                 'id' => $client->id,
                 'business_name' => $client->business_name,
                 'trade_name' => $client->trade_name,
                 'name' => $client->displayName(),
+                'photo_url' => $client->photoUrl(),
                 'tax_id' => $client->tax_id,
                 'tax_condition' => $client->tax_condition?->value,
                 'tax_condition_label' => $client->tax_condition?->label(),
@@ -160,7 +167,6 @@ class ClientController extends Controller
                 'city' => $client->city,
                 'notes' => $client->notes,
                 'account_status' => $client->account_status->value,
-                'laiatime_instance_id' => $client->laiatime_instance_id,
                 'is_active' => $client->is_active,
             ],
             'team' => $client->users()->orderBy('name')->get(['users.id', 'users.name', 'users.job_title'])
@@ -216,8 +222,15 @@ class ClientController extends Controller
                     'status' => $i->effectiveStatus()->value,
                 ])
                 : [],
-            // Indicadores de la cabecera de la ficha (solo con permiso de finanzas).
-            'pending_data' => Client::withPendingCounts()->find($client->id)->pendingData($canReveal),
+            'pending_data' => $completion->pendingData($canReveal),
+            'profile_percent' => $completion->profileCompletion($canReveal),
+            // Pestaña «Resumen»: cada bloque se arma solo si la persona tiene el permiso correspondiente.
+            'overview' => [
+                'next_invoice' => $canFinance ? $this->nextInvoice($client) : null,
+                'tasks' => $canAssets ? $this->openTasks($client) : null,
+                'grids' => $canAssets ? $this->recentGrids($client) : null,
+            ],
+            // Indicadores del resumen (solo con permiso de finanzas).
             'summary' => $canFinance ? $this->financeSummary($client) : null,
             'serviceOptions' => $canFinance ? [
                 // Servicios del catálogo para elegir al contratar uno (precio y frecuencia sugeridos, editables).
@@ -252,6 +265,57 @@ class ClientController extends Controller
                     ->get(['id', 'name', 'job_title'])
                 : [],
         ]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function nextInvoice(Client $client): ?array
+    {
+        $i = $client->invoices()->pending()->orderBy('due_date')->orderBy('id')->first();
+
+        return $i === null ? null : [
+            'number' => $i->number,
+            'description' => $i->description,
+            'amount_label' => Money::format($i->amount, $i->currency),
+            'due_date' => $i->due_date->toDateString(),
+            'status' => $i->effectiveStatus()->value,
+        ];
+    }
+
+    /**
+     * Tarjetas sin terminar del tablero (no lo crea si todavía no existe).
+     *
+     * @return array{total: int, items: mixed}
+     */
+    private function openTasks(Client $client): array
+    {
+        $open = KanbanCard::query()
+            ->whereHas('board', fn ($q) => $q->where('client_id', $client->id))
+            ->whereNull('completed_at');
+
+        return [
+            'total' => (clone $open)->count(),
+            'items' => $open->with(['column:id,name', 'assignees:id,name'])
+                ->orderByRaw('due_date asc nulls last')->orderBy('id')->limit(5)->get()
+                ->map(fn (KanbanCard $c) => [
+                    'id' => $c->id,
+                    'title' => $c->title,
+                    'column' => $c->column->name,
+                    'due_date' => $c->due_date?->toDateString(),
+                    'overdue' => $c->isOverdue(),
+                    'assignees' => $c->assignees->pluck('name')->values(),
+                ])->values(),
+        ];
+    }
+
+    private function recentGrids(Client $client): Collection
+    {
+        return $client->contentGrids()->orderByDesc('month')->limit(4)->get()
+            ->map(fn (ContentGrid $g) => [
+                'id' => $g->id,
+                'title' => $g->title,
+                'month_label' => $g->monthLabel(),
+                'status' => $g->status->value,
+            ])->values();
     }
 
     /** @return array{services_active: int, monthly: list<string>, pending: list<string>, overdue_count: int} */
@@ -290,7 +354,7 @@ class ClientController extends Controller
         return Inertia::render('Clients/Form', [
             'client' => $client->only([
                 'id', 'business_name', 'trade_name', 'tax_id', 'contact_name', 'email', 'phone', 'whatsapp',
-                'website', 'address', 'city', 'notes', 'laiatime_instance_id', 'is_active',
+                'website', 'address', 'city', 'notes', 'is_active',
             ]) + ['tax_condition' => $client->tax_condition?->value],
             'taxConditions' => TaxCondition::options(),
         ]);
@@ -301,14 +365,6 @@ class ClientController extends Controller
         Gate::authorize('update', $client);
 
         $client->fill($request->validated());
-
-        // Otra instancia de LaiaTime: el estado guardado de la anterior ya no corresponde.
-        if ($client->isDirty('laiatime_instance_id')) {
-            $client->forceFill([
-                'laiatime_status' => null, 'laiatime_synced_at' => null, 'laiatime_suspended_at' => null,
-                'laiatime_suspended_by_system' => false, 'laiatime_override_until' => null, 'laiatime_last_error' => null,
-            ]);
-        }
 
         $client->save();
         activity('clients')->performedOn($client)->causedBy($request->user())->log('Cliente actualizado');
