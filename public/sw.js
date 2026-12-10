@@ -27,6 +27,7 @@ self.addEventListener('push', (e) => {
             icon: '/brand/icon-192.png',
             badge: '/brand/icon-192.png',
             tag: data.tag || undefined,
+            renotify: !!data.tag, // otro mensaje del mismo chat vuelve a sonar
             data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/' },
         }),
         typeof data.unread === 'number' && self.navigator && 'setAppBadge' in self.navigator

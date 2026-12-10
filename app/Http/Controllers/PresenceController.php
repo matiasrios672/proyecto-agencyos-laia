@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\NearestCity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -94,19 +95,24 @@ class PresenceController extends Controller
         return response()->json(['users' => $users, 'me' => $viewer->id]);
     }
 
-    /** «Mendoza, Argentina» a partir de la zona horaria, sin consultar servicios externos. */
+    /**
+     * «Paraná, Entre Ríos» a partir de las coordenadas. La zona horaria NO sirve para nombrar la ciudad:
+     * «America/Argentina/Cordoba» la usa medio país. Solo se usa como respaldo para el país.
+     */
     public static function place(User $u): ?array
     {
         if ($u->geo_lat === null || $u->geo_timezone === null) {
             return null;
         }
 
-        $city = str_replace('_', ' ', (string) last(explode('/', $u->geo_timezone)));
-        $cc = @timezone_location_get(new \DateTimeZone($u->geo_timezone))['country_code'] ?? null;
+        $city = NearestCity::find((float) $u->geo_lat, (float) $u->geo_lng);
+        $cc = $city['country'] ?? (@timezone_location_get(new \DateTimeZone($u->geo_timezone))['country_code'] ?? null);
         $country = $cc && $cc !== '??' && class_exists(\Locale::class) ? \Locale::getDisplayRegion('-'.$cc, 'es') : null;
+        // Dentro de Argentina se muestra la provincia; afuera, el país.
+        $label = implode(', ', array_filter([$city['name'] ?? null, ($city['region'] ?? '') ?: $country]));
 
         return [
-            'label' => $country ? "{$city}, {$country}" : $city,
+            'label' => $label ?: 'Ubicación en el mapa',
             'timezone' => $u->geo_timezone,
             'map_url' => 'https://www.openstreetmap.org/?mlat='.(float) $u->geo_lat.'&mlon='.(float) $u->geo_lng.'#map=11/'.(float) $u->geo_lat.'/'.(float) $u->geo_lng,
             'at' => $u->geo_at?->toIso8601String(),

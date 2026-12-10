@@ -56,7 +56,7 @@ class Push
     /**
      * Envía el aviso a todos los dispositivos de la persona. Devuelve cuántos se enviaron.
      *
-     * @param  array{title: string, body?: string, url?: string|null, tag?: string|null}  $payload
+     * @param  array{title: string, body?: string, url?: string|null, tag?: string|null, badge?: bool}  $payload  badge=false: no toca el número del ícono.
      */
     public static function send(User $user, array $payload, ?string $category = null, ?array &$problems = null): int
     {
@@ -75,7 +75,7 @@ class Push
             'body' => mb_substr((string) ($payload['body'] ?? ''), 0, 240),
             'url' => self::safeUrl($payload['url'] ?? null),
             'tag' => $payload['tag'] ?? null,
-            'unread' => $user->unreadNotifications()->count(),
+            'unread' => ($payload['badge'] ?? true) ? $user->unreadNotifications()->count() : null,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
@@ -83,7 +83,7 @@ class Push
                 'subject' => config('push.subject'),
                 'publicKey' => config('push.public_key'),
                 'privateKey' => config('push.private_key'),
-            ]], ['TTL' => 86400, 'urgency' => 'normal'], new Client(['timeout' => 10, 'allow_redirects' => false]));
+            ]], ['TTL' => 86400, 'urgency' => 'high'], new Client(['timeout' => 10, 'allow_redirects' => false]));
         } catch (\Throwable $e) {
             Log::warning('Push: claves VAPID inválidas: '.$e->getMessage());
             $problems[] = 'Las claves VAPID no son válidas: '.$e->getMessage();
@@ -109,7 +109,7 @@ class Push
             } elseif ($report->isSubscriptionExpired()) {
                 $sub?->delete(); // el navegador ya no la acepta (desinstalaron o revocaron el permiso)
             } else {
-                Log::info('Push no enviado: '.$report->getReason());
+                Log::warning('Push no enviado: '.$report->getReason());
                 $problems[] = mb_substr($report->getReason(), 0, 200);
             }
         }

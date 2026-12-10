@@ -4,12 +4,14 @@ namespace App\Actions\Messaging;
 
 use App\Events\InboxUpdated;
 use App\Events\MessageSent;
+use App\Jobs\PushNewMessage;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use App\Notifications\MentionedInMessage;
 use App\Support\Messaging\Attachments;
 use App\Support\Messaging\Presenter;
+use App\Support\Push;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -62,6 +64,11 @@ class SendMessage
 
         if ($mentions !== []) {
             User::whereIn('id', $mentions)->get()->each(fn (User $u) => $u->notify(new MentionedInMessage($message, $author->name, $conversation->id)));
+        }
+
+        // Push a quienes no fueron mencionados (a esos ya les llega «Te mencionaron»).
+        if (Push::enabled()) {
+            PushNewMessage::dispatch($message->id);
         }
 
         return $message;
