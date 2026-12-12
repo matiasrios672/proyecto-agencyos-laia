@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { ExportButton } from '@/components/ExportButton';
 import AppLayout from '@/layouts/AppLayout';
 import type { Options } from '@/types';
 
@@ -54,11 +55,14 @@ export default function Index({ employees, assignableRoles, invitationHours, can
                 <p className="text-sm text-muted-foreground">
                     Al dar de alta a alguien le llega un correo con un enlace personal (vence en {invitationHours} h) para configurar su contraseña.
                 </p>
-                {can.create && (
-                    <Button onClick={() => setDialog('new')}>
-                        <Plus /> Invitar empleado
-                    </Button>
-                )}
+                <div className="flex shrink-0 gap-2">
+                    <ExportButton dataset="equipo" permission="employees.export" scope="Se exporta el equipo (sin datos bancarios ni de seguridad)." />
+                    {can.create && (
+                        <Button onClick={() => setDialog('new')}>
+                            <Plus /> Invitar empleado
+                        </Button>
+                    )}
+                </div>
             </div>
 
             <Card className="overflow-hidden">

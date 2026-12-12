@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ExportButton } from '@/components/ExportButton';
 import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import type { ClientRow, Options, Paginated, SharedProps } from '@/types';
@@ -202,6 +203,7 @@ export default function Index({ clients, filters, stats, can }: Props) {
                             </button>
                         ))}
                     </div>
+                    <ExportButton dataset="clientes" permission="clients.export" filters={{ q: q || undefined, status: filters.status || undefined }} scope="Se exportan los clientes que ves (con el buscador y el filtro de estado activos)." />
                     {canRestore && (
                         <Link href="/clientes-eliminados"><Button variant="ghost"><Trash2 /> Eliminados</Button></Link>
                     )}

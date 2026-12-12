@@ -10,6 +10,7 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { FinanceTabs } from '@/components/finance/FinanceTabs';
 import { ReminderPanel, type ReminderPanelData } from '@/components/finance/ReminderPanel';
+import { ExportButton } from '@/components/ExportButton';
 import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import type { Options, Paginated, SharedProps } from '@/types';
@@ -136,8 +137,11 @@ function AllInvoices({ invoices, filters, statusOptions, paymentMethods, currenc
                         {Object.entries(statusOptions).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                     </Select>
                 </div>
+                <div className="ml-auto">
+                    <ExportButton dataset="cobros" permission="finance.export" filters={{ q: q || undefined, status: status || undefined, client: filters.client || undefined }} scope="Se exportan los cobros que coinciden con la búsqueda y los filtros actuales." />
+                </div>
                 {can.manage && (
-                    <div className="ml-auto flex gap-2">
+                    <div className="flex gap-2">
                         <Button
                             variant="outline"
                             disabled={generating}

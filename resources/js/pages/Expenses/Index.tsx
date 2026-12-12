@@ -11,6 +11,7 @@ import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { FinanceTabs } from '@/components/finance/FinanceTabs';
+import { ExportButton } from '@/components/ExportButton';
 import AppLayout from '@/layouts/AppLayout';
 import type { Options } from '@/types';
 
@@ -57,7 +58,10 @@ export default function Index({ expenses, monthlyTotals, categories, frequencies
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">Las suscripciones anuales se prorratean por mes. Alimenta la Ganancia Neta Real.</p>
                 </div>
-                {can.manage && <Button onClick={() => setEditing('new')}><Plus /> Nuevo egreso</Button>}
+                <div className="flex gap-2">
+                    <ExportButton dataset="egresos" permission="finance.export" scope="Se exportan todos los egresos y suscripciones." />
+                    {can.manage && <Button onClick={() => setEditing('new')}><Plus /> Nuevo egreso</Button>}
+                </div>
             </div>
 
             <Card className="overflow-hidden">

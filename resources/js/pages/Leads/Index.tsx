@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { Select, Textarea } from '@/components/ui/select';
+import { ExportButton } from '@/components/ExportButton';
 import AppLayout from '@/layouts/AppLayout';
 import { cn } from '@/lib/utils';
 import type { Options, Paginated, SharedProps } from '@/types';
@@ -58,13 +59,16 @@ export default function Index({ leads, filters, statuses, counts, industries, lo
         <AppLayout title="Leads">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm text-muted-foreground">Posibles clientes: cargalos, escribiles y seguí en qué están.</p>
+                <div className="flex flex-wrap gap-2">
+                <ExportButton dataset="leads" permission="leads.export" filters={{ q: search || undefined, status: filters.status || undefined, industry: filters.industry || undefined, location: filters.location || undefined }} scope="Se exportan los leads que coinciden con la búsqueda y los filtros actuales." />
                 {can.create && (
-                    <div className="flex gap-2">
+                    <>
                         {can.edit && <Link href="/leads/ajustes"><Button variant="ghost"><SlidersHorizontal /> Ajustes</Button></Link>}
                         <Button variant="outline" onClick={() => setImporting(true)}><Upload /> Importar CSV</Button>
                         <Button onClick={() => setEditing('new')}><Plus /> Nuevo lead</Button>
-                    </div>
+                    </>
                 )}
+                </div>
             </div>
 
             <div className="mb-4 flex flex-wrap gap-2">

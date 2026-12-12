@@ -29,6 +29,7 @@ return [
             'clients.assign' => 'Asignar y quitar empleados de un cliente',
             'clients.delete' => 'Eliminar clientes (van a la papelera)',
             'clients.restore' => 'Ver la papelera y restaurar clientes',
+            'clients.export' => 'Exportar clientes a Excel o PDF (solo los que puede ver)',
         ],
         'Bóveda de credenciales' => [
             'vault.view' => 'Ver y copiar credenciales',
@@ -70,6 +71,7 @@ return [
             'finance.payouts' => 'Liquidar al equipo',
             'finance.announcements' => 'Crear y enviar comunicados a clientes (para verlos hace falta communications.view)',
             'finance.services' => 'Alta, edición y baja de servicios contratados (montos y reparto)',
+            'finance.export' => 'Exportar cobros y egresos a Excel o PDF',
             'payouts.view_own' => 'Ver mis propias liquidaciones',
         ],
         'Comunicación' => [
@@ -82,6 +84,7 @@ return [
             'employees.deactivate' => 'Dar de baja y reactivar empleados',
             'employees.security' => 'Cambiar contraseñas y restablecer la verificación en dos pasos',
             'employees.bank' => 'Ver y editar datos bancarios de empleados',
+            'employees.export' => 'Exportar el listado del equipo a Excel o PDF (sin datos bancarios ni de seguridad)',
             'employees.presence' => 'Ver quién está activo, ausente o desconectado, la última vez que entró y su ubicación',
         ],
         'Leads' => [
@@ -90,6 +93,7 @@ return [
             'leads.edit' => 'Editar leads, cambiar su estado y programar seguimientos',
             'leads.contact' => 'Enviar correos y WhatsApp a leads',
             'leads.delete' => 'Eliminar leads',
+            'leads.export' => 'Exportar leads a Excel o PDF',
         ],
         'Mensajería' => [
             'messages.use' => 'Usar mensajería y notificaciones',
@@ -106,16 +110,16 @@ return [
     // Permisos por defecto de cada rol (sysadmin pasa por Gate::before).
     'role_defaults' => [
         'dueno' => [
-            'clients.view', 'clients.view_all', 'clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore',
+            'clients.view', 'clients.view_all', 'clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore', 'clients.export',
             'vault.view', 'vault.create', 'vault.edit', 'vault.delete', 'vault.laia', 'vault.laia_manage',
             'content.view', 'content.upload', 'content.status', 'content.share', 'content.delete',
             'tasks.create', 'tasks.edit', 'tasks.delete',
             'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete',
             'catalog.view', 'catalog.manage',
-            'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services',
+            'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services', 'finance.export',
             'communications.view', 'payouts.view_own',
-            'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank',
-            'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete',
+            'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank', 'employees.export',
+            'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete', 'leads.export',
             'messages.use',
             // El CEO tiene todo lo del negocio. Lo técnico (estado del sistema, SMTP, «ver como») queda para el Desarrollador.
             'admin.mail_templates', 'admin.audit', 'admin.permissions', 'admin.settings',
@@ -138,6 +142,10 @@ return [
         'vault.delete' => ['clients.view', 'clients.view_all'],
         'content.view' => ['clients.view', 'clients.view_all'],
         'vault.laia_manage' => ['vault.laia'],
+        'clients.export' => ['clients.view', 'clients.view_all'],
+        'leads.export' => ['leads.view'],
+        'finance.export' => ['finance.view'],
+        'employees.export' => ['employees.view'],
         'content.upload' => ['content.view'],
         'content.status' => ['content.view'],
         'content.share' => ['content.view'],

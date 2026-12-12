@@ -20,6 +20,7 @@ use App\Http\Controllers\CollectionSettingsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LaiaVaultController;
@@ -189,6 +190,12 @@ Route::middleware('auth')->group(function () {
         Route::put('/{item}', [VaultItemController::class, 'update'])->name('update');
         Route::delete('/{item}', [VaultItemController::class, 'destroy'])->name('destroy');
         Route::post('/{item}/revelar', [VaultItemController::class, 'reveal'])->middleware('throttle:30,1')->name('reveal');
+    });
+
+    // Exportar a Excel / PDF eligiendo columnas (cada conjunto valida su propio permiso).
+    Route::prefix('/exportar')->name('exports.')->group(function () {
+        Route::get('/{dataset}/columnas', [ExportController::class, 'columns'])->name('columns');
+        Route::get('/{dataset}', [ExportController::class, 'download'])->middleware('throttle:20,1,exports')->name('download');
     });
 
     // Cuentas de Laia (bóveda interna, sin cliente): ver = vault.laia · gestionar = vault.laia_manage.

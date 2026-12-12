@@ -39,7 +39,7 @@ Dockerfile              imagen de producción (multi-stage)
 Clientes (con equipo asignado y papelera) · Bóveda de credenciales (cifrada con `VAULT_KEY`, o `APP_KEY` si no está; incluye «Cuentas de Laia» para las credenciales internas) · Contenido (grillas con PDF y
 enlaces compartibles) y tableros Kanban · Catálogo de servicios y servicios contratados · Presupuestos (PDF, envío y
 conversión) · Finanzas (facturación mensual automática, cobros, egresos, liquidaciones, recordatorios de mora) ·
-Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones ·
+Exportación a Excel y PDF eligiendo columnas (clientes, leads, cobros, egresos y equipo; un permiso por conjunto) · Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones ·
 Administración (Configuración del sistema, matriz de permisos, estado del sistema) · Seguridad (2FA, recuperación de contraseña).
 
 ## Roles y permisos
