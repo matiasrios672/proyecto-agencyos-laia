@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Support\Settings;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 it('solo ve el estado del equipo quien tiene employees.presence; el resto recibe únicamente el suyo', function () {
     $yo = userWithRole('empleado', ['name' => 'Yo']);
@@ -18,19 +19,21 @@ it('solo ve el estado del equipo quien tiene employees.presence; el resto recibe
         ->and(collect($res->json('users'))->pluck('name'))->toContain('Otro');
 });
 
-it('el CEO no ve el estado del equipo por defecto, y el Desarrollador sí', function () {
+it('el CEO ve el estado del equipo por defecto, y el Desarrollador también', function () {
     userWithRole('empleado', ['name' => 'Otro']);
 
     $ceo = userWithRole('dueno');
-    expect($this->actingAs($ceo)->getJson('/presencia')->json('can_see_team'))->toBeFalse();
+    expect($this->actingAs($ceo)->getJson('/presencia')->json('can_see_team'))->toBeTrue();
 
     $dev = userWithRole('sysadmin');
     expect($this->actingAs($dev)->getJson('/presencia')->json('can_see_team'))->toBeTrue();
 });
 
-it('el CEO no ve la ubicación del equipo sin el permiso', function () {
+it('sin el permiso de presencia no se ve la ubicación del equipo', function () {
     $otro = userWithRole('empleado', ['geo_enabled' => true, 'geo_lat' => -31.73, 'geo_lng' => -60.52, 'geo_timezone' => 'America/Argentina/Cordoba']);
     $ceo = userWithRole('dueno');
+    Role::findByName('dueno')->revokePermissionTo('employees.presence');
+    $ceo = $ceo->fresh();
 
     expect($this->actingAs($ceo)->getJson('/presencia')->json('users'))->toHaveCount(1);
 
@@ -75,11 +78,11 @@ it('el CEO solo reparte permisos que tiene y no toca el rol de CEO', function ()
     $ceo = userWithRole('dueno');
     $emp = userWithRole('empleado');
 
-    // employees.presence no lo tiene el CEO: no lo puede dar a nadie, ni a un rol ni a una persona.
-    $this->actingAs($ceo)->postJson("/admin/permisos/usuario/{$emp->id}", ['permission' => 'employees.presence', 'enabled' => true])->assertForbidden();
-    $this->actingAs($ceo)->postJson('/admin/permisos/rol', ['role' => 'empleado', 'permission' => 'employees.presence', 'enabled' => true])->assertForbidden();
-    $this->actingAs($ceo)->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Equipo', 'enabled' => true])->assertForbidden();
-    expect($emp->fresh()->can('employees.presence'))->toBeFalse();
+    // admin.system no lo tiene el CEO: no lo puede dar a nadie, ni a un rol ni a una persona.
+    $this->actingAs($ceo)->postJson("/admin/permisos/usuario/{$emp->id}", ['permission' => 'admin.system', 'enabled' => true])->assertForbidden();
+    $this->actingAs($ceo)->postJson('/admin/permisos/rol', ['role' => 'empleado', 'permission' => 'admin.system', 'enabled' => true])->assertForbidden();
+    $this->actingAs($ceo)->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Administración', 'enabled' => true])->assertForbidden();
+    expect($emp->fresh()->can('admin.system'))->toBeFalse();
 
     // Lo que sí tiene, lo puede dar.
     $this->actingAs($ceo)->postJson("/admin/permisos/usuario/{$emp->id}", ['permission' => 'leads.view', 'enabled' => true])->assertOk();
@@ -99,18 +102,18 @@ it('el CEO no puede cambiar permisos de otro CEO ni de sí mismo', function () {
     $this->actingAs($ceo)->postJson("/admin/permisos/usuario/{$ceo->id}", ['permission' => 'leads.view', 'enabled' => false])->assertForbidden();
 });
 
-it('el Desarrollador sí puede dar employees.presence y la matriz le marca todo como asignable', function () {
+it('el Desarrollador sí puede dar admin.system y la matriz le marca todo como asignable', function () {
     $dev = userWithRole('sysadmin');
     $ceo = userWithRole('dueno');
 
-    $this->actingAs($dev)->postJson("/admin/permisos/usuario/{$ceo->id}", ['permission' => 'employees.presence', 'enabled' => true])->assertOk();
-    expect($ceo->fresh()->can('employees.presence'))->toBeTrue();
+    $this->actingAs($dev)->postJson("/admin/permisos/usuario/{$ceo->id}", ['permission' => 'admin.system', 'enabled' => true])->assertOk();
+    expect($ceo->fresh()->can('admin.system'))->toBeTrue();
 
     $props = $this->actingAs($dev)->get('/admin/permisos')->viewData('page')['props'];
-    expect($props['grantable'])->toContain('employees.presence')->and($props['lockedRoles'])->toBe([]);
+    expect($props['grantable'])->toContain('admin.system')->and($props['lockedRoles'])->toBe([]);
 
     $ceoProps = $this->actingAs(userWithRole('dueno'))->get('/admin/permisos')->viewData('page')['props'];
-    expect($ceoProps['grantable'])->not->toContain('employees.presence')->and($ceoProps['lockedRoles'])->toBe(['dueno']);
+    expect($ceoProps['grantable'])->not->toContain('admin.system')->and($ceoProps['lockedRoles'])->toBe(['dueno']);
 });
 
 it('la migración deja los permisos nuevos creados', function () {

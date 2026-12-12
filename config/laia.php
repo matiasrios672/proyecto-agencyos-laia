@@ -85,7 +85,7 @@ return [
             'employees.security' => 'Cambiar contraseñas y restablecer la verificación en dos pasos',
             'employees.bank' => 'Ver y editar datos bancarios de empleados',
             'employees.export' => 'Exportar el listado del equipo a Excel o PDF (sin datos bancarios ni de seguridad)',
-            'employees.presence' => 'Ver quién está activo, ausente o desconectado, la última vez que entró y su ubicación',
+            'employees.presence' => 'Ver quién está activo, ausente o desconectado, la última vez que entró y su ubicación (el Desarrollador nunca aparece para quien no lo es)',
         ],
         'Leads' => [
             'leads.view' => 'Ver leads',
@@ -118,7 +118,7 @@ return [
             'catalog.view', 'catalog.manage',
             'finance.view', 'finance.invoices', 'finance.collections', 'finance.expenses', 'finance.payouts', 'finance.announcements', 'finance.services', 'finance.export',
             'communications.view', 'payouts.view_own',
-            'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank', 'employees.export',
+            'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank', 'employees.export', 'employees.presence',
             'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete', 'leads.export',
             'messages.use',
             // El CEO tiene todo lo del negocio. Lo técnico (estado del sistema, SMTP, «ver como») queda para el Desarrollador.

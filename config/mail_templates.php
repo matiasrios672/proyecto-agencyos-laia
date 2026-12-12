@@ -63,27 +63,44 @@ MD,
 
 {servicios}
 
-## Laiá en números
+## Servicios: soluciones integrales para su marca
+
+<x-servicios>
+Gestión de redes sociales | Estrategia, contenido, publicación, pauta y métricas. | redes
+Diseño e identidad visual | Identidad de marca y piezas gráficas coherentes en todos los canales. | diseno
+Desarrollo web y sistemas | Sitios institucionales, tiendas online, sistemas de stock y ventas, y automatizaciones. | web
+Publicidad digital | Campañas en Meta Ads y Google Ads, con optimización y reportes periódicos. | publicidad
+Producción audiovisual | Contenido UGC con storytelling para conectar con su audiencia. | audiovisual
+Cobertura de eventos | Fotografía y video profesionales, listos para publicar. | eventos
+</x-servicios>
+
+> Hacemos que su marca **se note** y **venda** en redes.
+
+## Por qué Laiá
+
+<x-servicios>
+Presencia regional | Equipo radicado en Entre Ríos, con clientes en todo el país.
+Planes a medida | Diseñados para cada empresa, sin plantillas.
+Acompañamiento continuo | Un equipo cercano, presente durante todo el mes.
+Reportes claros | Información simple para evaluar resultados y decidir.
+</x-servicios>
 
 <x-detalle>
-Marcas que confían en nosotras: +14
-Seguidores en la marca más grande: 52,7 mil
+Marcas acompañadas: +14
+Seguidores en la mayor cuenta: 52,7 mil
 Rubros: turismo, moda, gastronomía y cosmética
 Alcance: todo el país, desde Entre Ríos
 </x-detalle>
 
-Somos un equipo chico y eso le conviene: atención personalizada, comunicación directa y una mirada que une estrategia, diseño y contenido.
-
-## Cómo empezamos
+## Cómo comenzamos a trabajar
 
 <x-pasos>
-Diagnóstico estratégico: analizamos marca, audiencia, objetivos y canales.
-Plan de acción: una hoja de ruta con contenido, pauta y métricas.
-Ejecución y optimización: campañas y contenido, ajustados con datos reales.
-Reporte y escalado: reportes claros y oportunidades de mejora.
+Primer contacto: por correo electrónico o WhatsApp.
+Reunión de 15 minutos: sin costo ni compromiso, para conocer su empresa.
+Propuesta a medida: con alcance, plazos y honorarios definidos.
 </x-pasos>
 
-Trabajamos con tres packs (Básico, Intermedio y Premium) y nos adaptamos a lo que su marca necesita.
+Contamos con tres planes adaptables a cada necesidad (Básico, Intermedio y Premium). También es posible contratar servicios en forma individual.
 
 {reunion}
 

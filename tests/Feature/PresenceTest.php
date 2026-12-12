@@ -108,3 +108,39 @@ it('rechaza ubicaciones inválidas', function () {
 it('la autorización de canales en tiempo real no llena la auditoría', function () {
     expect(Audit::shouldLog(Request::create('/broadcasting/auth', 'POST')))->toBeFalse();
 });
+
+it('el CEO ve la presencia del equipo pero nunca la del Desarrollador', function () {
+    $ceo = userWithRole('dueno', ['name' => 'CEO']);
+    $dev = userWithRole('sysadmin', ['name' => 'Dev', 'last_seen_at' => now()]);
+    userWithRole('empleado', ['name' => 'Camila', 'last_seen_at' => now()]);
+
+    $res = $this->actingAs($ceo)->getJson('/presencia')->assertOk();
+
+    expect($res->json('can_see_team'))->toBeTrue()
+        ->and(collect($res->json('users'))->pluck('name')->all())->toContain('Camila')->not->toContain('Dev');
+
+    // El Desarrollador sí se ve a sí mismo y al resto.
+    expect(collect($this->actingAs($dev)->getJson('/presencia')->json('users'))->pluck('name')->all())->toContain('CEO', 'Dev', 'Camila');
+});
+
+it('aunque se le delegue presencia a un empleado, el Desarrollador sigue oculto', function () {
+    $emp = userWithRole('empleado');
+    $emp->givePermissionTo('employees.presence');
+    userWithRole('sysadmin', ['name' => 'Dev']);
+
+    expect(collect($this->actingAs($emp)->getJson('/presencia')->json('users'))->pluck('name')->all())->not->toContain('Dev');
+});
+
+it('agency:recover-access restablece el 2FA y genera una clave temporal, y queda auditado', function () {
+    $ceo = userWithRole('dueno');
+    $ceo->forceFill(['two_factor_secret' => 'x', 'two_factor_confirmed_at' => now()])->save();
+
+    $this->artisan('agency:recover-access', ['email' => $ceo->email, '--reset-2fa' => true, '--new-password' => true])->assertSuccessful();
+
+    $ceo->refresh();
+    expect($ceo->hasTwoFactorEnabled())->toBeFalse()->and($ceo->must_change_password)->toBeTrue();
+    $this->assertDatabaseHas('activity_log', ['log_name' => 'security', 'subject_id' => $ceo->id]);
+
+    $this->artisan('agency:recover-access', ['email' => 'nadie@x.test', '--reset-2fa' => true])->assertFailed();
+    $this->artisan('agency:recover-access', ['email' => $ceo->email])->assertFailed();
+});

@@ -574,7 +574,7 @@ blockquote {
 .signature-name,
 .footer-note,
 .footer-contact {
-    text-align: left;
+    text-align: left !important;
 }
 .signature-hello {
     color: #5a6271;

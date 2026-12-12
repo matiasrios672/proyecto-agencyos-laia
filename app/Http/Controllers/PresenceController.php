@@ -70,12 +70,14 @@ class PresenceController extends Controller
     {
         $viewer = $request->user();
         // Estado (activo / ausente / desconectado), última vez y ubicación del equipo: solo con employees.presence
-        // (el Desarrollador, o quien él habilite). Los demás reciben únicamente su propio estado, para que el latido siga funcionando.
+        // (el CEO y quien el Desarrollador habilite), y nunca incluye al Desarrollador. Los demás reciben únicamente su propio estado, para que el latido siga funcionando.
         $seesTeam = $viewer->can('employees.presence');
 
         $order = ['active' => 0, 'away' => 1, 'offline' => 2];
 
-        $users = User::where('is_active', true)->when(! $seesTeam, fn ($q) => $q->whereKey($viewer->id))->orderBy('name')->get()
+        $users = User::where('is_active', true)->when(! $seesTeam, fn ($q) => $q->whereKey($viewer->id))
+            // El Desarrollador es invisible para el resto: ni estado, ni «última vez», ni ubicación (aunque tengan employees.presence).
+            ->when(! $viewer->isSysadmin(), fn ($q) => $q->whereDoesntHave('roles', fn ($r) => $r->where('name', 'sysadmin')))->orderBy('name')->get()
             ->map(function (User $u) use ($viewer, $seesTeam) {
                 $isMe = $u->id === $viewer->id;
                 $state = self::stateOf($u, $isMe);

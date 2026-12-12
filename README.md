@@ -54,12 +54,14 @@ La autorización se aplica siempre en el servidor (Policies, Gates y middleware 
 | **CEO** | Todo lo del negocio (clientes, bóveda, cuentas de Laia, finanzas, equipo, leads, exportaciones) más auditoría, plantillas de correo, roles/permisos y configuración no técnica. **No** tiene estado del sistema, SMTP/seguridad técnica ni «Ver como». |
 | **Empleado** | Solo los clientes asignados: calendarios, tableros y bóveda del cliente. **No ve precios, packs ni finanzas** salvo que se le den `catalog.view`, `quotes.view` o `finance.view`. |
 
-- `employees.presence`: ver quién está activo / ausente / desconectado, la última vez y la ubicación. Por defecto solo el Desarrollador; los demás reciben únicamente su propio latido.
+- `employees.presence`: ver quién está activo / ausente / desconectado, la última vez y la ubicación. Por defecto la tienen el Desarrollador y el CEO; los demás reciben únicamente su propio latido.
 - Quien gestiona permisos (CEO) **solo puede dar o quitar los que ya tiene**, no toca el rol de CEO ni el del Desarrollador, ni cambia los permisos de otro CEO ni los propios.
 - Plantillas por puesto (matriz → «Por usuario»): *Community manager* (calendarios, tablero y credenciales de redes), *Ventas*, *Administrativo* y *Solo lectura*.
 - Exportar a Excel/PDF: `clients.export`, `leads.export`, `finance.export`, `employees.export` (cada uno exige además poder ver ese módulo). Las columnas disponibles dependen de los permisos; los secretos nunca se exportan.
 - Cuentas de Laia (bóveda interna): `vault.laia` (ver y copiar) y `vault.laia_manage` (agregar, editar, eliminar).
 - La clave de la bóveda se genera con `php artisan vault:generate-key` y se pasa a producción con `vault:rekey` (ver `.env.production.example`).
+- **Cuenta de emergencia:** si la CEO queda bloqueada (2FA perdido, clave olvidada), el Desarrollador la recupera desde Equipo («restablecer 2FA» / cambiar contraseña) o, con acceso al servidor, con `php artisan agency:recover-access email@... --reset-2fa --new-password` (la clave temporal se muestra una sola vez y queda auditado).
+- Presencia: el CEO la ve por defecto, pero **nadie que no sea Desarrollador ve nunca al Desarrollador** (ni estado, ni última vez, ni ubicación).
 - Si la política de 2FA lo exige, Desarrollador y CEO sin 2FA solo acceden al Perfil hasta activarlo.
 
 Chequeo de seguridad: ver `docs/auditoria-seguridad-2026-12.md`.

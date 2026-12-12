@@ -282,16 +282,20 @@ class MailTemplates
                 .'</td></tr></table>'."\n\n";
         }, $text);
 
-        // <x-servicios>Nombre | descripción (uno por línea)</x-servicios> → tarjetas de servicios.
+        // <x-servicios>Nombre | descripción | ícono (opcional) (uno por línea)</x-servicios> → tarjetas de servicios.
+        // El ícono es un PNG de public/brand/mail (redes, diseno, web, publicidad, audiovisual, eventos): los clientes de correo no muestran SVG.
         $text = preg_replace_callback('/<x-servicios>(.*?)<\/x-servicios>/s', function ($m) use ($font, $t) {
             $rows = collect(preg_split('/\R/', trim($m[1])))->map(fn ($line) => trim($line))->filter()->values()
                 ->map(function ($line) use ($font, $t) {
-                    [$name, $about] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+                    [$name, $about, $icon] = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+                    $icon = preg_match('/^[a-z]+$/', $icon) && is_file(public_path("brand/mail/{$icon}.png"))
+                        ? '<td width="58" valign="top" style="width:58px;min-width:58px;padding:0 14px 0 0;"><img src="'.e(rtrim((string) config('app.url'), '/')."/brand/mail/{$icon}.png").'" width="44" height="44" alt="" style="display:block;width:44px;min-width:44px;max-width:44px;height:44px;border:0;"></td>'
+                        : '';
 
-                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="'.$t['serviceRule'].'padding:'.$t['servicePad'].';">'
+                    return '<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="'.$t['serviceRule'].'padding:'.$t['servicePad'].';"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'.$icon.'<td valign="middle">'
                         .'<div style="'.$font.'font-size:15px;font-weight:700;color:#162660;">'.$name.'</div>'
                         .($about !== '' ? '<div style="'.$font.'font-size:13px;line-height:1.55;color:#5b6489;margin-top:3px;">'.$about.'</div>' : '')
-                        .'</td></tr></table></td></tr>';
+                        .'</td></tr></table></td></tr></table></td></tr>';
                 })->implode('');
 
             return $rows === '' ? '' : "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 14px;">'.$rows.'</table>'."\n\n";

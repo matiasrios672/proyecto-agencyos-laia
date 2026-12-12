@@ -239,3 +239,12 @@ it('los estilos anteriores siguen disponibles y no muestran la portada nueva', f
     Settings::set('mail.style', 'inexistente');
     expect(MailStyle::key())->toBe('institucional');   // un valor inválido cae al predeterminado
 });
+
+it('el correo a leads trae los seis servicios con su ícono PNG (no SVG: los clientes de correo no lo muestran)', function () {
+    $html = MailTemplates::html('lead.outreach', MailTemplates::sampleVars('lead.outreach'));
+
+    foreach (['redes', 'diseno', 'web', 'publicidad', 'audiovisual', 'eventos'] as $icon) {
+        expect($html)->toContain("/brand/mail/{$icon}.png")->and(public_path("brand/mail/{$icon}.png"))->toBeFile();
+    }
+    expect($html)->toContain('Gestión de redes sociales')->toContain('Cobertura de eventos')->not->toContain('<svg');
+});
