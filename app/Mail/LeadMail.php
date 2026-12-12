@@ -61,6 +61,7 @@ class LeadMail extends TemplateMail
         return new Content(markdown: 'mail.template', with: [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'ctaUrl' => $rendered['cta_url'] ?? null,
             'hero' => $rendered['hero'],
             'unsubscribeUrl' => $this->unsubscribeUrl(),
         ]);

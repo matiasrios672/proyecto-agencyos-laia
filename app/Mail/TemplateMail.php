@@ -43,6 +43,7 @@ abstract class TemplateMail extends Mailable implements ShouldQueue
         return new Content(markdown: 'mail.template', with: [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'ctaUrl' => $rendered['cta_url'] ?? null,
             'hero' => $rendered['hero'],
         ]);
     }

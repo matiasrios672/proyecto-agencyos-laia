@@ -1,4 +1,4 @@
-@props(['motive' => null, 'hero' => null, 'unsubscribeUrl' => null])
+@props(['motive' => null, 'hero' => null, 'unsubscribeUrl' => null, 'ctaUrl' => null])
 <x-mail::layout :preheader="$hero['subtitle'] ?? null">
 {{-- Header --}}
 <x-slot:header>
@@ -19,6 +19,10 @@
 
 {{-- Atención por WhatsApp según el motivo del correo --}}
 @php($wa = \App\Support\Brand::whatsapp($motive))
+{{-- Si el correo trae su propio enlace de reunión (agenda online), el bloque de cierre apunta ahí. --}}
+@if ($ctaUrl)
+@php($wa = array_merge($wa ?? \App\Support\Brand::MOTIVES[$motive ?? 'lead'], ['url' => $ctaUrl, 'label' => 'Coordinar una reunión']))
+@endif
 @if ($wa)
 <x-slot:cta>
 <x-mail::cta :wa="$wa" />

@@ -7,7 +7,7 @@
 <p class="cta-eyebrow" style="color:#DCE8F8;">Próximo paso</p>
 <p class="cta-title" style="color:#FFFFFF;">{{ $wa['title'] }}</p>
 <p class="cta-text" style="color:#DCE8F8;">{{ $wa['text'] }}</p>
-<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener" style="background-color:#FFFFFF;color:#162660;">Escribirnos por WhatsApp &rarr;</a>
+<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener" style="background-color:#FFFFFF;color:#162660;">{{ $wa['label'] ?? 'Escribirnos por WhatsApp' }} &rarr;</a>
 </td>
 </tr>
 </table>
@@ -17,7 +17,7 @@
 <td class="cta-cell" align="left">
 <p class="cta-title">{{ $wa['title'] }}</p>
 <p class="cta-text">{{ $wa['text'] }}</p>
-<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener">Escribirnos por WhatsApp &rarr;</a>
+<a href="{{ $wa['url'] }}" class="cta-link" target="_blank" rel="noopener">{{ $wa['label'] ?? 'Escribirnos por WhatsApp' }} &rarr;</a>
 </td>
 </tr>
 </table>

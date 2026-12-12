@@ -23,8 +23,8 @@ class Brand
             'message' => 'Hola Laia, les escribo por un pago.',
         ],
         'lead' => [
-            'title' => '¿Prefiere conversarlo por WhatsApp?',
-            'text' => 'Escríbanos y le contamos cómo trabajamos.',
+            'title' => 'Coordinemos una reunión',
+            'text' => 'Será un gusto conocer su proyecto y acercarle una propuesta pensada para su empresa.',
             'message' => 'Hola Laia, me llegó su correo y quiero saber más.',
         ],
         'support' => [

@@ -30,6 +30,7 @@ class TemplatePreviewMail extends Mailable
         return new Content(markdown: 'mail.template', with: [
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
+            'ctaUrl' => $rendered['cta_url'] ?? null,
             'hero' => $rendered['hero'],
             'unsubscribeUrl' => $this->templateKey === 'lead.outreach' ? '#' : null,
         ]);

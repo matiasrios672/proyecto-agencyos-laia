@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\LeadMessage;
+
 /**
  * Plantillas de correo de Agency OS: valores por defecto. El Superadministrador puede editar asunto y cuerpo,
  * y activar o desactivar cada correo desde Administración → Plantillas de correo (se guarda en `mail_templates`).
@@ -63,17 +65,6 @@ MD,
 
 {servicios}
 
-## Servicios: soluciones integrales para su marca
-
-<x-servicios>
-Gestión de redes sociales | Estrategia, contenido, publicación, pauta y métricas. | redes
-Diseño e identidad visual | Identidad de marca y piezas gráficas coherentes en todos los canales. | diseno
-Desarrollo web y sistemas | Sitios institucionales, tiendas online, sistemas de stock y ventas, y automatizaciones. | web
-Publicidad digital | Campañas en Meta Ads y Google Ads, con optimización y reportes periódicos. | publicidad
-Producción audiovisual | Contenido UGC con storytelling para conectar con su audiencia. | audiovisual
-Cobertura de eventos | Fotografía y video profesionales, listos para publicar. | eventos
-</x-servicios>
-
 > Hacemos que su marca **se note** y **venda** en redes.
 
 ## Por qué Laiá
@@ -85,12 +76,10 @@ Acompañamiento continuo | Un equipo cercano, presente durante todo el mes.
 Reportes claros | Información simple para evaluar resultados y decidir.
 </x-servicios>
 
-<x-detalle>
-Marcas acompañadas: +14
-Seguidores en la mayor cuenta: 52,7 mil
-Rubros: turismo, moda, gastronomía y cosmética
-Alcance: todo el país, desde Entre Ríos
-</x-detalle>
+<x-cifras>
++14 | Marcas acompañadas
+52,7 mil | Seguidores en la mayor cuenta
+</x-cifras>
 
 ## Cómo comenzamos a trabajar
 
@@ -100,7 +89,7 @@ Reunión de 15 minutos: sin costo ni compromiso, para conocer su empresa.
 Propuesta a medida: con alcance, plazos y honorarios definidos.
 </x-pasos>
 
-Contamos con tres planes adaptables a cada necesidad (Básico, Intermedio y Premium). También es posible contratar servicios en forma individual.
+Contamos con tres planes adaptables a cada necesidad, y también es posible contratar servicios en forma individual.
 
 {reunion}
 
@@ -109,10 +98,10 @@ MD,
             'variables' => [
                 'nombre' => ['label' => 'Nombre del lead', 'sample' => 'Estudio Rivera'],
                 'asunto' => ['label' => 'Asunto escrito al enviar', 'sample' => 'Estudio Rivera: presentación de Laia'],
-                'titulo' => ['label' => 'Titular escrito al enviar', 'sample' => 'Una comunicación a la altura de su trabajo'],
-                'bajada' => ['label' => 'Bajada escrita al enviar', 'sample' => 'Un estudio creativo digital a su servicio.'],
-                'mensaje' => ['label' => 'Mensaje escrito al enviar', 'sample' => "Hola Estudio Rivera,\n\nEstos son algunos de los servicios con los que podemos ayudarlos:"],
-                'servicios' => ['label' => 'Servicios elegidos del catálogo', 'sample' => "<x-servicios>\nRedes sociales | Contenido y gestión mensual.\nIdentidad visual | Logo, colores y piezas.\n</x-servicios>", 'raw' => true],
+                'titulo' => ['label' => 'Titular escrito al enviar', 'sample' => 'Comunicación digital profesional para su empresa'],
+                'bajada' => ['label' => 'Bajada escrita al enviar', 'sample' => 'Estrategia, contenido, diseño y desarrollo web para que su marca gane visibilidad, genere consultas y concrete ventas.'],
+                'mensaje' => ['label' => 'Mensaje escrito al enviar', 'sample' => "Estimados:\n\nNos dirigimos a ustedes en nombre de **Laiá Estudio Creativo Digital**, un estudio de Entre Ríos que acompaña a empresas, comercios y profesionales de todo el país en su comunicación digital.\n\nUna presencia cuidada en redes sociales y en la web permite llegar a nuevos clientes, transmitir confianza y convertir el interés en consultas y ventas."],
+                'servicios' => ['label' => 'Servicios (los elegidos del catálogo o, si no se elige ninguno, todos)', 'sample' => LeadMessage::sampleServices(), 'raw' => true],
                 'reunion' => ['label' => 'Botón para coordinar una reunión', 'sample' => '[[boton: Coordinar una reunión | https://agencyos.example.com/agenda]]', 'raw' => true],
             ],
         ],

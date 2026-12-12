@@ -149,6 +149,14 @@ class MailTemplates
     {
         $def = self::definition($key);
         $current = self::current($key);
+
+        // El botón de reunión del correo a leads no va suelto en el texto: es el llamado a la acción del bloque azul de cierre
+        // (así hay un solo pedido al final, no un botón y otro bloque de WhatsApp repitiendo lo mismo).
+        $ctaUrl = null;
+        if ($key === 'lead.outreach' && preg_match('/\[\[boton:[^|\]]*\|\s*([^\]\s]+)\s*\]\]/', (string) ($vars['reunion'] ?? ''), $mm)) {
+            $ctaUrl = $mm[1];
+            $vars['reunion'] = '';
+        }
         $values = self::values($key, $vars);
         $raw = collect($def['variables'])->filter(fn ($v) => ! empty($v['raw']))->keys()->all();
 
@@ -159,7 +167,7 @@ class MailTemplates
         [$hero, $bodyText] = self::hero($bodyText);
         $bodyText = self::components($bodyText);
 
-        return ['subject' => $subjectText, 'body' => $bodyText, 'motive' => $def['motive'], 'hero' => $hero];
+        return ['subject' => $subjectText, 'body' => $bodyText, 'motive' => $def['motive'], 'hero' => $hero, 'cta_url' => $ctaUrl];
     }
 
     /** HTML final del correo (con estilos en línea), tal como lo recibe la persona. */
@@ -171,6 +179,7 @@ class MailTemplates
             'bodyMarkdown' => $rendered['body'],
             'motive' => $rendered['motive'],
             'hero' => $rendered['hero'],
+            'ctaUrl' => $rendered['cta_url'],
             // Vista previa: el correo a leads se muestra con su pie de baja, como llega de verdad.
             'unsubscribeUrl' => $key === 'lead.outreach' ? '#' : null,
         ]);
@@ -280,6 +289,23 @@ class MailTemplates
                 .'<div class="stat-value" style="font-family:'.$t['statFont'].';font-size:36px;font-weight:'.$t['statWeight'].';letter-spacing:-0.5px;line-height:1.2;color:'.$t['statValue'].';margin-top:6px;">'.$value.'</div>'
                 .($note !== '' ? '<div style="'.$font.'font-size:13px;color:'.$t['statNote'].';margin-top:6px;">'.$note.'</div>' : '')
                 .'</td></tr></table>'."\n\n";
+        }, $text);
+
+        // <x-cifras>valor | etiqueta (una por línea)</x-cifras> → cifras grandes en columnas.
+        $text = preg_replace_callback('/<x-cifras>(.*?)<\/x-cifras>/s', function ($m) use ($font, $t) {
+            $cells = collect(preg_split('/\R/', trim($m[1])))->map(fn ($l) => trim($l))->filter()->values()->take(4)
+                ->map(function ($line) use ($font, $t) {
+                    [$value, $label] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+
+                    return '<td align="center" valign="top" style="'.$t['statBox'].'padding:20px 12px;">'
+                        .'<div style="font-family:'.$t['statFont'].';font-size:32px;font-weight:'.$t['statWeight'].';letter-spacing:-0.5px;line-height:1.15;color:'.$t['statValue'].';">'.$value.'</div>'
+                        .'<div style="'.$font.'font-size:12px;line-height:1.4;color:'.$t['statNote'].';margin-top:6px;">'.$label.'</div></td>';
+                });
+            if ($cells->isEmpty()) {
+                return '';
+            }
+
+            return "\n\n".'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px;border-collapse:separate;border-spacing:8px 0;"><tr>'.$cells->implode('').'</tr></table>'."\n\n";
         }, $text);
 
         // <x-servicios>Nombre | descripción | ícono (opcional) (uno por línea)</x-servicios> → tarjetas de servicios.
