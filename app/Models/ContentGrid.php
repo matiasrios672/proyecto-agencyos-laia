@@ -47,6 +47,6 @@ class ContentGrid extends Model
     /** Nombre seguro para descargar (no sale del archivo subido, así que no puede inyectar nada en los headers). */
     public function downloadName(): string
     {
-        return 'Grilla-'.Str::slug($this->client?->displayName() ?? 'cliente').'-'.$this->month->format('Y-m').'.pdf';
+        return 'Calendario-'.Str::slug($this->client?->displayName() ?? 'cliente').'-'.$this->month->format('Y-m').'.pdf';
     }
 }

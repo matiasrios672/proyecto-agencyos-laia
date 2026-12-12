@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Grillas de contenido de demostración. Los PDF se generan acá con dompdf (válidos y con la marca de Laia):
- * no hay binarios en el repositorio. Cada cliente queda con un historial distinto; algunos NO tienen la grilla
+ * Calendarios de contenido de demostración. Los PDF se generan acá con dompdf (válidos y con la marca de Laia):
+ * no hay binarios en el repositorio. Cada cliente queda con un historial distinto; algunos NO tienen el calendario
  * del mes en curso, para que el panorama de "pendientes" muestre algo.
  */
 class ContentSeeder extends Seeder
@@ -26,7 +26,7 @@ class ContentSeeder extends Seeder
         $statuses = [ContentStatus::EnCurso, ContentStatus::Aprobado, ContentStatus::EnviadoCliente, ContentStatus::RevisionInterna, ContentStatus::Borrador];
 
         foreach (Client::where('is_active', true)->orderBy('id')->get() as $i => $client) {
-            // Los clientes en posiciones 2 y 5 quedan sin la grilla del mes en curso (pendientes).
+            // Los clientes en posiciones 2 y 5 quedan sin el calendario del mes en curso (pendientes).
             $months = [2, 1, 0];
             if (in_array($i, [2, 5], true)) {
                 $months = [3, 2, 1];
@@ -42,9 +42,9 @@ class ContentSeeder extends Seeder
                 ContentGrid::create([
                     'client_id' => $client->id,
                     'month' => $month,
-                    'title' => 'Grilla de contenido — '.ucfirst($month->copy()->locale('es')->translatedFormat('F Y')),
+                    'title' => 'Calendario de contenido — '.ucfirst($month->copy()->locale('es')->translatedFormat('F Y')),
                     'file_path' => $path,
-                    'original_name' => 'Grilla '.Str::slug($client->displayName()).' '.$month->format('m-Y').' (Canva).pdf',
+                    'original_name' => 'Calendario '.Str::slug($client->displayName()).' '.$month->format('m-Y').' (Canva).pdf',
                     'size' => strlen($pdf),
                     'status' => $status,
                     'notes' => $back === 0 && $status === ContentStatus::RevisionInterna ? 'Falta confirmar las fechas de los sorteos.' : null,
@@ -79,7 +79,7 @@ class ContentSeeder extends Seeder
           th { text-align: left; background: #eef0f9; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; padding: 8px; color: #5b6489; }
           td { padding: 10px 8px; border-bottom: 1px solid #e0e4f1; font-size: 12px; }
         </style></head><body>
-          <div class="band"><small>Laia · Estudio Creativo Digital</small><h1>Grilla de contenido — {$label}</h1><div>{$client->displayName()}</div></div>
+          <div class="band"><small>Laia · Estudio Creativo Digital</small><h1>Calendario de contenido — {$label}</h1><div>{$client->displayName()}</div></div>
           <div class="line"></div>
           <div class="body"><p>Plan de publicaciones del mes (documento de demostración).</p>
             <table><tr><th>Fecha</th><th>Canal</th><th>Pieza</th></tr>{$rows}</table></div>

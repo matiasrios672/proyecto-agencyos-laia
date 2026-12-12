@@ -35,7 +35,7 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
     const setFilter = (next: Partial<Props['filters']>) =>
         router.get('/contenido', { ...filters, ...next }, { preserveState: true, replace: true });
 
-    // Las grillas ya vienen ordenadas (mes en curso primero); se agrupan por mes para leerlas mejor.
+    // Los calendarios ya vienen ordenados (mes en curso primero); se agrupan por mes para leerlos mejor.
     const groups = useMemo(() => {
         const map = new Map<string, { label: string; items: ContentGridItem[] }>();
         grids.data.forEach((g) => {
@@ -55,11 +55,11 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="font-display text-2xl font-extrabold tracking-tight">Contenido</h2>
-                    <p className="text-sm text-muted-foreground">Grillas mensuales de tus clientes: qué falta cargar, qué está en revisión y qué ya se aprobó.</p>
+                    <p className="text-sm text-muted-foreground">Calendarios mensuales de tus clientes: qué falta cargar, qué está en revisión y qué ya se aprobó.</p>
                 </div>
                 {can.manage && (
                     <Button onClick={() => openUpload()}>
-                        <Upload /> Subir grilla
+                        <Upload /> Subir calendario
                     </Button>
                 )}
             </div>
@@ -72,7 +72,7 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
                             Pendientes de {currentMonth.label}
                         </CardTitle>
                         <CardDescription>
-                            {missing.length === 0 ? 'Todos tus clientes tienen su grilla del mes cargada.' : `${missing.length} ${missing.length === 1 ? 'cliente todavía no tiene' : 'clientes todavía no tienen'} la grilla del mes.`}
+                            {missing.length === 0 ? 'Todos tus clientes tienen su calendario del mes cargado.' : `${missing.length} ${missing.length === 1 ? 'cliente todavía no tiene' : 'clientes todavía no tienen'} el calendario del mes.`}
                         </CardDescription>
                     </div>
                 </CardHeader>
@@ -84,7 +84,7 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
                                     <span className="font-medium">{c.name}</span>
                                     {can.manage && (
                                         <Button size="sm" variant="outline" onClick={() => openUpload({ clientId: c.id, month: currentMonth.value })}>
-                                            <Upload /> Subir grilla
+                                            <Upload /> Subir calendario
                                         </Button>
                                     )}
                                 </li>
@@ -126,8 +126,8 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
                     <Card>
                         <EmptyState
                             icon={FileStack}
-                            title={filtered ? 'Sin resultados' : 'Todavía no hay grillas'}
-                            description={filtered ? 'Probá con otros filtros.' : 'Subí la primera grilla de un cliente para empezar.'}
+                            title={filtered ? 'Sin resultados' : 'Todavía no hay calendarios'}
+                            description={filtered ? 'Probá con otros filtros.' : 'Subí el primer calendario de un cliente para empezar.'}
                         />
                     </Card>
                 ) : (
@@ -172,8 +172,8 @@ export default function Index({ grids, filters, statusOptions, clients, missing,
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(o) => !o && setDeleting(null)}
-                title="¿Eliminar esta grilla?"
-                description={`Se elimina la grilla de ${deleting?.client.name ?? ''} (${deleting?.month_label ?? ''}) y su PDF. Los enlaces ya compartidos dejan de funcionar. No se puede deshacer.`}
+                title="¿Eliminar este calendario?"
+                description={`Se elimina el calendario de ${deleting?.client.name ?? ''} (${deleting?.month_label ?? ''}) y su PDF. Los enlaces ya compartidos dejan de funcionar. No se puede deshacer.`}
                 confirmLabel="Eliminar"
                 destructive
                 busy={busy}

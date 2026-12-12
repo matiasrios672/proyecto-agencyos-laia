@@ -39,12 +39,12 @@ return [
             'vault.laia' => 'Ver y copiar las cuentas de Laia (redes, hosting, banco…)',
             'vault.laia_manage' => 'Agregar, editar y eliminar cuentas de Laia',
         ],
-        'Grillas de contenido' => [
-            'content.view' => 'Ver grillas, tableros y «Mis tareas»',
-            'content.upload' => 'Subir grillas (PDF)',
-            'content.status' => 'Cambiar el estado de una grilla',
-            'content.share' => 'Compartir grillas con un enlace',
-            'content.delete' => 'Eliminar grillas',
+        'Calendarios de contenido' => [
+            'content.view' => 'Ver calendarios, tableros y «Mis tareas»',
+            'content.upload' => 'Subir calendarios (PDF)',
+            'content.status' => 'Cambiar el estado de un calendario',
+            'content.share' => 'Compartir calendarios con un enlace',
+            'content.delete' => 'Eliminar calendarios',
         ],
         'Tareas (tableros)' => [
             'tasks.create' => 'Crear tarjetas',
@@ -180,7 +180,7 @@ return [
     'presets' => [
         'community_manager' => [
             'label' => 'Community manager',
-            'description' => 'Grillas y tarjetas de los clientes que tiene asignados, credenciales de redes y mensajería.',
+            'description' => 'Calendarios y tarjetas de los clientes que tiene asignados, credenciales de redes y mensajería.',
             'permissions' => ['clients.view', 'vault.view', 'content.view', 'content.upload', 'content.status', 'content.share', 'tasks.create', 'tasks.edit', 'tasks.delete', 'payouts.view_own', 'messages.use'],
         ],
         'ventas' => [
@@ -195,7 +195,7 @@ return [
         ],
         'solo_lectura' => [
             'label' => 'Solo lectura',
-            'description' => 'Puede mirar clientes, grillas, presupuestos, catálogo y leads, pero no cambiar nada.',
+            'description' => 'Puede mirar clientes, calendarios, presupuestos, catálogo y leads, pero no cambiar nada.',
             'permissions' => ['clients.view_all', 'content.view', 'quotes.view', 'catalog.view', 'leads.view', 'messages.use'],
         ],
     ],

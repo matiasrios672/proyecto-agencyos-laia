@@ -38,7 +38,7 @@ class UploadContentGridRequest extends FormRequest
     {
         return [
             'month.regex' => 'Elegí un mes válido (por ejemplo 2026-11).',
-            'file.required' => 'Elegí el PDF de la grilla.',
+            'file.required' => 'Elegí el PDF del calendario.',
             'file.mimes' => 'El archivo tiene que ser un PDF.',
             'file.max' => 'El PDF no puede pesar más de 25 MB.',
             'file.uploaded' => 'No se pudo subir el archivo. Revisá que no pese más de 25 MB e intentá de nuevo.',

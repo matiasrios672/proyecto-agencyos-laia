@@ -14,7 +14,7 @@ export interface UploadTarget {
     month?: string;
     title?: string;
     notes?: string | null;
-    /** El usuario eligió "Reemplazar" sobre una grilla existente: el mes queda fijo y no se vuelve a preguntar. */
+    /** El usuario eligió "Reemplazar" sobre un calendario existente: el mes queda fijo y no se vuelve a preguntar. */
     replacing?: boolean;
 }
 
@@ -68,13 +68,13 @@ export function UploadGridDialog({ open, onClose, clients, fixedClient, defaultM
         e?.preventDefault();
         const id = clientId || fixedClient?.id;
         if (!id) return setLocalError('Elegí el cliente.');
-        if (!form.data.file) return setLocalError('Elegí el PDF de la grilla.');
+        if (!form.data.file) return setLocalError('Elegí el PDF del calendario.');
         form.transform((d) => ({ ...d, replace: replace || replacing }));
         form.post(`/clientes/${id}/contenido`, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => onClose(),
-            // Ya había una grilla de ese mes: no se pisa sin preguntar.
+            // Ya había un calendario de ese mes: no se pisa sin preguntar.
             onError: (errors) => setNeedsReplace(Boolean(errors.replace)),
         });
     };
@@ -87,11 +87,11 @@ export function UploadGridDialog({ open, onClose, clients, fixedClient, defaultM
             <DialogContent className="max-w-xl">
                 <form onSubmit={submit(false)} className="flex min-h-0 flex-col">
                     <DialogHeader>
-                        <DialogTitle>{replacing ? 'Reemplazar grilla' : 'Subir grilla de contenido'}</DialogTitle>
+                        <DialogTitle>{replacing ? 'Reemplazar calendario' : 'Subir calendario de contenido'}</DialogTitle>
                         <DialogDescription>
                             {replacing
-                                ? 'El PDF nuevo reemplaza al actual (se borra) y la grilla vuelve a “Borrador”, porque una aprobación no vale para otro archivo.'
-                                : `PDF armado en Canva, de hasta ${MAX_MB} MB. Hay una grilla por cliente y por mes.`}
+                                ? 'El PDF nuevo reemplaza al actual (se borra) y el calendario vuelve a “Borrador”, porque una aprobación no vale para otro archivo.'
+                                : `PDF armado en Canva, de hasta ${MAX_MB} MB. Hay un calendario por cliente y por mes.`}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogBody>
@@ -174,7 +174,7 @@ export function UploadGridDialog({ open, onClose, clients, fixedClient, defaultM
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
                         <Button type="submit" disabled={form.processing}>
-                            {form.processing ? <Loader2 className="animate-spin" /> : <Upload />} {replacing ? 'Reemplazar' : 'Subir grilla'}
+                            {form.processing ? <Loader2 className="animate-spin" /> : <Upload />} {replacing ? 'Reemplazar' : 'Subir calendario'}
                         </Button>
                     </DialogFooter>
                 </form>

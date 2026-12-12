@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Grillas mensuales de contenido (PDF de Canva): una por cliente y mes. */
+/** Calendarios mensuales de contenido (PDF de Canva): uno por cliente y mes. */
 class ContentGridController extends Controller
 {
     public function __construct(private readonly PdfStorage $pdfs) {}
@@ -53,7 +53,7 @@ class ContentGridController extends Controller
             'statusOptions' => ContentStatus::options(),
             'clients' => $visible()->orderBy('business_name')->get(['id', 'business_name', 'trade_name'])
                 ->map(fn (Client $c) => ['id' => $c->id, 'name' => $c->displayName()]),
-            // Clientes activos que todavía no tienen la grilla del mes en curso.
+            // Clientes activos que todavía no tienen el calendario del mes en curso.
             'missing' => $visible()->whereDoesntHave('contentGrids', fn ($q) => $q->whereDate('month', $current))
                 ->orderBy('business_name')->get(['id', 'business_name', 'trade_name'])
                 ->map(fn (Client $c) => ['id' => $c->id, 'name' => $c->displayName()]),
@@ -62,7 +62,7 @@ class ContentGridController extends Controller
         ]);
     }
 
-    /** Grillas de un cliente. */
+    /** Calendarios de un cliente. */
     public function clientIndex(Request $request, Client $client): Response
     {
         Gate::authorize('viewForClient', [ContentGrid::class, $client]);
@@ -87,7 +87,7 @@ class ContentGridController extends Controller
 
         $grid = $store->handle($client, $request->user(), $request->validated(), $request->file('file'), $request->boolean('replace'));
 
-        return back()->with('success', "Grilla de {$grid->monthLabel()} guardada.");
+        return back()->with('success', "Calendario de {$grid->monthLabel()} guardado.");
     }
 
     public function updateStatus(Request $request, ContentGrid $grid): RedirectResponse
@@ -103,7 +103,7 @@ class ContentGridController extends Controller
 
         $grid->forceFill([
             'status' => $to,
-            // La aprobación se registra al aprobar y se pierde si la grilla vuelve a una etapa previa.
+            // La aprobación se registra al aprobar y se pierde si el calendario vuelve a una etapa previa.
             // "En curso" es posterior a "aprobado": conserva la fecha de aprobación que ya tenía.
             'approved_at' => match ($to) {
                 ContentStatus::Aprobado => now(),
@@ -114,7 +114,7 @@ class ContentGridController extends Controller
 
         activity('content')->performedOn($grid)->causedBy($request->user())
             ->withProperties(['from' => $from->value, 'to' => $to->value, 'client_id' => $grid->client_id])
-            ->log('Estado de la grilla modificado');
+            ->log('Estado del calendario modificado');
 
         return back()->with('success', "Estado: {$to->label()}.");
     }
@@ -129,9 +129,9 @@ class ContentGridController extends Controller
 
         activity('content')->performedOn($grid)->causedBy($request->user())
             ->withProperties(['client_id' => $grid->client_id, 'month' => $grid->month->format('Y-m')])
-            ->log('Grilla de contenido eliminada');
+            ->log('Calendario de contenido eliminado');
 
-        return back()->with('success', 'Grilla eliminada.');
+        return back()->with('success', 'Calendario eliminado.');
     }
 
     /** PDF para el visor del modal (inline) o para descargar (?download=1). Solo con sesión y permiso. */
@@ -148,7 +148,7 @@ class ContentGridController extends Controller
         return $this->fileResponse($grid, false);
     }
 
-    /** Registra que la grilla se compartió. Por WhatsApp, además, pasa a "enviado al cliente" si todavía no lo estaba. */
+    /** Registra que el calendario se compartió. Por WhatsApp, además, pasa a "enviado al cliente" si todavía no lo estaba. */
     public function share(Request $request, ContentGrid $grid): RedirectResponse
     {
         Gate::authorize('share', $grid);
@@ -163,7 +163,7 @@ class ContentGridController extends Controller
 
         activity('content')->performedOn($grid)->causedBy($request->user())
             ->withProperties(['channel' => $data['channel'], 'client_id' => $grid->client_id])
-            ->log($data['channel'] === 'whatsapp' ? 'Grilla compartida por WhatsApp' : 'Enlace de la grilla copiado');
+            ->log($data['channel'] === 'whatsapp' ? 'Calendario compartido por WhatsApp' : 'Enlace del calendario copiado');
 
         return back();
     }
@@ -203,7 +203,7 @@ class ContentGridController extends Controller
             // El enlace firmado y el de WhatsApp solo se entregan a quien puede compartir.
             'share_url' => $manage ? $signed : null,
             'whatsapp_url' => $manage && $phone !== '' ? 'https://wa.me/'.$phone.'?text='.rawurlencode(
-                "¡Hola {$g->client?->displayName()}! Te comparto la grilla de contenido de {$g->monthLabel()} de Laia Estudio Creativo Digital: {$signed}"
+                "¡Hola {$g->client?->displayName()}! Te comparto el calendario de contenido de {$g->monthLabel()} de Laia Estudio Creativo Digital: {$signed}"
             ) : null,
             'can' => ['manage' => $manage],
         ];

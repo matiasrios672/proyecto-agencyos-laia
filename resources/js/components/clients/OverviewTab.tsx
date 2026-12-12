@@ -108,9 +108,9 @@ export function OverviewTab({ client, overview, links, canFinance }: Props) {
             )}
 
             {grids !== null && (
-                <Block icon={FileStack} title="Grillas de contenido" href={`${base}/contenido`} linkLabel="Ver todas">
+                <Block icon={FileStack} title="Calendarios de contenido" href={`${base}/contenido`} linkLabel="Ver todos">
                     {grids.length === 0 ? (
-                        <Empty>Todavía no hay grillas cargadas.</Empty>
+                        <Empty>Todavía no hay calendarios cargados.</Empty>
                     ) : (
                         <ul className="divide-y">
                             {grids.map((g) => (

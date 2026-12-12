@@ -41,12 +41,12 @@ export default function Client({ client, grids, statusOptions, currentMonth, has
 
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="font-display text-2xl font-extrabold tracking-tight">Grillas de contenido</h2>
+                    <h2 className="font-display text-2xl font-extrabold tracking-tight">Calendarios de contenido</h2>
                     <p className="text-sm text-muted-foreground">Un PDF por mes, armado en Canva. Se revisa, se envía al cliente y se aprueba desde acá.</p>
                 </div>
                 {can.manage && (
                     <Button onClick={() => openUpload()}>
-                        <Upload /> Subir grilla
+                        <Upload /> Subir calendario
                     </Button>
                 )}
             </div>
@@ -55,7 +55,7 @@ export default function Client({ client, grids, statusOptions, currentMonth, has
                 <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm">
                     <p className="flex items-center gap-2.5">
                         <CalendarPlus className="size-4 shrink-0 text-warning" />
-                        Todavía no hay grilla de <strong>{currentMonth.label}</strong> para {client.name}.
+                        Todavía no hay calendario de <strong>{currentMonth.label}</strong> para {client.name}.
                     </p>
                     {can.manage && (
                         <Button size="sm" variant="outline" onClick={() => openUpload({ month: currentMonth.value })}>
@@ -69,8 +69,8 @@ export default function Client({ client, grids, statusOptions, currentMonth, has
                 {grids.length === 0 ? (
                     <EmptyState
                         icon={FileStack}
-                        title="Todavía no hay grillas"
-                        description={can.manage ? 'Subí el PDF del mes que armaste en Canva para empezar el seguimiento.' : 'Cuando se suba la grilla del mes, la vas a ver acá.'}
+                        title="Todavía no hay calendarios"
+                        description={can.manage ? 'Subí el PDF del mes que armaste en Canva para empezar el seguimiento.' : 'Cuando se suba el calendario del mes, lo vas a ver acá.'}
                     />
                 ) : (
                     <ul className="divide-y">
@@ -93,8 +93,8 @@ export default function Client({ client, grids, statusOptions, currentMonth, has
             <ConfirmDialog
                 open={deleting !== null}
                 onOpenChange={(o) => !o && setDeleting(null)}
-                title="¿Eliminar esta grilla?"
-                description={`Se elimina la grilla de ${deleting?.month_label ?? ''} y su PDF. Los enlaces que ya compartiste dejan de funcionar. No se puede deshacer.`}
+                title="¿Eliminar este calendario?"
+                description={`Se elimina el calendario de ${deleting?.month_label ?? ''} y su PDF. Los enlaces que ya compartiste dejan de funcionar. No se puede deshacer.`}
                 confirmLabel="Eliminar"
                 destructive
                 busy={busy}

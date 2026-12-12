@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\Route;
 
 // Rutas del módulo "content". Incluido desde routes/web.php.
 
-// ── Grillas mensuales de contenido (PDF) ────────────────────────────────────────────────────────────────────────
-// PDF público de una grilla: solo con URL firmada y vigente (se comparte por WhatsApp). Sin sesión.
+// ── Calendarios mensuales de contenido (PDF) ────────────────────────────────────────────────────────────────────────
+// PDF público de un calendario: solo con URL firmada y vigente (se comparte por WhatsApp). Sin sesión.
 Route::get('/p/contenido/{grid}/pdf', [ContentGridController::class, 'publicFile'])
     ->middleware(['signed', 'throttle:60,1'])->name('content.public_file');
 
@@ -19,4 +19,4 @@ Route::middleware('auth')->group(function () {
     Route::post('/contenido/{grid}/compartir', [ContentGridController::class, 'share'])->middleware('throttle:60,1')->name('content.share');
     Route::delete('/contenido/{grid}', [ContentGridController::class, 'destroy'])->name('content.destroy');
 });
-// ── fin: grillas de contenido ───────────────────────────────────────────────────────────────────────────────────
+// ── fin: calendarios de contenido ───────────────────────────────────────────────────────────────────────────────────

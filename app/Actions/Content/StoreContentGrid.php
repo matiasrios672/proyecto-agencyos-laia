@@ -15,8 +15,8 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Sube la grilla de un mes. Si ya había una de ese mes, solo la reemplaza cuando el usuario lo confirmó
- * (`replace`): el PDF viejo se borra y la grilla vuelve a borrador, porque una aprobación no vale para otro archivo.
+ * Sube el calendario de un mes. Si ya había uno de ese mes, solo lo reemplaza cuando el usuario lo confirmó
+ * (`replace`): el PDF viejo se borra y el calendario vuelve a borrador, porque una aprobación no vale para otro archivo.
  */
 class StoreContentGrid
 {
@@ -40,7 +40,7 @@ class StoreContentGrid
 
                 $newPath = $this->pdfs->store($file, "content-grids/{$client->id}");
                 $attributes = [
-                    'title' => filled($data['title'] ?? null) ? $data['title'] : "Grilla de contenido — {$label}",
+                    'title' => filled($data['title'] ?? null) ? $data['title'] : "Calendario de contenido — {$label}",
                     'file_path' => $newPath,
                     'original_name' => $this->displayName($file),
                     'size' => $file->getSize(),
@@ -51,13 +51,13 @@ class StoreContentGrid
                 if ($existing) {
                     $oldPath = $existing->file_path;
                     $existing->forceFill($attributes + ['status' => ContentStatus::Borrador, 'approved_at' => null, 'shared_at' => null])->save();
-                    $this->log($existing, $actor, 'Grilla de contenido reemplazada');
+                    $this->log($existing, $actor, 'Calendario de contenido reemplazado');
 
                     return $existing;
                 }
 
                 $grid = ContentGrid::create($attributes + ['client_id' => $client->id, 'month' => $month, 'status' => ContentStatus::Borrador]);
-                $this->log($grid, $actor, 'Grilla de contenido subida');
+                $this->log($grid, $actor, 'Calendario de contenido subido');
 
                 return $grid;
             });
@@ -78,7 +78,7 @@ class StoreContentGrid
 
     private function alreadyExists(string $label): ValidationException
     {
-        return ValidationException::withMessages(['replace' => "Ya hay una grilla de {$label} para este cliente. Confirmá para reemplazarla."]);
+        return ValidationException::withMessages(['replace' => "Ya hay un calendario de {$label} para este cliente. Confirmá para reemplazarlo."]);
     }
 
     /** Nombre para mostrar: solo el nombre base, sin rutas, acotado. Nunca se usa para guardar. */
@@ -86,7 +86,7 @@ class StoreContentGrid
     {
         $name = basename(str_replace('\\', '/', (string) $file->getClientOriginalName()));
 
-        return mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?: 'grilla.pdf', 0, 180);
+        return mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?: 'calendario.pdf', 0, 180);
     }
 
     private function log(ContentGrid $grid, User $actor, string $description): void

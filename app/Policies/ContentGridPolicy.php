@@ -37,7 +37,7 @@ class ContentGridPolicy
         return $grid->client !== null && $user->can('content.delete') && $user->can('view', $grid->client);
     }
 
-    /** Alguna acción sobre la grilla (para mostrar los controles en la pantalla). */
+    /** Alguna acción sobre el calendario (para mostrar los controles en la pantalla). */
     public function manage(User $user, ContentGrid $grid): bool
     {
         return $this->updateStatus($user, $grid) || $this->share($user, $grid) || $this->delete($user, $grid);
@@ -48,7 +48,7 @@ class ContentGridPolicy
         return $user->can('content.view') && $user->can('view', $client);
     }
 
-    /** Subir una grilla nueva al cliente. */
+    /** Subir un calendario nuevo al cliente. */
     public function manageForClient(User $user, Client $client): bool
     {
         return $user->can('content.upload') && $user->can('view', $client);

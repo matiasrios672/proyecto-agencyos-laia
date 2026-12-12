@@ -28,7 +28,7 @@ export function PdfViewerDialog({ grid, onClose }: { grid: ContentGridItem | nul
                             {/* El nombre del archivo cambia al reemplazarlo: la clave fuerza a recargar el visor. */}
                             <iframe
                                 key={grid.updated_at}
-                                title={`Grilla de ${grid.client.name}, ${grid.month_label}`}
+                                title={`Calendario de ${grid.client.name}, ${grid.month_label}`}
                                 src={grid.file_url}
                                 className="size-full rounded-md border bg-muted"
                             />

@@ -12,7 +12,7 @@ class Audit
     public const SUBJECTS = [
         'Client' => 'Cliente', 'ClientService' => 'Servicio de cliente', 'Invoice' => 'Factura', 'Quote' => 'Presupuesto',
         'QuoteItem' => 'Ítem de presupuesto', 'Expense' => 'Gasto', 'TeamPayout' => 'Pago a equipo', 'Lead' => 'Lead',
-        'KanbanCard' => 'Tarjeta', 'ContentGrid' => 'Grilla de contenido', 'CatalogService' => 'Servicio del catálogo',
+        'KanbanCard' => 'Tarjeta', 'ContentGrid' => 'Calendario de contenido', 'CatalogService' => 'Servicio del catálogo',
         'ClientLink' => 'Enlace de cliente', 'MailTemplate' => 'Plantilla de correo', 'Announcement' => 'Comunicado',
         'User' => 'Usuario', 'VaultItem' => 'Credencial', 'Setting' => 'Configuración',
     ];

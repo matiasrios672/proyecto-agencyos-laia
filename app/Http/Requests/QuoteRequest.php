@@ -43,7 +43,7 @@ class QuoteRequest extends FormRequest
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
             'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'items.*.frequency' => ['required', Rule::enum(Frequency::class)],
-            // PDF propio (Canva): opcional, mismas validaciones de contenido que las grillas.
+            // PDF propio (Canva): opcional, mismas validaciones de contenido que los calendarios.
             'custom_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.PdfStorage::MAX_KB, new RealPdf],
             'remove_custom_pdf' => ['sometimes', 'boolean'],
         ];

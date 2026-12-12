@@ -28,7 +28,7 @@ class MessagingSeeder extends Seeder
         $direct = Conversation::firstOrCreate(['direct_key' => collect([$duena->id, $camila->id])->sort()->implode('-')], ['type' => Conversation::DIRECT]);
         $direct->participants()->syncWithoutDetaching([$duena->id, $camila->id]);
 
-        $this->say($direct, $camila, 'Hola Lucía, ya tengo la grilla de noviembre de La Espiga lista para revisar.', 125);
+        $this->say($direct, $camila, 'Hola Lucía, ya tengo el calendario de noviembre de La Espiga listo para revisar.', 125);
         $this->say($direct, $duena, '¡Genial! La reviso hoy. ¿Pudiste confirmar las fotos con ellos?', 110);
         $this->say($direct, $camila, 'Sí, me las mandaron ayer a la noche. Están en la carpeta compartida.', 95);
         $last = $this->say($direct, $duena, 'Perfecto, gracias Cami. Después te paso mis comentarios.', 60);

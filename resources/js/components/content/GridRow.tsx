@@ -63,7 +63,7 @@ export function GridRow({ grid, statusOptions, showClient, onView, onReplace, on
                 {grid.can.manage && (
                     <div className="w-44">
                         <Select
-                            aria-label={`Estado de la grilla de ${grid.client.name}, ${grid.month_label}`}
+                            aria-label={`Estado del calendario de ${grid.client.name}, ${grid.month_label}`}
                             value={grid.status}
                             onChange={(e) => router.patch(`/contenido/${grid.id}/estado`, { status: e.target.value }, { preserveScroll: true })}
                         >
@@ -96,7 +96,7 @@ export function GridRow({ grid, statusOptions, showClient, onView, onReplace, on
                         <Button variant="outline" size="icon" className="size-8" aria-label={`Reemplazar el PDF de ${grid.month_label}`} title="Reemplazar PDF" onClick={() => onReplace(grid)}>
                             <Upload />
                         </Button>
-                        <Button variant="ghost" size="icon" className={cn('size-8 text-muted-foreground hover:bg-danger/10 hover:text-danger')} aria-label={`Eliminar la grilla de ${grid.month_label}`} title="Eliminar" onClick={() => onDelete(grid)}>
+                        <Button variant="ghost" size="icon" className={cn('size-8 text-muted-foreground hover:bg-danger/10 hover:text-danger')} aria-label={`Eliminar el calendario de ${grid.month_label}`} title="Eliminar" onClick={() => onDelete(grid)}>
                             <Trash2 />
                         </Button>
                     </>

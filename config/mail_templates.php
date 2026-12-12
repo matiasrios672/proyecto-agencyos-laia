@@ -399,7 +399,7 @@ En la ficha encontrará la información disponible para comenzar a trabajar. Le 
 
 <x-pasos>
 Revisar los datos de contacto y las notas del cliente.
-Ver las grillas de contenido y las tareas pendientes.
+Ver las calendarios de contenido y las tareas pendientes.
 Consultar con quien le hizo la asignación cualquier duda sobre el alcance.
 </x-pasos>
 
@@ -480,7 +480,7 @@ MD,
                 'ficha' => ['label' => 'Datos del mensaje', 'sample' => "<x-detalle>\nEnviado: 9 de diciembre, 10:30\n</x-detalle>", 'raw' => true],
                 'nombre' => ['label' => 'Nombre de la persona mencionada', 'sample' => 'Julián Pérez'],
                 'autor' => ['label' => 'Quién escribió el mensaje', 'sample' => 'Matías Ríos'],
-                'vista_previa' => ['label' => 'Inicio del mensaje', 'sample' => '@Julián ¿podés revisar la grilla de enero cuando puedas?'],
+                'vista_previa' => ['label' => 'Inicio del mensaje', 'sample' => '@Julián ¿podés revisar el calendario de enero cuando puedas?'],
                 'url' => ['label' => 'Enlace a la conversación', 'sample' => 'https://agencyos.example.com/mensajes?c=3'],
             ],
         ],

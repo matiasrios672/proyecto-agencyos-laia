@@ -1,7 +1,7 @@
 import { CheckCircle2, Eye, FilePen, Play, Send } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
-/** Estado de una grilla de contenido: siempre ícono + texto, nunca solo color. */
+/** Estado de un calendario de contenido: siempre ícono + texto, nunca solo color. */
 const statuses = {
     borrador: { label: 'Borrador', variant: 'default', Icon: FilePen },
     revision_interna: { label: 'Revisión interna', variant: 'primary', Icon: Eye },

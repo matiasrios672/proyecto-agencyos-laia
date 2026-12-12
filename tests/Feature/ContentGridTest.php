@@ -60,7 +60,7 @@ describe('subida', function () {
             // El nombre original NO toca el disco: se guarda con un nombre aleatorio .pdf dentro de la carpeta del cliente.
             ->and($grid->file_path)->toStartWith("content-grids/{$this->espiga->id}/")->toMatch('/\/[A-Za-z0-9]{40}\.pdf$/')->not->toContain('grilla');
         Storage::disk('local')->assertExists($grid->file_path);
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Grilla de contenido subida']);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Calendario de contenido subido']);
     });
 
     it('nunca queda dentro de public', function () {
@@ -74,7 +74,7 @@ describe('subida', function () {
     it('propone un título por defecto con el mes', function () {
         uploadGrid($this, $this->espiga, ['month' => '2026-12']);
 
-        expect(ContentGrid::first()->title)->toBe('Grilla de contenido — Diciembre 2026');
+        expect(ContentGrid::first()->title)->toBe('Calendario de contenido — Diciembre 2026');
     });
 
     it('rechaza archivos que no son PDF aunque se llamen .pdf', function (string $name, string $content) {
@@ -160,7 +160,7 @@ describe('un solo PDF por cliente y mes (reemplazo)', function () {
             ->and(Storage::disk('local')->get($fresh->file_path))->toContain('Version dos');
         Storage::disk('local')->assertMissing($oldPath);
         expect(Storage::disk('local')->allFiles())->toHaveCount(1);
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Grilla de contenido reemplazada']);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Calendario de contenido reemplazado']);
     });
 
     it('un reemplazo con un archivo inválido no destruye la grilla existente', function () {
@@ -263,7 +263,7 @@ describe('estados', function () {
         $this->actingAs($this->duena)->patch("/contenido/{$grid->id}/estado", ['status' => 'revision_interna'])->assertRedirect();
 
         expect($grid->fresh()->status)->toBe(ContentStatus::RevisionInterna);
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Estado de la grilla modificado', 'causer_id' => $this->duena->id]);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Estado del calendario modificado', 'causer_id' => $this->duena->id]);
         $log = Activity::where('log_name', 'content')->latest('id')->first();
         expect($log->properties['from'])->toBe('borrador')->and($log->properties['to'])->toBe('revision_interna');
     });
@@ -299,7 +299,7 @@ describe('estados', function () {
 
         $this->actingAs($this->duena)->patch("/contenido/{$grid->id}/estado", ['status' => 'borrador'])->assertRedirect();
 
-        $this->assertDatabaseMissing('activity_log', ['description' => 'Estado de la grilla modificado']);
+        $this->assertDatabaseMissing('activity_log', ['description' => 'Estado del calendario modificado']);
     });
 });
 
@@ -312,7 +312,7 @@ describe('visor y descarga (ruta autenticada)', function () {
         expect($response->headers->get('Content-Type'))->toBe('application/pdf')
             ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff')
             ->and($response->headers->get('Cache-Control'))->toContain('private')->toContain('no-store')
-            ->and($response->headers->get('Content-Disposition'))->toStartWith('inline')->toContain('Grilla-la-espiga-2026-11.pdf');
+            ->and($response->headers->get('Content-Disposition'))->toStartWith('inline')->toContain('Calendario-la-espiga-2026-11.pdf');
         expect($response->streamedContent())->toStartWith('%PDF-');
     });
 
@@ -412,7 +412,7 @@ describe('compartir por WhatsApp', function () {
 
         $fresh = $grid->fresh();
         expect($fresh->status)->toBe(ContentStatus::EnviadoCliente)->and($fresh->shared_at?->toDateTimeString())->toBe('2026-11-13 10:00:00');
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Grilla compartida por WhatsApp']);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Calendario compartido por WhatsApp']);
     })->with(['borrador', 'revision_interna']);
 
     it('compartir no retrocede una grilla ya aprobada o en curso', function (string $status) {
@@ -429,7 +429,7 @@ describe('compartir por WhatsApp', function () {
         $this->actingAs($this->duena)->post("/contenido/{$grid->id}/compartir", ['channel' => 'link'])->assertRedirect();
 
         expect($grid->fresh()->status)->toBe(ContentStatus::Borrador)->and($grid->fresh()->shared_at)->not->toBeNull();
-        $this->assertDatabaseHas('activity_log', ['description' => 'Enlace de la grilla copiado']);
+        $this->assertDatabaseHas('activity_log', ['description' => 'Enlace del calendario copiado']);
     });
 
     it('rechaza canales desconocidos', function () {
@@ -448,7 +448,7 @@ describe('eliminar', function () {
 
         expect(ContentGrid::count())->toBe(0);
         Storage::disk('local')->assertMissing($path);
-        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Grilla de contenido eliminada']);
+        $this->assertDatabaseHas('activity_log', ['log_name' => 'content', 'description' => 'Calendario de contenido eliminado']);
     });
 
     it('al eliminar un cliente de forma definitiva se van sus grillas (cascada)', function () {
