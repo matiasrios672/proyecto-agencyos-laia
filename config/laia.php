@@ -7,6 +7,9 @@
 return [
     'roles' => ['sysadmin', 'dueno', 'empleado'],
 
+    // Clave propia de la bóveda de credenciales (vacío = se usa APP_KEY). Generala con `php artisan vault:generate-key`.
+    'vault_key' => env('VAULT_KEY', ''),
+
     // Token compartido con el servidor de la web de Laia para enviar consultas del formulario como leads (vacío = desactivado).
     'web_leads_token' => env('WEB_LEADS_TOKEN', ''),
 
@@ -32,6 +35,8 @@ return [
             'vault.create' => 'Agregar credenciales',
             'vault.edit' => 'Editar credenciales',
             'vault.delete' => 'Eliminar credenciales',
+            'vault.laia' => 'Ver y copiar las cuentas de Laia (redes, hosting, banco…)',
+            'vault.laia_manage' => 'Agregar, editar y eliminar cuentas de Laia',
         ],
         'Grillas de contenido' => [
             'content.view' => 'Ver grillas, tableros y «Mis tareas»',
@@ -102,7 +107,7 @@ return [
     'role_defaults' => [
         'dueno' => [
             'clients.view', 'clients.view_all', 'clients.create', 'clients.edit', 'clients.assign', 'clients.delete', 'clients.restore',
-            'vault.view', 'vault.create', 'vault.edit', 'vault.delete',
+            'vault.view', 'vault.create', 'vault.edit', 'vault.delete', 'vault.laia', 'vault.laia_manage',
             'content.view', 'content.upload', 'content.status', 'content.share', 'content.delete',
             'tasks.create', 'tasks.edit', 'tasks.delete',
             'quotes.view', 'quotes.create', 'quotes.edit', 'quotes.send', 'quotes.resolve', 'quotes.delete',
@@ -132,6 +137,7 @@ return [
         'vault.edit' => ['clients.view', 'clients.view_all'],
         'vault.delete' => ['clients.view', 'clients.view_all'],
         'content.view' => ['clients.view', 'clients.view_all'],
+        'vault.laia_manage' => ['vault.laia'],
         'content.upload' => ['content.view'],
         'content.status' => ['content.view'],
         'content.share' => ['content.view'],

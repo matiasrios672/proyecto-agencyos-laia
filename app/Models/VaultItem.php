@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\VaultEncrypted;
 use App\Enums\VaultCategory;
 use App\Models\Concerns\Audited;
 use Illuminate\Database\Eloquent\Model;
@@ -20,10 +21,16 @@ class VaultItem extends Model
     {
         return [
             'category' => VaultCategory::class,
-            // El cast `encrypted` usa Crypt::encryptString() / decryptString().
-            'secret' => 'encrypted',
-            'notes' => 'encrypted',
+            // Cifrado con VAULT_KEY (o APP_KEY si todavía no hay); ver App\Support\VaultKey.
+            'secret' => VaultEncrypted::class,
+            'notes' => VaultEncrypted::class,
         ];
+    }
+
+    /** Cuentas de Laia (sin cliente): redes, hosting, banco… */
+    public function scopeInternal($query)
+    {
+        return $query->whereNull('client_id');
     }
 
     public function client(): BelongsTo

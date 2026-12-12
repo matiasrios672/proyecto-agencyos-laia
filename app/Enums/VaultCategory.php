@@ -9,6 +9,8 @@ enum VaultCategory: string
     case Cpanel = 'cpanel';
     case Dominio = 'dominio';
     case Email = 'email';
+    case Banco = 'banco';
+    case Software = 'software';
     case Respaldo2fa = 'respaldo_2fa';
     case Otro = 'otro';
 
@@ -20,6 +22,8 @@ enum VaultCategory: string
             self::Cpanel => 'cPanel',
             self::Dominio => 'Dominio',
             self::Email => 'Email',
+            self::Banco => 'Banco y pagos',
+            self::Software => 'Software / suscripción',
             self::Respaldo2fa => 'Códigos de respaldo 2FA',
             self::Otro => 'Otro',
         };

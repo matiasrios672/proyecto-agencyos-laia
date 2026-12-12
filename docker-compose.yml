@@ -41,6 +41,7 @@ services:
       APP_NAME: ${APP_NAME:-Agency OS}
       APP_ENV: production
       APP_DEBUG: "false"
+      VAULT_KEY: "${VAULT_KEY:-}"
       APP_KEY: "${APP_KEY:?Falta APP_KEY (php artisan key:generate --show). Guardala aparte, si se pierde se pierde la boveda}"
       APP_URL: "${APP_URL:?Falta APP_URL (https://tu-dominio)}"
       APP_LOCALE: ${APP_LOCALE:-es}

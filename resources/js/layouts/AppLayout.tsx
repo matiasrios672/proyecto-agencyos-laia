@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     Activity,
+    KeyRound,
     ArchiveRestore,
     Building2,
     ChevronDown,
@@ -104,6 +105,7 @@ const groups: NavGroup[] = [
         label: 'Organización',
         items: [
             { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.view' },
+            { label: 'Cuentas de Laia', href: '/cuentas-laia', icon: KeyRound, permission: 'vault.laia' },
             { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, permission: 'admin.permissions' },
         ],
     },

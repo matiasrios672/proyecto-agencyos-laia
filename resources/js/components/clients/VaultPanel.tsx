@@ -16,7 +16,10 @@ import type { Options, VaultRow } from '@/types';
 const REVEAL_SECONDS = 20;
 
 interface Props {
-    clientId: number;
+    /** Bóveda de un cliente. Para otra bóveda (cuentas de Laia) se pasa `baseUrl`. */
+    clientId?: number;
+    baseUrl?: string;
+    emptyText?: string;
     items: VaultRow[];
     categories: Options;
     canManage: boolean;
@@ -24,8 +27,8 @@ interface Props {
 
 type Revealed = { secret?: string; notes?: string };
 
-export function VaultPanel({ clientId, items, categories, canManage }: Props) {
-    const base = `/clientes/${clientId}/boveda`;
+export function VaultPanel({ clientId, baseUrl, emptyText, items, categories, canManage }: Props) {
+    const base = baseUrl ?? `/clientes/${clientId}/boveda`;
     const [revealed, setRevealed] = useState<Record<number, Revealed>>({});
     const [busy, setBusy] = useState<string | null>(null);
     const [editing, setEditing] = useState<VaultRow | 'new' | null>(null);
@@ -98,7 +101,7 @@ export function VaultPanel({ clientId, items, categories, canManage }: Props) {
                     <EmptyState
                         icon={KeyRound}
                         title="La bóveda está vacía"
-                        description={canManage ? 'Guardá accesos a redes sociales, hosting, cPanel y códigos de respaldo 2FA.' : 'Todavía no se cargaron credenciales para este cliente.'}
+                        description={canManage ? 'Guardá accesos a redes sociales, hosting, cPanel y códigos de respaldo 2FA.' : emptyText ?? 'Todavía no se cargaron credenciales para este cliente.'}
                     />
                 ) : (
                     <ul className="divide-y">

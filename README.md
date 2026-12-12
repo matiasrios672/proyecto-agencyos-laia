@@ -36,7 +36,7 @@ Dockerfile              imagen de producción (multi-stage)
 
 ## Módulos
 
-Clientes (con equipo asignado y papelera) · Bóveda de credenciales (cifrada con `APP_KEY`) · Contenido (grillas con PDF y
+Clientes (con equipo asignado y papelera) · Bóveda de credenciales (cifrada con `VAULT_KEY`, o `APP_KEY` si no está; incluye «Cuentas de Laia» para las credenciales internas) · Contenido (grillas con PDF y
 enlaces compartibles) y tableros Kanban · Catálogo de servicios y servicios contratados · Presupuestos (PDF, envío y
 conversión) · Finanzas (facturación mensual automática, cobros, egresos, liquidaciones, recordatorios de mora) ·
 Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones ·
@@ -48,6 +48,7 @@ Roles (`config/laia.php`): `sysadmin` (Superadministrador, pasa por `Gate::befor
 `empleado`. Los permisos granulares (`clients.view`, `clients.view_all`, `clients.manage`, `vault.*`, `content.*`, `quotes.*`,
 `finance.*`, `payouts.view_own`, `employees.manage`, `messages.use`) se asignan por rol y se editan desde la matriz visual
 de Administración. Un empleado solo ve los clientes que tiene asignados. La autorización se aplica en el servidor (Policies y Gates).
+La clave de la bóveda se genera con `php artisan vault:generate-key` y se pasa a producción con `vault:rekey` (ver `.env.production.example`).
 Si la política de 2FA lo exige, Superadmin y Dirección sin 2FA solo acceden al Perfil hasta activarlo.
 
 ---

@@ -22,6 +22,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LaiaVaultController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadSettingsController;
 use App\Http\Controllers\LeadUnsubscribeController;
@@ -188,6 +189,19 @@ Route::middleware('auth')->group(function () {
         Route::put('/{item}', [VaultItemController::class, 'update'])->name('update');
         Route::delete('/{item}', [VaultItemController::class, 'destroy'])->name('destroy');
         Route::post('/{item}/revelar', [VaultItemController::class, 'reveal'])->middleware('throttle:30,1')->name('reveal');
+    });
+
+    // Cuentas de Laia (bóveda interna, sin cliente): ver = vault.laia · gestionar = vault.laia_manage.
+    Route::prefix('/cuentas-laia')->name('laia-vault.')->group(function () {
+        Route::middleware('can:vault.laia')->group(function () {
+            Route::get('/', [LaiaVaultController::class, 'index'])->name('index');
+            Route::post('/{item}/revelar', [LaiaVaultController::class, 'reveal'])->middleware('throttle:30,1,laia-vault-reveal')->whereNumber('item')->name('reveal');
+        });
+        Route::middleware('can:vault.laia_manage')->group(function () {
+            Route::post('/', [LaiaVaultController::class, 'store'])->middleware('throttle:30,1,laia-vault-write')->name('store');
+            Route::put('/{item}', [LaiaVaultController::class, 'update'])->whereNumber('item')->name('update');
+            Route::delete('/{item}', [LaiaVaultController::class, 'destroy'])->whereNumber('item')->name('destroy');
+        });
     });
 
     // «Ver como» (solo lectura): el Superadmin mira el sistema como otra persona.
