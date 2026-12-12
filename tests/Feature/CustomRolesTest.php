@@ -34,8 +34,8 @@ it('crea un rol copiando permisos y lo asigna; la persona sigue contando como eq
     $this->actingAs($this->dev)->get('/equipo')->assertInertia(fn ($p) => $p->where('employees', fn ($e) => collect($e)->contains(fn ($x) => $x['id'] === $persona->id && $x['role_label'] === 'Diseñador')));
 });
 
-it('solo el Desarrollador administra roles, y no se borran los de base ni los que tienen gente', function () {
-    $this->actingAs($this->ceo)->post('/admin/roles', ['label' => 'Otro'])->assertForbidden();
+it('el Desarrollador y el CEO administran roles, y no se borran los de base ni los que tienen gente', function () {
+    $this->actingAs(userWithRole('empleado'))->post('/admin/roles', ['label' => 'Otro'])->assertForbidden();
     $this->actingAs($this->dev)->delete('/admin/roles/empleado')->assertStatus(422);
     $this->actingAs($this->dev)->post('/admin/roles', ['label' => 'ceo'])->assertSessionHasErrors('label');
 

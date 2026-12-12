@@ -67,6 +67,7 @@ it('la pantalla de auditoría filtra y solo la ve quien tiene permiso', function
 
     $emp = userWithRole('empleado');
     $this->actingAs($emp)->get('/admin/auditoria')->assertForbidden();
+    // El CEO ve la auditoría (decisión de la dueña: acceso a todo lo no técnico).
     $dueno = userWithRole('dueno');
-    $this->actingAs($dueno)->get('/admin/auditoria')->assertForbidden();
+    $this->actingAs($dueno)->get('/admin/auditoria')->assertOk();
 });

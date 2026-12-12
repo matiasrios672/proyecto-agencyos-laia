@@ -6,6 +6,7 @@ use Spatie\Activitylog\Models\Activity;
 
 it('el latido marca a la persona en línea y la lista distingue quién no latió hace poco', function () {
     $yo = userWithRole('empleado', ['name' => 'Yo']);
+    $yo->givePermissionTo('employees.presence');
     $reciente = userWithRole('empleado', ['name' => 'Reciente']);
     $viejo = userWithRole('empleado', ['name' => 'Viejo']);
     $reciente->forceFill(['last_seen_at' => now()->subSeconds(30)])->save();
@@ -24,6 +25,7 @@ it('no lista a quienes están dados de baja y exige sesión', function () {
     $this->postJson('/presencia/latido')->assertUnauthorized();
 
     $yo = userWithRole('empleado');
+    $yo->givePermissionTo('employees.presence');
     userWithRole('empleado', ['name' => 'De baja', 'is_active' => false]);
 
     expect(collect($this->actingAs($yo)->getJson('/presencia')->json('users'))->pluck('name'))->not->toContain('De baja');
@@ -42,6 +44,7 @@ it('el latido no queda en la auditoría de datos y al salir se pasa a desconecta
 
 it('distingue activo, ausente y desconectado según la interacción real', function () {
     $yo = userWithRole('empleado');
+    $yo->givePermissionTo('employees.presence');
     $activo = userWithRole('empleado', ['name' => 'Activo']);
     $ausente = userWithRole('empleado', ['name' => 'Ausente']);
     $fantasma = userWithRole('empleado', ['name' => 'Fantasma']);
@@ -66,6 +69,7 @@ it('un latido sin interacción (pestaña en segundo plano) deja a la persona aus
 it('cerrar la pestaña desconecta al instante', function () {
     $yo = userWithRole('empleado');
     $otra = userWithRole('empleado', ['name' => 'Otra']);
+    $otra->givePermissionTo('employees.presence');
     $this->actingAs($yo)->postJson('/presencia/latido', ['active' => true]);
     expect($yo->fresh()->last_seen_at)->not->toBeNull();
 
@@ -74,15 +78,16 @@ it('cerrar la pestaña desconecta al instante', function () {
     expect($state)->toBe('offline');
 });
 
-it('la ubicación es opcional, se guarda redondeada y solo la ven Dirección y la propia persona', function () {
+it('la ubicación es opcional, se guarda redondeada y solo la ve quien tiene employees.presence y la propia persona', function () {
     $emp = userWithRole('empleado', ['name' => 'Emp']);
     $otro = userWithRole('empleado', ['name' => 'Otro']);
     $dueno = userWithRole('dueno');
+    $dueno->givePermissionTo('employees.presence');
 
     $this->actingAs($emp)->putJson('/perfil/ubicacion', ['lat' => -32.889458, 'lng' => -68.845839, 'timezone' => 'America/Argentina/Mendoza'])->assertOk();
     expect((float) $emp->fresh()->geo_lat)->toBe(-32.89)->and((float) $emp->fresh()->geo_lng)->toBe(-68.85);
 
-    $loc = fn ($viewer) => collect($this->actingAs($viewer)->getJson('/presencia')->json('users'))->firstWhere('id', $emp->id)['location'];
+    $loc = fn ($viewer) => collect($this->actingAs($viewer)->getJson('/presencia')->json('users'))->firstWhere('id', $emp->id)['location'] ?? null;
     expect($loc($dueno)['label'])->toContain('Mendoza')->and($loc($emp)['label'])->toContain('Mendoza')->and($loc($otro))->toBeNull();
 
     $this->actingAs($emp)->deleteJson('/perfil/ubicacion')->assertOk();

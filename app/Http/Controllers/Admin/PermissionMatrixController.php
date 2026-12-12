@@ -23,8 +23,9 @@ class PermissionMatrixController extends Controller
             ->sortBy(fn (Role $r) => array_search($r->name, Roles::staff(), true))
             ->mapWithKeys(fn (Role $r) => [$r->name => $r->permissions->pluck('name')->all()]);
 
+        $actor = request()->user();
         $users = User::with(['roles', 'permissions'])->orderBy('name')->get()
-            ->reject(fn (User $u) => $u->isSysadmin())
+            ->reject(fn (User $u) => $u->isSysadmin() || $u->is($actor) || ! $u->manageableBy($actor))
             ->map(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -43,6 +44,9 @@ class PermissionMatrixController extends Controller
             'dependencies' => config('laia.dependencies'),
             'presets' => collect(config('laia.presets'))->map(fn (array $p, string $key) => ['key' => $key] + $p)->values(),
             'history' => $this->history(),
+            // Quien no es Desarrollador solo reparte (o quita) los permisos que él mismo tiene, y no toca el rol del CEO.
+            'grantable' => $this->grantable($actor),
+            'lockedRoles' => $actor->isSysadmin() ? [] : ['dueno'],
         ]);
     }
 
@@ -53,6 +57,8 @@ class PermissionMatrixController extends Controller
             'permission' => ['required', Rule::in($this->allPermissions())],
             'enabled' => ['required', 'boolean'],
         ]);
+
+        $this->guardRole($request, $data['role'], [$data['permission']]);
 
         $role = Role::findByName($data['role']);
         $data['enabled'] ? $role->givePermissionTo($data['permission']) : $role->revokePermissionTo($data['permission']);
@@ -73,6 +79,8 @@ class PermissionMatrixController extends Controller
         ]);
 
         $permissions = array_keys(config('laia.permissions')[$data['group']]);
+        $this->guardRole($request, $data['role'], $permissions);
+
         $role = Role::findByName($data['role']);
         $data['enabled'] ? $role->givePermissionTo($permissions) : $role->revokePermissionTo($permissions);
 
@@ -90,6 +98,7 @@ class PermissionMatrixController extends Controller
             'permission' => ['required', Rule::in($this->allPermissions())],
             'enabled' => ['required', 'boolean'],
         ])->validate();
+        $this->guardUser($request, $user, [$data['permission']]);
 
         $data['enabled'] ? $user->givePermissionTo($data['permission']) : $user->revokePermissionTo($data['permission']);
 
@@ -106,6 +115,7 @@ class PermissionMatrixController extends Controller
 
         $data = $request->validate(['preset' => ['required', Rule::in(array_keys(config('laia.presets')))]]);
         $permissions = config('laia.presets')[$data['preset']]['permissions'];
+        $this->guardUser($request, $user, $permissions);
 
         // Lo que ya le da el rol no se duplica como permiso directo.
         $inherited = $user->getPermissionsViaRoles()->pluck('name')->all();
@@ -136,6 +146,36 @@ class PermissionMatrixController extends Controller
 
                 return ['id' => $a->id, 'text' => $action, 'by' => $a->causer?->name, 'at' => $a->created_at?->toIso8601String()];
             })->all();
+    }
+
+    /** Permisos que `$actor` puede dar o quitar: todos para el Desarrollador; para el resto, solo los que él tiene. @return list<string> */
+    private function grantable(User $actor): array
+    {
+        return $actor->isSysadmin()
+            ? $this->allPermissions()
+            : array_values(array_intersect($this->allPermissions(), $actor->getAllPermissions()->pluck('name')->all()));
+    }
+
+    /** @param list<string> $permissions */
+    private function guardRole(Request $request, string $role, array $permissions): void
+    {
+        $actor = $request->user();
+        if ($actor->isSysadmin()) {
+            return;
+        }
+        abort_if($role === 'dueno', 403, 'El rol de CEO solo lo modifica el Desarrollador.');
+        abort_if(array_diff($permissions, $this->grantable($actor)) !== [], 403, 'No podés dar ni quitar permisos que vos no tenés.');
+    }
+
+    /** @param list<string> $permissions */
+    private function guardUser(Request $request, User $target, array $permissions): void
+    {
+        $actor = $request->user();
+        if ($actor->isSysadmin()) {
+            return;
+        }
+        abort_if($target->is($actor) || ! $target->manageableBy($actor), 403, 'No podés cambiar los permisos de esta persona.');
+        abort_if(array_diff($permissions, $this->grantable($actor)) !== [], 403, 'No podés dar ni quitar permisos que vos no tenés.');
     }
 
     /** @return list<string> */

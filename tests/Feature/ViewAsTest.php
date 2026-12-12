@@ -37,8 +37,8 @@ it('ver como Dirección muestra lo de Dirección pero no el panel del superadmin
 
     $this->get('/finanzas')->assertOk();
     $this->get('/equipo')->assertOk();
-    $this->get('/admin/permisos')->assertForbidden();
-    $this->get('/admin/configuracion')->assertForbidden();
+    $this->get('/admin/permisos')->assertOk();      // el CEO gestiona permisos…
+    $this->get('/admin/sistema')->assertForbidden(); // …pero lo técnico es del Desarrollador
 });
 
 it('es solo lectura: cualquier cambio se bloquea y no queda hecho a nombre de otro', function () {

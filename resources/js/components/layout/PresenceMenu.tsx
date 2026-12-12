@@ -22,7 +22,7 @@ interface Member {
     location: { label: string; timezone: string; map_url: string; at: string | null } | null;
 }
 
-type PresenceResponse = { users: Member[]; me: number };
+type PresenceResponse = { users: Member[]; me: number; can_see_team?: boolean };
 
 const POP_KEY = 'laia.presence.pop';
 const BEAT_VISIBLE_MS = 25_000;
@@ -54,6 +54,7 @@ function postOnClose(url: string, body: Record<string, unknown> = {}) {
 function usePresence(pop: boolean) {
     const [members, setMembers] = useState<Member[]>([]);
     const [me, setMe] = useState<number | null>(null);
+    const [canSeeTeam, setCanSeeTeam] = useState(false);
     const known = useRef<Map<number, boolean> | null>(null);
     const popRef = useRef(pop);
     popRef.current = pop;
@@ -75,7 +76,8 @@ function usePresence(pop: boolean) {
                 // En «Ver como» el latido se rechaza (es solo lectura): ahí solo se consulta la lista.
                 const res = await axios.post<PresenceResponse>('/presencia/latido', { active }).catch(() => axios.get<PresenceResponse>('/presencia'));
                 if (stopped) return;
-                const { users, me: myId } = res.data;
+                const { users, me: myId, can_see_team } = res.data;
+                setCanSeeTeam(Boolean(can_see_team));
                 if (known.current && popRef.current) {
                     users
                         .filter((u) => u.id !== myId && u.online && known.current!.get(u.id) === false)
@@ -156,7 +158,7 @@ function usePresence(pop: boolean) {
         };
     }, []);
 
-    return { members, me, refresh: () => refreshRef.current() };
+    return { members, me, canSeeTeam, refresh: () => refreshRef.current() };
 }
 
 const STATE_META: Record<State, { label: string; dot: string }> = {
@@ -238,7 +240,7 @@ export function PresenceMenu() {
         }
     });
     const [sound, setSound] = useState(soundEnabled);
-    const { members, me, refresh } = usePresence(pop);
+    const { members, me, canSeeTeam, refresh } = usePresence(pop);
 
     useEffect(() => {
         const sync = () => setSound(soundEnabled());
@@ -260,7 +262,8 @@ export function PresenceMenu() {
         }
     };
 
-    if (members.length === 0) return null;
+    // Sin el permiso employees.presence solo se informa el propio latido: no hay panel del equipo.
+    if (!canSeeTeam || members.length === 0) return null;
 
     let i = 0;
     const sections = ([['active', active], ['away', away], ['offline', offline]] as [State, Member[]][]).filter(([, list]) => list.length > 0);

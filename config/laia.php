@@ -77,6 +77,7 @@ return [
             'employees.deactivate' => 'Dar de baja y reactivar empleados',
             'employees.security' => 'Cambiar contraseñas y restablecer la verificación en dos pasos',
             'employees.bank' => 'Ver y editar datos bancarios de empleados',
+            'employees.presence' => 'Ver quién está activo, ausente o desconectado, la última vez que entró y su ubicación',
         ],
         'Leads' => [
             'leads.view' => 'Ver leads',
@@ -92,6 +93,8 @@ return [
             'admin.mail_templates' => 'Editar las plantillas de correo',
             'admin.system' => 'Ver el estado del sistema y reintentar tareas fallidas',
             'admin.audit' => 'Ver la auditoría: todo lo que se hace en el sistema, quién y cuándo',
+            'admin.permissions' => 'Gestionar roles y permisos (solo puede dar los permisos que ya tiene)',
+            'admin.settings' => 'Editar la configuración general: marca, contacto y datos bancarios (lo técnico queda para el Desarrollador)',
         ],
     ],
 
@@ -109,6 +112,8 @@ return [
             'employees.view', 'employees.create', 'employees.edit', 'employees.deactivate', 'employees.security', 'employees.bank',
             'leads.view', 'leads.create', 'leads.edit', 'leads.contact', 'leads.delete',
             'messages.use',
+            // El CEO tiene todo lo del negocio. Lo técnico (estado del sistema, SMTP, «ver como») queda para el Desarrollador.
+            'admin.mail_templates', 'admin.audit', 'admin.permissions', 'admin.settings',
         ],
         'empleado' => [
             'clients.view', 'vault.view', 'content.view', 'content.upload', 'content.status', 'content.share', 'content.delete',
@@ -193,6 +198,9 @@ return [
     ],
     // Quien podía ver presupuestos ahora también ve el catálogo.
     'legacy_extra' => ['quotes.view' => ['catalog.view']],
+
+    // Grupos de /admin/configuracion que solo edita el Desarrollador (infraestructura y seguridad técnica).
+    'technical_settings_groups' => ['Correo (SMTP)', 'Seguridad'],
 
     // Grupos de ajustes que se editan junto a su módulo (no aparecen en /admin/configuracion).
     // módulo => [grupos de 'settings']. Permiso de cada panel: ver routes/web.php.

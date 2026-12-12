@@ -13,14 +13,14 @@ beforeEach(function () {
     $this->admin = userWithRole('sysadmin');
 });
 
-it('solo el sysadmin accede a las plantillas de correo', function (string $role) {
+it('las plantillas de correo son del sysadmin y del CEO; el empleado no entra', function (string $role) {
     $user = userWithRole($role);
 
     $this->actingAs($user)->get('/admin/correos')->assertForbidden();
     $this->actingAs($user)->get('/admin/correos/quote.sent')->assertForbidden();
     $this->actingAs($user)->post('/admin/correos', ['label' => 'X'])->assertForbidden();
     $this->actingAs($user)->put('/admin/correos/quote.sent', ['subject' => 'a', 'body' => 'b'])->assertForbidden();
-})->with(['dueno', 'empleado']);
+})->with(['empleado']);
 
 it('lista las plantillas del sistema agrupadas y abre cada editor', function () {
     $this->actingAs($this->admin)->get('/admin/correos')->assertOk()

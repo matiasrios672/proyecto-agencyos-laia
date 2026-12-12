@@ -24,6 +24,14 @@ class SettingsPanel
         return array_values(array_diff(array_keys(config('laia.settings')), self::moduleGroups()));
     }
 
+    /** Grupos de /admin/configuracion que puede editar `$user`: el CEO no toca lo técnico (SMTP, seguridad). */
+    public static function adminGroupsFor(\App\Models\User $user): array
+    {
+        return $user->isSysadmin()
+            ? self::adminGroups()
+            : array_values(array_diff(self::adminGroups(), config('laia.technical_settings_groups')));
+    }
+
     /** @return array<string, list<array<string, mixed>>> grupo => campos (los secretos nunca viajan). */
     public static function fields(array $groups): array
     {

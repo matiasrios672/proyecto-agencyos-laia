@@ -29,11 +29,15 @@ interface Props {
     dependencies: Record<string, string[]>;
     presets: { key: string; label: string; description: string; permissions: string[] }[];
     history: { id: number; text: string; by: string | null; at: string }[];
+    /** Permisos que quien mira puede dar o quitar (el Desarrollador, todos). */
+    grantable: string[];
+    /** Roles que quien mira no puede modificar. */
+    lockedRoles: string[];
 }
 
 type Tab = 'roles' | 'users';
 
-export default function Permissions({ catalog, roles, baseRoles, roleLabels, users, dependencies, presets, history }: Props) {
+export default function Permissions({ catalog, roles, baseRoles, roleLabels, users, dependencies, presets, history, grantable, lockedRoles }: Props) {
     const [tab, setTab] = useState<Tab>('roles');
     const [roleState, setRoleState] = useState(roles);
     // Al crear o borrar un rol cambian las columnas: se vuelve a tomar lo que manda el servidor.
@@ -161,7 +165,7 @@ export default function Permissions({ catalog, roles, baseRoles, roleLabels, use
                 <Card>
                     <CardHeader>
                         <CardTitle>Permisos por rol</CardTitle>
-                        <CardDescription>El Desarrollador siempre tiene acceso total y no se puede restringir.</CardDescription>
+                        <CardDescription>El Desarrollador siempre tiene acceso total y no se puede restringir. Solo se pueden dar o quitar permisos que vos tenés; lo demás aparece bloqueado.</CardDescription>
                     </CardHeader>
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
@@ -184,6 +188,7 @@ export default function Permissions({ catalog, roles, baseRoles, roleLabels, use
                                         total={Object.keys(catalog[group]).length}
                                         countFor={(r) => Object.keys(catalog[group]).filter((k) => roleState[r].includes(k)).length}
                                         busy={busy}
+                                        locked={(r) => lockedRoles.includes(r) || !Object.keys(catalog[group]).every((k) => grantable.includes(k))}
                                         onToggle={(r, on) => toggleGroup(r, group, on)}
                                         label={(r) => roleLabels[r]}
                                     >
@@ -207,7 +212,7 @@ export default function Permissions({ catalog, roles, baseRoles, roleLabels, use
                                                         <Switch
                                                             aria-label={`${label} para ${roleLabels[r]}`}
                                                             checked={roleState[r].includes(key)}
-                                                            disabled={busy === `${r}:${key}`}
+                                                            disabled={busy === `${r}:${key}` || lockedRoles.includes(r) || !grantable.includes(key)}
                                                             onCheckedChange={(c) => toggleRole(r, key, c)}
                                                         />
                                                     </td>
@@ -294,7 +299,7 @@ export default function Permissions({ catalog, roles, baseRoles, roleLabels, use
                                                         <Switch
                                                             aria-label={`${label} para ${user.name}`}
                                                             checked={inherited || user.direct.includes(key)}
-                                                            disabled={inherited || busy === `${user.id}:${key}`}
+                                                            disabled={inherited || busy === `${user.id}:${key}` || !grantable.includes(key)}
                                                             onCheckedChange={(c) => toggleUser(user, key, c)}
                                                         />
                                                     </div>
@@ -340,6 +345,7 @@ function GroupRows({
     total,
     countFor,
     busy,
+    locked,
     onToggle,
     label,
     children,
@@ -349,6 +355,7 @@ function GroupRows({
     total: number;
     countFor: (role: string) => number;
     busy: string | null;
+    locked: (role: string) => boolean;
     onToggle: (role: string, on: boolean) => void;
     label: (role: string) => string;
     children: React.ReactNode;
@@ -363,7 +370,7 @@ function GroupRows({
                         <td key={r} className="px-5 py-1.5 text-center">
                             <button
                                 type="button"
-                                disabled={busy === `${r}:group:${group}`}
+                                disabled={busy === `${r}:group:${group}` || locked(r)}
                                 onClick={() => onToggle(r, n < total)}
                                 aria-label={`${n < total ? 'Activar' : 'Quitar'} todo ${group} para ${label(r)}`}
                                 className="rounded px-2 py-0.5 text-xs font-medium text-primary hover:bg-accent disabled:opacity-50"

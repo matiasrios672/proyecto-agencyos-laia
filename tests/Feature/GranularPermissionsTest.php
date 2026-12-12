@@ -211,7 +211,8 @@ it('las tarjetas se crean, editan y borran con permisos separados', function () 
 // ─── Administración ──────────────────────────────────────────────────────────
 
 it('las plantillas de correo y el estado del sistema se pueden delegar; los permisos y la configuración no', function () {
-    $plain = userWithRole('dueno');
+    // Un rol con acceso mínimo (el CEO ya trae plantillas, permisos y configuración: ver CeoAndPresencePermissionsTest).
+    $plain = userWithRole('empleado');
     $this->actingAs($plain)->get('/admin/correos')->assertForbidden();
     $this->actingAs($plain)->get('/admin/sistema')->assertForbidden();
 
@@ -260,7 +261,7 @@ it('se puede dar o quitar un grupo entero de permisos a un rol, y queda auditado
     }
 
     $this->actingAs($s)->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Inventado', 'enabled' => true])->assertUnprocessable();
-    $this->actingAs(userWithRole('dueno'))->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Leads', 'enabled' => true])->assertForbidden();
+    $this->actingAs(userWithRole('empleado'))->postJson('/admin/permisos/rol/grupo', ['role' => 'empleado', 'group' => 'Leads', 'enabled' => true])->assertForbidden();
     expect(Activity::where('log_name', 'permissions')->count())->toBeGreaterThanOrEqual(2);
 });
 
@@ -297,7 +298,7 @@ it('aplicar una plantilla suma permisos directos, no duplica los del rol y queda
 
     $this->actingAs($s)->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'inventada'])->assertUnprocessable();
     $this->actingAs($s)->postJson("/admin/permisos/usuario/{$s->id}/plantilla", ['preset' => 'ventas'])->assertStatus(422);
-    $this->actingAs(userWithRole('dueno'))->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'ventas'])->assertForbidden();
+    $this->actingAs(userWithRole('empleado'))->postJson("/admin/permisos/usuario/{$emp->id}/plantilla", ['preset' => 'ventas'])->assertForbidden();
 });
 
 it('la matriz entrega dependencias, plantillas e historial legible', function () {

@@ -104,7 +104,7 @@ const groups: NavGroup[] = [
         label: 'Organización',
         items: [
             { label: 'Equipo', href: '/equipo', icon: UsersRound, permission: 'employees.view' },
-            { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, sysadminOnly: true },
+            { label: 'Permisos', href: '/admin/permisos', icon: ShieldCheck, permission: 'admin.permissions' },
         ],
     },
     {
@@ -113,7 +113,7 @@ const groups: NavGroup[] = [
         items: [
             { label: 'Auditoría', href: '/admin/auditoria', icon: ScrollText, permission: 'admin.audit' },
             { label: 'Clientes eliminados', href: '/clientes-eliminados', icon: ArchiveRestore, permission: 'clients.restore' },
-            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, sysadminOnly: true },
+            { label: 'Configuración', href: '/admin/configuracion', icon: SlidersHorizontal, permission: 'admin.settings' },
             { label: 'Estado', href: '/admin/sistema', icon: Activity, permission: 'admin.system' },
         ],
     },

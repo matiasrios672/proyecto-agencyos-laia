@@ -69,13 +69,14 @@ class PresenceController extends Controller
     private function list(Request $request): JsonResponse
     {
         $viewer = $request->user();
-        // La ubicación del equipo la ven Dirección y Superadmin; cada persona ve siempre la suya.
-        $seesLocations = $viewer->is_sysadmin || $viewer->hasRole('dueno');
+        // Estado (activo / ausente / desconectado), última vez y ubicación del equipo: solo con employees.presence
+        // (el Desarrollador, o quien él habilite). Los demás reciben únicamente su propio estado, para que el latido siga funcionando.
+        $seesTeam = $viewer->can('employees.presence');
 
         $order = ['active' => 0, 'away' => 1, 'offline' => 2];
 
-        $users = User::where('is_active', true)->orderBy('name')->get()
-            ->map(function (User $u) use ($viewer, $seesLocations) {
+        $users = User::where('is_active', true)->when(! $seesTeam, fn ($q) => $q->whereKey($viewer->id))->orderBy('name')->get()
+            ->map(function (User $u) use ($viewer, $seesTeam) {
                 $isMe = $u->id === $viewer->id;
                 $state = self::stateOf($u, $isMe);
 
@@ -87,12 +88,12 @@ class PresenceController extends Controller
                     'online' => $state !== 'offline',
                     'last_seen_at' => $u->last_seen_at?->toIso8601String(),
                     'last_active_at' => $u->last_active_at?->toIso8601String(),
-                    'location' => $u->geo_enabled && ($isMe || $seesLocations) ? self::place($u) : null,
+                    'location' => $u->geo_enabled && ($isMe || $seesTeam) ? self::place($u) : null,
                 ];
             })
             ->sortBy(fn ($u) => [$order[$u['state']], -($u['last_seen_at'] ? strtotime($u['last_seen_at']) : 0), $u['name']])->values();
 
-        return response()->json(['users' => $users, 'me' => $viewer->id]);
+        return response()->json(['users' => $users, 'me' => $viewer->id, 'can_see_team' => $seesTeam]);
     }
 
     /**

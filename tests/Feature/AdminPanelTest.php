@@ -6,6 +6,8 @@ use App\Support\Settings;
 use Illuminate\Support\Facades\Crypt;
 
 $adminRoutes = ['/admin/configuracion', '/admin/permisos', '/admin/sistema'];
+// Lo que sigue siendo técnico y no se le da al CEO: el estado del sistema (el resto del panel se abrió al CEO, ver CeoAndPresencePermissionsTest).
+$technicalRoutes = ['/admin/sistema'];
 
 it('permite al sysadmin entrar a todo el panel', function () use ($adminRoutes) {
     $admin = userWithRole('sysadmin');
@@ -15,8 +17,8 @@ it('permite al sysadmin entrar a todo el panel', function () use ($adminRoutes) 
     }
 });
 
-it('prohíbe el panel a dueño y empleado', function (string $role) use ($adminRoutes) {
-    $user = userWithRole($role);
+it('prohíbe todo el panel al empleado', function () use ($adminRoutes) {
+    $user = userWithRole('empleado');
 
     foreach ($adminRoutes as $route) {
         $this->actingAs($user)->get($route)->assertForbidden();
@@ -26,7 +28,17 @@ it('prohíbe el panel a dueño y empleado', function (string $role) use ($adminR
     $this->actingAs($user)->post('/admin/permisos/rol', [
         'role' => 'empleado', 'permission' => 'vault.create', 'enabled' => true,
     ])->assertForbidden();
-})->with(['dueno', 'empleado']);
+});
+
+it('prohíbe al CEO lo técnico: estado del sistema y SMTP', function () use ($technicalRoutes) {
+    $ceo = userWithRole('dueno');
+
+    foreach ($technicalRoutes as $route) {
+        $this->actingAs($ceo)->get($route)->assertForbidden();
+    }
+    $this->actingAs($ceo)->put('/admin/configuracion', ['values' => ['smtp.host' => 'x']])->assertRedirect();
+    expect(Setting::where('key', 'smtp.host')->exists())->toBeFalse();
+});
 
 describe('configuración del sistema', function () {
     it('guarda ajustes y los lee con caché', function () {

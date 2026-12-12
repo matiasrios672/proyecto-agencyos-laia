@@ -206,11 +206,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{user}/clave', [EmployeeController::class, 'setPassword'])->middleware(['can:employees.security', 'throttle:20,1'])->name('password');
     });
 
-    // Panel exclusivo del Superadministrador Técnico.
-    Route::middleware('role:sysadmin')->prefix('admin')->name('admin.')->group(function () {
+    // Configuración general: el CEO edita lo no técnico; SMTP y seguridad técnica son solo del Desarrollador (ver SettingsController).
+    Route::middleware('can:admin.settings')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/configuracion', [SettingsController::class, 'index'])->name('settings');
         Route::put('/configuracion', [SettingsController::class, 'update'])->name('settings.update');
+    });
 
+    // Roles y permisos: el Desarrollador y quien tenga admin.permissions (el CEO). Nadie reparte más acceso del que tiene.
+    Route::middleware('can:admin.permissions')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/permisos', [PermissionMatrixController::class, 'index'])->name('permissions');
         Route::post('/permisos/rol', [PermissionMatrixController::class, 'toggleRole'])->name('permissions.role');
         Route::post('/permisos/rol/grupo', [PermissionMatrixController::class, 'toggleRoleGroup'])->name('permissions.role_group');
