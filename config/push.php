@@ -2,11 +2,13 @@
 
 use App\Notifications\CardAssigned;
 use App\Notifications\ClientAssigned;
+use App\Notifications\DailyDigest;
 use App\Notifications\LeadFollowUpDue;
 use App\Notifications\MentionedInMessage;
 use App\Notifications\NewWebLead;
 use App\Notifications\PayoutGenerated;
 use App\Notifications\PayoutSettled;
+use App\Notifications\TeamOverdueDigest;
 
 // Web Push (VAPID). Generá las claves con `php artisan agency:vapid` y cargalas como variables de entorno.
 // Sin claves, el push queda apagado y el resto de la app funciona igual.
@@ -22,6 +24,7 @@ return [
         'mensajes' => 'Menciones y mensajes',
         'finanzas' => 'Cobros y liquidaciones',
         'leads' => 'Seguimiento de leads',
+        'resumen' => 'Resumen de la mañana (tareas pendientes)',
     ],
 
     // Categorías que además salen por correo (para mostrar u ocultar el interruptor de correo).
@@ -36,5 +39,7 @@ return [
         PayoutSettled::class => 'finanzas',
         LeadFollowUpDue::class => 'leads',
         NewWebLead::class => 'leads',
+        DailyDigest::class => 'resumen',
+        TeamOverdueDigest::class => 'resumen',
     ],
 ];

@@ -40,7 +40,7 @@ Clientes (con equipo asignado y papelera) · Bóveda de credenciales (cifrada co
 enlaces compartibles) y tableros Kanban · Catálogo de servicios y servicios contratados · Presupuestos (PDF, envío y
 conversión) · Finanzas (facturación mensual automática, cobros, egresos, liquidaciones, recordatorios de mora) ·
 Exportación a Excel y PDF eligiendo columnas (clientes, leads, cobros, egresos y equipo; un permiso por conjunto) · Equipo (invitaciones por URL firmada) · Mensajería, anuncios y notificaciones ·
-Administración (Configuración del sistema, matriz de permisos, estado del sistema) · Seguridad (2FA, recuperación de contraseña).
+Resumen de la mañana por push (`agenda:morning-digest`, hora editable) · Administración (Configuración del sistema, matriz de permisos, estado del sistema) · Seguridad (2FA, recuperación de contraseña).
 
 ## Roles y permisos
 

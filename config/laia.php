@@ -256,6 +256,12 @@ return [
             'leads.meeting_url' => ['label' => 'Enlace para agendar reuniones (https://, ej. tu agenda de Google o Calendly)', 'type' => 'text', 'default' => ''],
             'leads.daily_email_limit' => ['label' => 'Máximo de correos a leads por día', 'type' => 'number', 'default' => '50'],
         ],
+        'Resumen diario (push)' => [
+            'digest.enabled' => ['label' => 'Enviar cada mañana el resumen de tareas pendientes (push y campana)', 'type' => 'boolean', 'default' => '1'],
+            'digest.time' => ['label' => 'Hora de envío (HH:MM, hora argentina). Si el servidor estaba apagado, se manda apenas vuelve y hasta el mediodía', 'type' => 'text', 'default' => '07:00'],
+            'digest.weekdays_only' => ['label' => 'Solo de lunes a viernes', 'type' => 'boolean', 'default' => '1'],
+            'digest.team_report' => ['label' => 'Avisar a Dirección quién del equipo tiene tareas vencidas', 'type' => 'boolean', 'default' => '1'],
+        ],
         'Mora y suspensión' => [
             'dunning.reminders_auto' => ['label' => 'Enviar avisos de cobro automáticamente (si está apagado, los revisás y enviás desde Cobranzas)', 'type' => 'boolean', 'default' => '0'],
             'dunning.reminder_before_days' => ['label' => 'Recordatorio previo (días antes)', 'type' => 'number', 'default' => '3'],

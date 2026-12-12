@@ -13,3 +13,8 @@ Schedule::command('finance:send-reminders')
 // Leads: avisa los seguimientos que toca hacer hoy.
 Schedule::command('leads:follow-ups')
     ->dailyAt('09:30')->timezone('America/Argentina/Buenos_Aires')->withoutOverlapping();
+
+// Resumen de la mañana (push + campana): cada 10 minutos revisa si ya es la hora configurada y manda una sola vez por día.
+// La hora y si está activo se editan en Configuración (Resumen diario).
+Schedule::command('agenda:morning-digest')
+    ->everyTenMinutes()->timezone('America/Argentina/Buenos_Aires')->withoutOverlapping();

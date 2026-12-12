@@ -31,7 +31,7 @@ function cardNotice(): CardAssigned
 it('por defecto todo está activado en todos los canales', function () {
     $m = NotificationPrefs::matrix($this->emp);
     foreach (['bell', 'push', 'mail'] as $ch) {
-        expect($m[$ch])->toBe(['tareas' => true, 'mensajes' => true, 'finanzas' => true, 'leads' => true]);
+        expect($m[$ch])->toBe(['tareas' => true, 'mensajes' => true, 'finanzas' => true, 'leads' => true, 'resumen' => true]);
     }
 });
 
@@ -94,5 +94,5 @@ it('el Perfil recibe las preferencias por props', function () {
     $this->actingAs($this->emp)->get('/perfil')->assertInertia(fn ($p) => $p
         ->component('Profile/Edit')
         ->where('notices.prefs.bell.tareas', true)
-        ->has('notices.categories', 4));
+        ->has('notices.categories', 5));
 });

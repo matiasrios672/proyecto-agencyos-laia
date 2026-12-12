@@ -74,6 +74,11 @@ class SettingsPanel
             }
         }
 
+        $digestTime = trim((string) ($values['digest.time'] ?? ''));
+        if ($digestTime !== '' && ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $digestTime)) {
+            throw ValidationException::withMessages(['values.digest.time' => 'Escribí la hora como HH:MM, por ejemplo 07:00.']);
+        }
+
         $meeting = trim((string) ($values['leads.meeting_url'] ?? ''));
         if ($meeting !== '' && ! preg_match('#^https://[^\s\[\]|]+$#i', $meeting)) {
             throw ValidationException::withMessages(['values.leads.meeting_url' => 'El enlace tiene que empezar con https://']);

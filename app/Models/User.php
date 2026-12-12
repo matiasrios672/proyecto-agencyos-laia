@@ -38,6 +38,12 @@ class User extends Authenticatable
         return $this->hasMany(PushSubscription::class);
     }
 
+    /** Tarjetas de tableros en las que la persona es responsable. */
+    public function assignedCards(): BelongsToMany
+    {
+        return $this->belongsToMany(KanbanCard::class, 'kanban_card_user', 'user_id', 'kanban_card_id');
+    }
+
     public function clients(): BelongsToMany
     {
         return $this->belongsToMany(Client::class)->withTimestamps();
@@ -71,7 +77,7 @@ class User extends Authenticatable
     /** Presencia en línea: cambia cada ~30 s y no es un dato que auditar. */
     protected function auditExcept(): array
     {
-        return ['last_seen_at', 'last_active_at', 'geo_enabled', 'geo_lat', 'geo_lng', 'geo_timezone', 'geo_at'];
+        return ['digest_sent_on', 'digest_team_sent_on', 'last_seen_at', 'last_active_at', 'geo_enabled', 'geo_lat', 'geo_lng', 'geo_timezone', 'geo_at'];
     }
 
     protected $hidden = [
@@ -123,6 +129,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'invited_at' => 'datetime',
+            'digest_sent_on' => 'date',
+            'digest_team_sent_on' => 'date',
             'last_seen_at' => 'datetime',
             'last_active_at' => 'datetime',
             'geo_at' => 'datetime',
