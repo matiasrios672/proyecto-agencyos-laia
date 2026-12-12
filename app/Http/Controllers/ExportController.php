@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\Dataset;
 use App\Exports\Registry;
 use App\Services\ExportService;
 use Illuminate\Http\JsonResponse;
@@ -60,7 +61,7 @@ class ExportController extends Controller
         return $service->xlsx($d, $user, $keys, $result['rows'], $filename);
     }
 
-    private function dataset(Request $request, string $key): \App\Exports\Dataset
+    private function dataset(Request $request, string $key): Dataset
     {
         $dataset = Registry::find($key);
         abort_if($dataset === null, 404);

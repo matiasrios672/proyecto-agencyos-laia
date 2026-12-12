@@ -7,8 +7,10 @@ use App\Models\KanbanColumn;
 use App\Notifications\DailyDigest;
 use App\Notifications\TeamOverdueDigest;
 use App\Support\DailyDigest as Digest;
+use App\Support\NotificationPrefs;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Notification;
 
 function cardFor($user, array $attrs = [], ?Client $client = null): KanbanCard
@@ -153,7 +155,7 @@ it('--dry-run muestra a quién le llegaría sin enviar ni marcar nada', function
 
 it('quien apagó la categoría «resumen» no lo recibe en la campana', function () {
     cardFor($this->emp);
-    \App\Support\NotificationPrefs::update($this->emp, ['bell' => ['resumen' => false]]);
+    NotificationPrefs::update($this->emp, ['bell' => ['resumen' => false]]);
 
     $this->artisan('agenda:morning-digest', ['--force' => true])->assertSuccessful();
 
@@ -169,7 +171,7 @@ it('la hora se valida en Configuración y el CEO puede cambiarla', function () {
 });
 
 it('está programado cada 10 minutos en horario argentino', function () {
-    $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->filter(fn ($e) => str_contains($e->command, 'agenda:morning-digest'));
+    $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains($e->command, 'agenda:morning-digest'));
 
     expect($events)->toHaveCount(1)->and($events->first()->expression)->toBe('*/10 * * * *')->and($events->first()->timezone)->toBe('America/Argentina/Buenos_Aires');
 });

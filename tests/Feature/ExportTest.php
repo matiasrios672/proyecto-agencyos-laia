@@ -2,6 +2,7 @@
 
 use App\Models\Client;
 use App\Models\Lead;
+use App\Models\User;
 use Spatie\Activitylog\Models\Activity;
 
 /** Abre el .xlsx descargado y devuelve el XML de la primera hoja y el de textos compartidos (si hay). */
@@ -18,7 +19,7 @@ function xlsxXml(string $binary): string
     return $xml;
 }
 
-function exporter(array $permissions = []): App\Models\User
+function exporter(array $permissions = []): User
 {
     $u = userWithRole('empleado');
     $u->givePermissionTo($permissions);

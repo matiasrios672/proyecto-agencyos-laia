@@ -1,8 +1,9 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -26,7 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Illuminate\Support\Facades\DB::table('vault_items')->whereNull('client_id')->delete();
+        DB::table('vault_items')->whereNull('client_id')->delete();
         Schema::table('vault_items', fn (Blueprint $t) => $t->foreignId('client_id')->nullable(false)->change());
         Permission::whereIn('name', self::PERMISSIONS)->where('guard_name', 'web')->get()->each->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();

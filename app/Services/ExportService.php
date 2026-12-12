@@ -8,7 +8,6 @@ use App\Support\Brand;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
 use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\BooleanCell;
 use OpenSpout\Common\Entity\Cell\DateTimeCell;
 use OpenSpout\Common\Entity\Cell\EmptyCell;
 use OpenSpout\Common\Entity\Cell\NumericCell;
@@ -49,7 +48,7 @@ class ExportService
     {
         $defs = $dataset->columnsFor($user);
 
-        return response()->streamDownload(function () use ($defs, $keys, $rows, $dataset) {
+        return response()->streamDownload(function () use ($defs, $keys, $rows) {
             $options = new Options;
             foreach ($keys as $i => $k) {
                 $options->setColumnWidth(max(14, min(48, mb_strlen($defs[$k]['label']) + 6)), $i + 1);

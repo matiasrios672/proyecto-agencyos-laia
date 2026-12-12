@@ -44,12 +44,25 @@ Resumen de la mañana por push (`agenda:morning-digest`, hora editable) · Admin
 
 ## Roles y permisos
 
-Roles (`config/laia.php`): `sysadmin` (Superadministrador, pasa por `Gate::before`: todo permitido), `dueno` (Dirección) y
-`empleado`. Los permisos granulares (`clients.view`, `clients.view_all`, `clients.manage`, `vault.*`, `content.*`, `quotes.*`,
-`finance.*`, `payouts.view_own`, `employees.manage`, `messages.use`) se asignan por rol y se editan desde la matriz visual
-de Administración. Un empleado solo ve los clientes que tiene asignados. La autorización se aplica en el servidor (Policies y Gates).
-La clave de la bóveda se genera con `php artisan vault:generate-key` y se pasa a producción con `vault:rekey` (ver `.env.production.example`).
-Si la política de 2FA lo exige, Superadmin y Dirección sin 2FA solo acceden al Perfil hasta activarlo.
+Roles (`config/laia.php`): `sysadmin` (Desarrollador: pasa por `Gate::before`, todo permitido), `dueno` (**CEO**) y `empleado`.
+Los permisos granulares se asignan por rol y, además, **por persona** desde la matriz visual (Administración → Permisos).
+La autorización se aplica siempre en el servidor (Policies, Gates y middleware `can:`); ocultar un botón nunca es la barrera.
+
+| Quién | Qué tiene |
+| --- | --- |
+| **Desarrollador** | Todo, incluido lo técnico: estado del sistema, SMTP y seguridad técnica, «Ver como», presencia del equipo. |
+| **CEO** | Todo lo del negocio (clientes, bóveda, cuentas de Laia, finanzas, equipo, leads, exportaciones) más auditoría, plantillas de correo, roles/permisos y configuración no técnica. **No** tiene estado del sistema, SMTP/seguridad técnica ni «Ver como». |
+| **Empleado** | Solo los clientes asignados: calendarios, tableros y bóveda del cliente. **No ve precios, packs ni finanzas** salvo que se le den `catalog.view`, `quotes.view` o `finance.view`. |
+
+- `employees.presence`: ver quién está activo / ausente / desconectado, la última vez y la ubicación. Por defecto solo el Desarrollador; los demás reciben únicamente su propio latido.
+- Quien gestiona permisos (CEO) **solo puede dar o quitar los que ya tiene**, no toca el rol de CEO ni el del Desarrollador, ni cambia los permisos de otro CEO ni los propios.
+- Plantillas por puesto (matriz → «Por usuario»): *Community manager* (calendarios, tablero y credenciales de redes), *Ventas*, *Administrativo* y *Solo lectura*.
+- Exportar a Excel/PDF: `clients.export`, `leads.export`, `finance.export`, `employees.export` (cada uno exige además poder ver ese módulo). Las columnas disponibles dependen de los permisos; los secretos nunca se exportan.
+- Cuentas de Laia (bóveda interna): `vault.laia` (ver y copiar) y `vault.laia_manage` (agregar, editar, eliminar).
+- La clave de la bóveda se genera con `php artisan vault:generate-key` y se pasa a producción con `vault:rekey` (ver `.env.production.example`).
+- Si la política de 2FA lo exige, Desarrollador y CEO sin 2FA solo acceden al Perfil hasta activarlo.
+
+Chequeo de seguridad: ver `docs/auditoria-seguridad-2026-12.md`.
 
 ---
 

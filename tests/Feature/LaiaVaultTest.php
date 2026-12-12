@@ -4,6 +4,7 @@ use App\Casts\VaultEncrypted;
 use App\Models\Client;
 use App\Models\VaultItem;
 use App\Support\VaultKey;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
@@ -90,7 +91,7 @@ it('con VAULT_KEY lo nuevo se cifra con la clave propia y sigue leyéndose lo vi
     $rawNew = DB::table('vault_items')->where('id', $new->id)->value('secret');
 
     // La nueva NO se puede abrir con APP_KEY; la vieja se sigue leyendo gracias al respaldo.
-    expect(fn () => VaultKey::legacy()->decryptString($rawNew))->toThrow(\Illuminate\Contracts\Encryption\DecryptException::class)
+    expect(fn () => VaultKey::legacy()->decryptString($rawNew))->toThrow(DecryptException::class)
         ->and(VaultItem::find($new->id)->secret)->toBe('clave-nueva')
         ->and(VaultItem::find($old->id)->secret)->toBe('clave-super-secreta')
         ->and(VaultEncrypted::decrypt($rawOld))->toBe('clave-super-secreta');
@@ -105,7 +106,7 @@ it('vault:rekey pasa todo a la clave propia sin perder ningún secreto', functio
 
     config(['laia.vault_key' => VaultKey::generate()]);
     $this->artisan('vault:rekey', ['--dry-run' => true])->assertSuccessful();
-    expect(fn () => VaultKey::primary()->decryptString(DB::table('vault_items')->where('id', $a->id)->value('secret')))->toThrow(\Illuminate\Contracts\Encryption\DecryptException::class);
+    expect(fn () => VaultKey::primary()->decryptString(DB::table('vault_items')->where('id', $a->id)->value('secret')))->toThrow(DecryptException::class);
 
     $this->artisan('vault:rekey')->assertSuccessful();
     foreach ([$a, $b] as $item) {
@@ -119,5 +120,5 @@ it('vault:rekey pasa todo a la clave propia sin perder ningún secreto', functio
 
 it('una VAULT_KEY inválida falla con un mensaje claro', function () {
     config(['laia.vault_key' => 'corta']);
-    expect(fn () => VaultKey::primary())->toThrow(\RuntimeException::class, 'VAULT_KEY no es válida');
+    expect(fn () => VaultKey::primary())->toThrow(RuntimeException::class, 'VAULT_KEY no es válida');
 });

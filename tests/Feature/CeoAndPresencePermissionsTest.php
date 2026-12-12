@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\Settings;
 use Spatie\Permission\Models\Permission;
 
 it('solo ve el estado del equipo quien tiene employees.presence; el resto recibe únicamente el suyo', function () {
@@ -63,8 +64,8 @@ it('el CEO no ve ni edita SMTP ni la seguridad técnica en Configuración', func
     expect(array_keys($groups))->not->toContain('Correo (SMTP)')->not->toContain('Seguridad')->toContain('Marca y contacto (correos)');
 
     $this->actingAs($ceo)->put('/admin/configuracion', ['values' => ['smtp.host' => 'evil.example', 'brand.phone' => '+54 11 1']])->assertRedirect();
-    expect(\App\Support\Settings::get('smtp.host'))->not->toBe('evil.example')
-        ->and(\App\Support\Settings::get('brand.phone'))->toBe('+54 11 1');
+    expect(Settings::get('smtp.host'))->not->toBe('evil.example')
+        ->and(Settings::get('brand.phone'))->toBe('+54 11 1');
 
     $dev = userWithRole('sysadmin');
     expect(array_keys($this->actingAs($dev)->get('/admin/configuracion')->viewData('page')['props']['groups']))->toContain('Correo (SMTP)');

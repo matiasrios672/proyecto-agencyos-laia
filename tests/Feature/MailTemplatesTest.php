@@ -5,6 +5,7 @@ use App\Mail\TemplatePreviewMail;
 use App\Models\Announcement;
 use App\Models\Client;
 use App\Models\MailTemplate;
+use App\Support\MailStyle;
 use App\Support\MailTemplates;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Mail;
@@ -217,9 +218,9 @@ it('el correo de prueba de cada plantilla se renderiza sin errores', function ()
 });
 
 it('el estilo predeterminado es el azul institucional, con portada en degradé, «Próximo paso» y pie oscuro', function () {
-    expect(\App\Support\MailStyle::key())->toBe('institucional');
+    expect(MailStyle::key())->toBe('institucional');
 
-    $html = \App\Support\MailTemplates::html('lead.outreach', \App\Support\MailTemplates::sampleVars('lead.outreach'));
+    $html = MailTemplates::html('lead.outreach', MailTemplates::sampleVars('lead.outreach'));
 
     expect($html)->toContain('linear-gradient')->toContain('Plus Jakarta Sans')->toContain('Próximo paso')
         ->toContain('#0D1740')                // pie oscuro
@@ -229,12 +230,12 @@ it('el estilo predeterminado es el azul institucional, con portada en degradé, 
 
 it('los estilos anteriores siguen disponibles y no muestran la portada nueva', function () {
     foreach (['marino', 'editorial', 'moderno'] as $style) {
-        \App\Support\Settings::set('mail.style', $style);
-        $html = \App\Support\MailTemplates::html('lead.outreach', \App\Support\MailTemplates::sampleVars('lead.outreach'));
+        Settings::set('mail.style', $style);
+        $html = MailTemplates::html('lead.outreach', MailTemplates::sampleVars('lead.outreach'));
 
-        expect(\App\Support\MailStyle::key())->toBe($style)->and($html)->not->toContain('Próximo paso')->not->toContain('#0D1740');
+        expect(MailStyle::key())->toBe($style)->and($html)->not->toContain('Próximo paso')->not->toContain('#0D1740');
     }
 
-    \App\Support\Settings::set('mail.style', 'inexistente');
-    expect(\App\Support\MailStyle::key())->toBe('institucional');   // un valor inválido cae al predeterminado
+    Settings::set('mail.style', 'inexistente');
+    expect(MailStyle::key())->toBe('institucional');   // un valor inválido cae al predeterminado
 });

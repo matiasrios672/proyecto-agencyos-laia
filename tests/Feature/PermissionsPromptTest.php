@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\User;
+use App\Support\Push;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Minishlink\WebPush\VAPID;
 
-beforeEach(fn () => $this->seed(Database\Seeders\RolesAndPermissionsSeeder::class));
+beforeEach(fn () => $this->seed(RolesAndPermissionsSeeder::class));
 
 it('informa a la app si la persona ya comparte su ubicación, para no volver a ofrecerla', function () {
     $user = User::factory()->create();
@@ -27,8 +30,8 @@ it('la notificación de prueba tiene su propio límite: los latidos de presencia
 });
 
 it('arma y encripta el envío push con la librería instalada (no solo con claves ausentes)', function () {
-    $server = Minishlink\WebPush\VAPID::createVapidKeys();
-    $device = Minishlink\WebPush\VAPID::createVapidKeys(); // una clave P-256 válida, como la que genera el navegador
+    $server = VAPID::createVapidKeys();
+    $device = VAPID::createVapidKeys(); // una clave P-256 válida, como la que genera el navegador
     config(['push.public_key' => $server['publicKey'], 'push.private_key' => $server['privateKey'], 'push.subject' => 'mailto:test@laia.test']);
 
     $user = User::factory()->create();
@@ -38,7 +41,7 @@ it('arma y encripta el envío push con la librería instalada (no solo con clave
         'p256dh' => $device['publicKey'], 'auth' => rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='),
     ]);
 
-    expect(App\Support\Push::send($user, ['title' => 'Prueba'], null, $problems))->toBe(0)
+    expect(Push::send($user, ['title' => 'Prueba'], null, $problems))->toBe(0)
         ->and($problems)->toHaveCount(1)
         ->and($problems[0])->not->toContain('VAPID');
 });

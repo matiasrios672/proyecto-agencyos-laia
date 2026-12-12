@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -25,7 +26,7 @@ class SettingsPanel
     }
 
     /** Grupos de /admin/configuracion que puede editar `$user`: el CEO no toca lo técnico (SMTP, seguridad). */
-    public static function adminGroupsFor(\App\Models\User $user): array
+    public static function adminGroupsFor(User $user): array
     {
         return $user->isSysadmin()
             ? self::adminGroups()
