@@ -215,3 +215,26 @@ it('el correo de prueba de cada plantilla se renderiza sin errores', function ()
         expect($html)->toBeString()->not->toBeEmpty();
     }
 });
+
+it('el estilo predeterminado es el azul institucional, con portada en degradé, «Próximo paso» y pie oscuro', function () {
+    expect(\App\Support\MailStyle::key())->toBe('institucional');
+
+    $html = \App\Support\MailTemplates::html('lead.outreach', \App\Support\MailTemplates::sampleVars('lead.outreach'));
+
+    expect($html)->toContain('linear-gradient')->toContain('Plus Jakarta Sans')->toContain('Próximo paso')
+        ->toContain('#0D1740')                // pie oscuro
+        ->toContain('border-radius: 999px')   // botones y chip en píldora
+        ->not->toContain('<script');
+});
+
+it('los estilos anteriores siguen disponibles y no muestran la portada nueva', function () {
+    foreach (['marino', 'editorial', 'moderno'] as $style) {
+        \App\Support\Settings::set('mail.style', $style);
+        $html = \App\Support\MailTemplates::html('lead.outreach', \App\Support\MailTemplates::sampleVars('lead.outreach'));
+
+        expect(\App\Support\MailStyle::key())->toBe($style)->and($html)->not->toContain('Próximo paso')->not->toContain('#0D1740');
+    }
+
+    \App\Support\Settings::set('mail.style', 'inexistente');
+    expect(\App\Support\MailStyle::key())->toBe('institucional');   // un valor inválido cae al predeterminado
+});

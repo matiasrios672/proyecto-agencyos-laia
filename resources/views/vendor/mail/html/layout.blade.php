@@ -7,14 +7,14 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 @media only screen and (max-width: 640px) {
 .inner-body, .footer { width: 100% !important; }
 .body { padding: 0 !important; }
 .brandbar { padding: 24px 22px 0 !important; }
-.hero-cell { padding: 24px 22px 0 !important; }
-.hero-title { font-size: 26px !important; }
+.hero-cell { padding: 24px 22px 28px !important; }
+.hero-title { font-size: 28px !important; line-height: 34px !important; }
 .content-cell { padding: 20px 22px 32px !important; }
 .footer-cell { padding: 18px 22px 26px !important; }
 .button { display: block !important; text-align: center !important; }

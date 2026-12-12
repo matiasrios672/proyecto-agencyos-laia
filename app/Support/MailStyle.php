@@ -7,17 +7,22 @@ namespace App\Support;
  *  · marino     — corporativa: franja marino con el logo en blanco, cifras sobre fondo oscuro.
  *  · editorial  — papel marfil, tipografía con serif, filetes finos; sobria y clásica.
  *  · moderno    — tarjeta redondeada con sombra suave, acento celeste, botones en píldora.
+ *  · institucional — la presentación institucional de Laia: portada en degradé azul con chip, tarjeta redondeada
+ *                 sobre fondo celeste, botones en píldora, bloque «Próximo paso» y pie oscuro (por defecto).
  * Se elige en Configuración (clave mail.style); la hoja de estilos sale de themes/{estilo}.css.
  */
 class MailStyle
 {
-    public const STYLES = ['marino' => 'Marino corporativo', 'editorial' => 'Editorial marfil', 'moderno' => 'Moderno redondeado'];
+    public const STYLES = ['institucional' => 'Azul institucional', 'marino' => 'Marino corporativo', 'editorial' => 'Editorial marfil', 'moderno' => 'Moderno redondeado'];
+
+    /** Tipografía y colores de la presentación institucional (el modelo de correo de Laia). */
+    public const JAKARTA = "'Plus Jakarta Sans','Segoe UI',Arial,Helvetica,sans-serif";
 
     public static function key(): string
     {
         $key = (string) (config('laia.mail_style') ?: Settings::get('mail.style'));
 
-        return array_key_exists($key, self::STYLES) ? $key : 'moderno';
+        return array_key_exists($key, self::STYLES) ? $key : 'institucional';
     }
 
     /** Valores que usan los componentes con estilos en línea (estado, destacado, detalle, pasos, servicios). */
@@ -48,6 +53,27 @@ class MailStyle
         ];
 
         return match (self::key()) {
+            'institucional' => array_merge($base, [
+                'serif' => self::JAKARTA,
+                'navy' => '#162660',
+                'text' => '#1B2140',
+                'muted' => '#5A6271',
+                'rule' => '#DCE8F8',
+                'tagRadius' => '999px',
+                'stepRadius' => '50%',
+                'stepBg' => '#1F3FD0',
+                'statBox' => 'background:#F5F8FF;border-radius:14px;',
+                'statLabel' => '#1F3FD0',
+                'statValue' => '#162660',
+                'statNote' => '#5A6271',
+                'statFont' => self::JAKARTA,
+                'statWeight' => '800',
+                'detailBox' => 'background:#F5F8FF;border-radius:14px;',
+                'detailInner' => 'padding:6px 20px;',
+                'amountFont' => self::JAKARTA,
+                'serviceRule' => 'background:#F5F8FF;border-radius:14px;',
+                'servicePad' => '14px 18px',
+            ]),
             'editorial' => array_merge($base, [
                 'tagRadius' => '0',
                 'stepRadius' => '50%',
